@@ -36,11 +36,24 @@ function position(amount: number, smooth = false) {
 }
 
 function fitDrawing() {
-  const plan = pairs[selected].querySelector<HTMLImageElement>('[data-layer=plan] img')!;
-  const ratio = Number(plan.getAttribute('width')) / Math.max(1,Number(plan.getAttribute('height')));
-  const frame = stage.clientWidth / Math.max(1, stage.clientHeight);
-  const fill = Math.max(frame / ratio, ratio / frame);
-  stage.style.setProperty('--plan-scale', String(Math.max(1.2, fill * 1.09)));
+  const layer = pairs[selected].querySelector<HTMLElement>('[data-layer=plan]')!;
+  const plan = layer.querySelector('img')!;
+  const [left,top,width,height] = layer.dataset.area!.split(' ').map(Number);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  const ratio = Number(plan.getAttribute('width')) / Number(plan.getAttribute('height'));
+  const sheetWidth = Math.min(w, h * ratio);
+  const sheetHeight = sheetWidth / ratio;
+  const scale = Math.max(w / (sheetWidth * width), h / (sheetHeight * height));
+  // Keep the planting or path toward the visible left side on narrow screens.
+  // Values live on this pair so the outgoing drawing cannot jump during a fade.
+  const scaledWidth = sheetWidth * scale;
+  const cropLeft = left * scaledWidth + (width * scaledWidth - w) * .08;
+  const x = (scaledWidth - w) / 2 - cropLeft;
+  const y = (.5 - top - .5 * height) * sheetHeight * scale;
+  layer.style.setProperty('--plan-scale', String(scale));
+  layer.style.setProperty('--plan-x', x + 'px');
+  layer.style.setProperty('--plan-y', y + 'px');
 }
 
 function message(text = '') {

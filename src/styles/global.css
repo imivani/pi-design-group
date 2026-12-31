@@ -140,7 +140,19 @@ html[data-motion="off"]::view-transition-group(*),html[data-motion="reduced"]::v
   @media print{body::before{display:none}.hero{height:auto;min-height:0}main .frame,.footer.frame{padding-inline:0}}
   #services>h2{font-size:var(--section-title-size);letter-spacing:-.035em;line-height:1.08}
   #services>h2{max-width:850px}
-  .service-panel{border-radius:var(--image-radius)}
+}
+
+/* The images on these white pages move behind four stationary corners.
+   This keeps the browser from clipping a full moving layer to a rounded
+   rectangle on the first scroll. The transparent middle never blocks a tap. */
+:is(.service-panel,.compare-images,.compare-thumb,.archive-results[data-view=grid] .archive-image)::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:6;
+  pointer-events:none;
+  border:var(--photo-edge,var(--image-radius)) solid transparent;
+  border-image:url('../assets/photo-corners.svg') 32;
 }
 
 .service-title{display:flex;align-items:center;gap:12px}.service-title>svg{flex-shrink:0}

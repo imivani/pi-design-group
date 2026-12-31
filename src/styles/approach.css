@@ -15,18 +15,18 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
 .compare-picker button::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;transform:scaleX(0);transform-origin:left;background:var(--ink);transition:transform 290ms var(--settle)}
 .compare-picker button[aria-pressed=true]::after{transform:scaleX(1)}
 .compare-picker button[aria-pressed=true],.compare-picker button:focus-visible{color:var(--ink)}
-.compare-thumb{width:clamp(52px,5.2vw,82px);aspect-ratio:1.5;flex-shrink:0;overflow:hidden;border-radius:5px;transition:scale 165ms var(--ease-arrive)}
+.compare-thumb{width:clamp(52px,5.2vw,82px);aspect-ratio:1.5;flex-shrink:0;position:relative;overflow:hidden;--photo-edge:5px;transition:scale 165ms var(--ease-arrive)}
 .compare-thumb img{object-fit:cover;width:100%;height:100%;transition:transform 420ms var(--ease-arrive),opacity 240ms ease}
 .compare-picker button[aria-pressed=false] img{opacity:.72}
 .compare-picker button:active .compare-thumb{scale:.96;transition-duration:95ms}
-.compare-images{position:relative;isolation:isolate;overflow:hidden;height:clamp(325px,min(38vw,52svh),595px);border-radius:var(--image-radius);background:#f1f1ef}
+.compare-images{position:relative;isolation:isolate;overflow:hidden;height:clamp(325px,min(38vw,52svh),595px);background:#f1f1ef}
 .compare-pair,.compare-pair figure{position:absolute;inset:0;overflow:hidden;background:#f1f1ef}
 .compare-pair{visibility:hidden;opacity:0}
 .compare-pair[data-active=true]{visibility:visible;opacity:1;z-index:1}
 .compare-pair img{display:block;width:100%;height:100%;object-fit:cover}
 .compare-pair [data-layer=plan]{clip-path:inset(0 calc(100% - var(--split)) 0 0);background:#fff}
-.compare-pair [data-layer=plan] img{object-fit:contain;transform:scale(var(--plan-scale,1.46));transform-origin:23% 50%;filter:grayscale(1)}
-.compare-images[data-view=plan] [data-layer=plan] img{transform:scale(1);filter:none}
+.compare-pair [data-layer=plan] img{object-fit:contain;transform:translate(var(--plan-x,0px),var(--plan-y,0px)) scale(var(--plan-scale,1.46));transform-origin:center;filter:grayscale(1)}
+.compare-images[data-view=plan] [data-layer=plan] img{transform:translate(0,0) scale(1);filter:none}
 .compare-images::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(20 20 20 / 11%);pointer-events:none;z-index:2}
 .compare-marker{position:absolute;inset:0 auto 0 var(--split);transform:translateX(-50%);width:2px;background:#fff;z-index:4;pointer-events:none;box-shadow:0 0 4px #0004;align-items:center;justify-content:center}
 .approach-compare[data-ready] .compare-marker{display:flex}
@@ -121,7 +121,7 @@ html[data-js] .approach-compare .compare-bar{display:flex;gap:22px;justify-conte
  html[data-js] .approach-compare .compare-picker{gap:10px;margin-bottom:14px}
  .compare-picker button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:13px;line-height:1.16;letter-spacing:-.012em;padding-block:4px 9px}
  .compare-thumb{width:100%;aspect-ratio:1.62}
- .compare-images{height:clamp(250px,37svh,400px);border-radius:10px}
+ .compare-images{height:clamp(250px,37svh,400px);--photo-edge:10px}
  .compare-marker span{height:43px;flex-basis:43px}
  .compare-marker svg{width:22px}
  .compare-tag{bottom:12px;font-size:12px;padding:5px 10px}

@@ -20,11 +20,18 @@ const sources = (image: Pick<ProjectImage,'src'|'width'>) => {
   const small = scenePreview(image);
   return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' : undefined;
 };
-const pairs = ['crestmont-west', 'darcy', 'evanston', 'seton-crossing'].map(id => {
+// Each comparison frames the relevant part of its sheet. Coordinates give
+// left, top, width and height as fractions of the full drawing.
+const pairs = [
+  { id: 'crestmont-west', area: [.024, .020, .78, .965] },
+  { id: 'darcy',          area: [.052, .060, .74, .417] },
+  { id: 'evanston',       area: [.36, .14, .423, .33] },
+  { id: 'seton-crossing', area: [.040, .105, .56, .590] },
+].map(({id, area}) => {
   const project = projects.find(item => item.id === id)!;
   const { gallery, editorial } = projectDetails(project);
   const detail = editorial!.detail!;
-  return { project, title: detail.title, copy: detail.copy, plan: gallery[detail.drawingIndex], built: gallery[detail.photoIndex!] };
+  return { project, area, title: detail.title, copy: detail.copy, plan: gallery[detail.drawingIndex], built: gallery[detail.photoIndex!] };
 });
 const scenes = [
   { src: '/media/gallery/darcy/3.webp', alt: 'The landscape plan for two rows of homes at D’Arcy', label: 'Landscape plan', width: 1621, height: 1084 },
@@ -65,13 +72,13 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
           </div>
           <div class="compare-stage" data-page-arrive="fade" data-arrive-last style="--arrive:3">
             <div class="compare-images" id="compare-images" data-view="split" style="--split:42%">
-              {pairs.map(({project,plan,built},i) => (
+              {pairs.map(({project,plan,built,area},i) => (
                 <div id={'pair-' + i} hidden={i!==0} class="compare-pair" data-pair={i} data-active={String(i===0)} aria-label={project.name} role="group" aria-hidden={i!==0?'true':'false'}>
                   <figure data-layer="built">
                     <img src={asset(built.src)} srcset={sources(built)} sizes="(min-width:1568px) 1392px, 94vw" alt={built.caption} width={built.width} height={built.height}
                       loading={i?'lazy':'eager'} fetchpriority={i?'low':'high'} decoding="async" />
                   </figure>
-                  <figure data-layer="plan">
+                  <figure data-layer="plan" data-area={area.join(' ')}>
                     <img src={asset(plan.src)} srcset={sources(plan)} sizes="(min-width:1568px) 1392px, 94vw" alt={plan.caption} width={plan.width} height={plan.height}
                       loading={i?'lazy':'eager'} fetchpriority={i?'low':'high'} decoding="async" />
                   </figure>

@@ -113,3 +113,44 @@ for (const choice of ['reduced','off']) test('the '+choice+' setting removes spa
   await expect(page.locator('[data-compare-note]:visible a')).toHaveText('Evanston');
   if (choice==='off') expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0);
 });
+
+test('each drawing retains its own framing while switching and the full sheet is always available',async({page})=>{
+  await page.goto('/approach/');
+  await expect(page.locator('[data-compare]')).toHaveAttribute('data-ready','true');
+  const frame = page.locator('#compare-images');
+  const first = page.locator('[data-pair="0"] [data-layer=plan] img');
+  const opening = await first.evaluate(img => getComputedStyle(img).transform);
+  await page.locator('[data-compare-tab="1"]').click();
+  await expect(page.locator('[data-pair="1"]')).toHaveAttribute('data-active','true');
+  expect(await first.evaluate(img => getComputedStyle(img).transform)).toBe(opening);
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:width===390?844:960});
+    await page.locator('[data-show=split]').click();
+    await expect(frame).not.toHaveAttribute('data-moving','');
+    for (const i of [1,2,3,0]) {
+      await page.locator('[data-compare-tab="'+i+'"]').click();
+      const pair = page.locator('[data-pair="'+i+'"]');
+      await expect(pair).toHaveAttribute('data-active','true');
+      const plan = pair.locator('[data-layer=plan] img');
+      // The visible area of the sheet must stay inside the project's selected detail.
+      await expect.poll(() => plan.evaluate(img => {
+        const layer = img.parentElement!;
+        const bounds = layer.getBoundingClientRect();
+        const [x,y,w,h] = layer.dataset.area!.split(' ').map(Number);
+        const matrix = new DOMMatrix(getComputedStyle(img).transform);
+        const sheetRatio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+        const sheetW = Math.min(bounds.width,bounds.height*sheetRatio) * matrix.a;
+        const sheetH = sheetW/sheetRatio;
+        const left = (bounds.width - sheetW) / 2 + matrix.e;
+        const top = (bounds.height - sheetH) / 2 + matrix.f;
+        return left+x*sheetW <= 1 && top+y*sheetH <= 1 &&
+          left+(x+w)*sheetW >= bounds.width-1 && top+(y+h)*sheetH >= bounds.height-1;
+      })).toBe(true);
+    }
+    await page.locator('[data-show=plan]').click();
+    await expect(frame).toHaveAttribute('data-view','plan');
+    await expect(frame).not.toHaveAttribute('data-moving','');
+    await expect(first).toHaveCSS('object-fit','contain');
+    expect(await first.evaluate(img => new DOMMatrix(getComputedStyle(img).transform).isIdentity)).toBe(true);
+  }
+});
