@@ -1,0 +1,233 @@
+import { test, expect } from '@playwright/test';
+import { projects, projectPath } from '../src/data/projects';
+import { projectDetails } from '../src/data/project-details';
+import { mediaFilters } from '../src/data/project-media';
+
+test('the film opening names the discipline, offers a named study and goes straight to contact', async({page})=>{
+  for(const [width,height] of [[320,568],[390,844],[768,900],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await page.goto('/');
+    const hero=page.locator('#hero');
+    await expect(hero.locator('h1')).toHaveText('Landscape Architecture');
+    await expect(hero.locator('.hero-intro p')).toContainText('Calgary');
+    const links=hero.getByRole('link');
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) {
+      await expect(link).toBeInViewport({ratio:.99});
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    await hero.getByRole('link',{name:'Discuss a Project'}).click();
+    await expect(page).toHaveURL(/\/contact\/$/);
+    await page.goto('/');
+    await hero.getByRole('link',{name:/D’Arcy/}).click();
+    await expect(page.locator('h1')).toHaveText('D’Arcy');
+  }
+});
+
+for(const path of ['/#projects','/projects/']) {
+  test('each chosen medium uses the first matching image in every project on '+path,async({page})=>{
+    await page.goto(path);
+    const filter=page.getByRole('combobox',{name:'Image type'});
+    for(const {value,medium} of mediaFilters) {
+      await filter.selectOption(value);
+      const expected=projects.flatMap(project=>{
+        const {gallery}=projectDetails(project);
+        const hit=gallery.find(image=>image.medium===medium);
+        return hit?[{id:project.id,kind:medium,caption:hit === gallery[0]?project.alt:hit.caption,href:projectPath(project)+'?media='+value}]:[];
+      }).sort((a,b)=>a.id.localeCompare(b.id));
+      const grid=page.locator('.archive-item:visible');
+      await expect(grid).toHaveCount(expected.length);
+      const actual=await grid.evaluateAll(tiles=>tiles.map(t=>({
+        id:t.getAttribute('data-project')!, kind:t.getAttribute('data-kind'), caption:t.querySelector('img')!.alt, href:t.querySelector('a')!.getAttribute('href'),
+      })).sort((a,b)=>a.id.localeCompare(b.id)));
+      expect(actual).toEqual(expected);
+      await expect(page.locator('#project-count')).toHaveText(expected.length+' projects');
+    }
+    await filter.selectOption('all');
+    await expect(page.locator('.archive-item:visible')).toHaveCount(projects.length);
+    await expect(page.locator('.archive-link').first()).toHaveAttribute('href','/crestmontwest/');
+    await expect(page.locator('.archive-image img').first()).toHaveAttribute('srcset',/crestmont-west-800/);
+  });
+
+  test('control labels stay in their frame from small phones through desktop on '+path,async({page})=>{
+    await page.goto(path);
+    await page.setViewportSize({width:390,height:812});
+    await page.locator('#project-category').selectOption('single-homes');
+    await page.locator('#project-media').selectOption('renderings');
+    for(const width of [320,359,360,365,375,380,389,390,414,580,581,767,768,1023,1024,1100,1230,1231,1440,1920]){
+      await page.setViewportSize({width,height:815});
+      const overflow=await page.locator('.archive-controls').evaluate(node=>node.scrollWidth-node.clientWidth);
+      expect(overflow,String(width)).toBeLessThanOrEqual(1);
+    }
+    await expect(page.locator('#project-empty')).toBeVisible();
+    await page.locator('#reset-projects').click();
+    await expect(page.locator('#project-media')).toHaveValue('all');
+    await expect(page.locator('#project-category')).toHaveValue('all');
+    await expect(page.locator('.archive-item:visible')).toHaveCount(57);
+  });
+}
+
+test('drawing opens on the same sheet, including the viewer, and the mobile index remembers it',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try {
+    const p=await context.newPage();
+    await p.goto('/#projects');
+    await p.locator('#project-category').selectOption('multifamily');
+    await p.locator('#project-media').selectOption('drawings');
+    await p.locator('#project-search').fill('Okotoks');
+    await p.locator('button[data-view="index"]').tap();
+    const card=p.locator('.archive-link[data-project-card="darcy"]');
+    await card.tap();
+    await expect(p).toHaveURL(/\/darcy\/\?media=drawings$/);
+    const opening=p.locator('.primary-figure');
+    await expect(opening.locator('img')).toHaveAttribute('src',/darcy\/3\.webp/);
+    await expect(opening.locator('a')).toHaveAttribute('data-gallery-index','5');
+    await expect(p.locator('#project-hero-count')).toHaveText('06 / 13');
+    await opening.locator('a').tap();
+    await expect(p.locator('#viewer-medium')).toHaveText('Drawing');
+    await expect(p.locator('#viewer-count')).toHaveText('6 / 13');
+    await p.locator('#viewer-close').tap();
+    await p.locator('#project-hero-next').tap();
+    await expect(p.locator('#project-hero-count')).toHaveText('07 / 13');
+    await p.locator('.project-breadcrumb [data-back-projects]').tap();
+    await expect(p.locator('#project-media')).toHaveValue('drawings');
+    await expect(p.locator('#project-category')).toHaveValue('multifamily');
+    await expect(p.locator('#project-search')).toHaveValue('Okotoks');
+    await expect(p.locator('#project-collection')).toHaveAttribute('data-view','index');
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport({ratio:.99});
+  } finally {await context.close();}
+});
+
+test('switching formats quickly cannot leave a drawing on a photograph link or lose an image credit',async({page})=>{
+  await page.goto('/projects/?category=commercial&media=drawings');
+  const select=page.locator('#project-media');
+  for (const value of ['photos','drawings','all','renderings']) await select.selectOption(value);
+  const seton=page.locator('.archive-link[data-project-card="seton-crossing"]');
+  await expect(seton.locator('.archive-medium')).toContainText('RTM');
+  await expect(seton.locator('img')).toHaveAttribute('src',/seton-crossing-1\.webp/);
+  await expect(seton.locator('img')).not.toHaveAttribute('data-changing','');
+  await seton.click();
+  await expect(page.locator('.primary-figure .image-medium')).toContainText('RTM');
+  await expect(page.locator('.primary-figure img')).toHaveAttribute('src',/seton-crossing\/1\.webp/);
+  await page.goBack();
+  await expect(select).toHaveValue('renderings');
+  await select.selectOption('photos');
+  await expect(page.locator('.archive-item:visible')).toHaveCount(1);
+  await expect(seton.locator('.archive-medium')).toBeHidden();
+  await expect(seton.locator('img')).toHaveAttribute('srcset',/seton-crossing-800/);
+});
+
+test('reduced motion keeps the logo clear and the keyboard shortcut available',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const route of ['/services/','/services/multifamily/','/privacy/']) {
+    await page.goto(route);
+    const skip = page.locator('.skip-link');
+    expect(await skip.evaluate(link=>link.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+  }
+});
+
+test('a film pause survives scrolling and returning, with real playback progress and keyboard control',async({page})=>{
+  await page.goto('/');
+  const button = page.locator('#video-toggle');
+  const film = page.locator('#hero-video');
+  const ring = button.locator('.film-progress');
+  await expect(button).toHaveAccessibleName('Pause background film');
+  await expect.poll(()=>ring.evaluate(el=>Number((el as SVGCircleElement).style.strokeDashoffset)||1)).toBeLessThan(1);
+  for (const width of [320,360,375,380,390,428,768,810,900,1024,1440]) {
+    await page.setViewportSize({width,height:width<768 ? 700 : 900});
+    const btn=(await button.boundingBox())!, study=(await page.locator('.hero-study').boundingBox())!;
+    expect(btn.width).toBeGreaterThanOrEqual(44);
+    expect(btn.x+btn.width).toBeLessThanOrEqual(width);
+    expect(study.x+study.width+6).toBeLessThanOrEqual(btn.x);
+    expect(await page.locator('.hero-actions').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await button.focus();
+  await page.keyboard.press('Space');
+  await expect(film).toHaveJSProperty('paused',true);
+  await expect(button).toHaveAccessibleName('Play background film');
+  await page.locator('#why').scrollIntoViewIfNeeded();
+  await page.locator('#hero').scrollIntoViewIfNeeded();
+  await expect(film).toHaveJSProperty('paused',true);
+  await page.reload();
+  await expect(button).toBeVisible();
+  await expect(film).toHaveJSProperty('paused',true);
+  await button.click();
+  await expect(button).toHaveAccessibleName('Pause background film');
+  await expect(film).toHaveJSProperty('paused',false);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(button).toBeHidden();
+  await expect(film).toHaveJSProperty('paused',true);
+});
+
+for(const route of ['/projects/','/#projects']) {
+  test('missing photos keep matching drawings one step away on '+route,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(route);
+    const category=page.locator('#project-category');
+    const media=page.locator('#project-media');
+    const search=page.locator('#project-search');
+    const empty=page.locator('#project-empty');
+    await category.selectOption('industrial');
+    await media.selectOption('photos');
+    await expect(empty).toContainText('No photos in this selection');
+    await expect(empty).toContainText('4 projects match');
+    await empty.getByRole('button',{name:'View 4 Projects'}).click();
+    await expect(page.locator('.archive-item:visible')).toHaveCount(4);
+    await expect(media).toBeFocused();
+    await expect(media).toHaveValue('all');
+    await expect(category).toHaveValue('industrial');
+    await search.fill('Stonegate');
+    await media.selectOption('photos');
+    await expect(empty).toContainText('One project matches');
+    await empty.getByRole('button',{name:'Show All Media'}).click();
+    await expect(search).toHaveValue('Stonegate');
+    await expect(page.locator('.archive-item:visible')).toHaveCount(1);
+    const params=new URL(page.url()).searchParams;
+    expect(params.has('media')).toBe(false);
+    expect(params.get('category')).toBe('industrial');
+    expect(params.get('q')).toBe('Stonegate');
+    await search.fill('nope-test-xyz');
+    await expect(empty).toContainText('No matching projects');
+    await expect(empty.locator('#reset-media')).toBeHidden();
+    await empty.getByRole('button',{name:'Show All Projects'}).click();
+    await expect(page.locator('.archive-item:visible')).toHaveCount(57);
+  });
+}
+
+test('a shared drawings link waits for the correct thumbnails even on slow connections',async({page})=>{
+  let release!:()=>void;
+  const held = new Promise<void>(resolve=>{release=resolve;});
+  const thumbnails:string[]=[];
+  page.on('request',r=>{if (r.resourceType()==='image') thumbnails.push(r.url());});
+  await page.route('**/*',async route=>{
+    if(route.request().resourceType()==='script') await held;
+    await route.continue();
+  });
+  try{
+    await page.goto('/projects/?media=drawings',{waitUntil:'commit'});
+    await expect(page.locator('#project-collection')).toBeVisible();
+    await expect(page.locator('.archive-item:visible')).toHaveCount(0);
+    await expect(page.locator('#projects-title')).toBeVisible();
+    release();
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('.archive-item:visible')).toHaveCount(53);
+    const thumb=page.locator('.archive-item:visible img').first();
+    await expect(thumb).toHaveAttribute('src',/landscape-plan/);
+    await thumb.evaluate((el:HTMLImageElement)=>el.decode());
+    expect(thumbnails.filter(path=>/previews\/(crestmont-west|william-street|seton-crossing)-/.test(path))).toEqual([]);
+  } finally {release();}
+});
+test('if filtering fails to load a shared URL still offers every project',async({page})=>{
+  await page.route('**/*',route=>route.request().resourceType()==='script' ? route.abort() : route.continue());
+  await page.goto('/projects/?media=drawings');
+  await expect(page.locator('#projects')).not.toHaveAttribute('data-restoring','');
+  await expect(page.locator('.archive-item:visible')).toHaveCount(57);
+  await expect(page.locator('.archive-link').first()).toHaveAttribute('href','/crestmontwest/');
+  await expect(page.locator('.archive-link img').first()).toBeInViewport();
+});

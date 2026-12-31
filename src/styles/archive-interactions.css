@@ -1,5 +1,5 @@
 /* The list has a stable image well at each breakpoint, including drawings. */
-.archive {padding-block:clamp(114px,9vw,144px) 0}
+.archive {container:archive / inline-size;padding-block:clamp(114px,9vw,144px) 0}
 .archive-heading,.archive-controls,.archive-title,.archive-views,.archive-views button,.archive-end{display:flex;align-items:center}
 .archive-heading,.archive-controls,.archive-end{justify-content:space-between}
 .archive-heading{align-items:flex-end;gap:32px;margin-bottom:clamp(20px,1.85vw,32px)}
@@ -40,7 +40,11 @@
 .archive-empty{padding:clamp(56px,8vw,130px) 0;text-align:center}
 .archive-empty :is(h2,h3){font-size:clamp(30px,3vw,44px)}
 .archive-empty p{color:var(--muted);margin:16px auto 24px;max-width:34ch}
-.archive-empty button{border-bottom:1px solid currentColor}
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 30px}
+.archive-empty button{border-bottom:1px solid currentColor;min-height:44px}
+#reset-media:not([hidden])+#reset-projects{border-bottom:0;color:var(--muted)}
+#reset-media:not([hidden])+#reset-projects svg{display:none}
+#reset-media:not([hidden])+#reset-projects:hover{color:var(--ink)}
 .archive-results[data-view=index]{display:block;margin-top:-26px}
 .archive-results[data-view=index] .archive-link{grid-template-columns:108px 1fr auto;align-items:center;gap:26px;border-bottom:1px solid var(--line);padding-block:16px}
 .archive-results[data-view=index] .archive-image{grid-column:auto;aspect-ratio:1.6;border-radius:var(--photo-edge)}
@@ -130,6 +134,10 @@
 html:is([data-motion='reduced'],[data-motion='off']) :is(.archive-link .archive-image,.archive-hover>span){transform:none!important;transition-delay:0ms!important}
 @media print{.archive-hover{display:none!important}}
 
+/* Reserve the first screen without fetching off-topic covers on filtered URLs. */
+.archive[data-restoring] .archive-item{display:none}
+.archive[data-restoring] .archive-results{min-height:100svh}
+.archive[data-restoring] #project-count{visibility:hidden}
 /* Never flash the unfiltered grid while the first view is being prepared. */
 html[data-motion='full'][data-page-entrance='active'] .archive-page .archive-item:not([data-reveal-state]){opacity:0}
 .archive-results{overflow-anchor:none}
@@ -141,3 +149,49 @@ html[data-motion='full'][data-page-entrance='active'] .archive-page .archive-ite
 @layer base {
   html[data-js]:not([data-enhanced]) .archive :is(.archive-controls,.archive-search).js-only{display:flex!important;visibility:hidden}
 }
+
+/* Keep image type next to project type while scanning a long collection. */
+.archive-choice.archive-media{display:flex;flex:none;margin-left:auto}
+.archive-choice select{cursor:pointer;min-height:44px}
+.archive-choice select:focus-visible{outline-offset:1px}
+.archive-media::after{content:'';position:absolute;top:calc(50% - 9px);right:-21px;height:18px;border-right:1px solid var(--line)}
+.archive-controls .archive-views{margin-left:19px}
+.archive-image img{transition:transform 440ms var(--ease-arrive),opacity 180ms ease}
+.archive-image img[data-changing]{opacity:0;transition:none}
+.archive-results[data-media=drawings] .archive-medium{display:none}
+@media(min-width:1024px) and (max-width:1230px){
+  .archive-controls{font-size:14px;gap:14px}
+  .archive-controls .archive-filters{gap:clamp(12px,1.6vw,20px)}
+  .archive-controls .archive-views{margin-left:12px;gap:14px}
+  .archive-media::after{right:-13px}
+}
+@media(max-width:1023px){
+  .archive-media{margin-right:0}
+  .archive-controls .archive-views{gap:16px}
+}
+@media(max-width:767px){
+  .archive-controls{gap:10px}
+  .archive-choice select{font-size:15px;padding-right:18px;height:49px}
+  .archive-media::after{display:none}
+  .archive-controls .archive-views{margin-left:0}
+}
+@media(max-width:580px){
+  .archive-controls .archive-views{gap:0}
+  .archive-views button{justify-content:center;width:44px}
+  .archive-views button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .archive-views button[aria-pressed=true]::after{position:absolute;content:'';width:20px;height:2px;background:currentColor;bottom:-1px}
+  .archive-views button{position:relative}
+  .archive-controls{gap:6px}
+  .archive-choice select{font-size:14px;padding-right:17px}
+  .archive-choice.archive-media{margin-right:auto}
+}
+@container archive (max-width:300px){
+  .archive-controls{flex-wrap:wrap;gap:0}
+  .archive-controls .archive-views{justify-content:flex-start;gap:22px;width:100%;border-top:1px solid var(--line)}
+  .archive-controls .archive-views button{width:auto;min-height:44px}
+  .archive-views button span{clip-path:none;position:static;height:auto;width:auto}
+  .archive-choice.archive-media{margin-right:0}
+  .archive-views button[aria-pressed=true]::after{width:100%}
+  .archive-link{scroll-margin-top:171px}
+}
+@media print{.archive-image img[data-changing]{opacity:1}}

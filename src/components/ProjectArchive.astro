@@ -2,6 +2,7 @@
 import { ArrowRight, ArrowUpRight, Search, Grid2x2, List, ChevronDown, X } from '@lucide/astro';
 import { projects, projectPath } from '../data/projects';
 import { projectDetails } from '../data/project-details';
+import { mediaFilters, mediaOptions } from '../data/project-media';
 import { projectTerms } from '../data/discovery';
 import { preview, previewSet } from '../data/previews';
 import { archiveCategories } from '../data/categories';
@@ -12,19 +13,31 @@ const base = import.meta.env.BASE_URL;
 const { homepage = false } = Astro.props;
 const Title = homepage ? 'h2' : 'h1';
 const Name = homepage ? 'h3' : 'h2';
-const imageCount = (project: typeof projects[number]) => {
-  const count = projectDetails(project).gallery.length;
-  return count === 1 ? 'View Drawing' : count+' images';
-};
+const imageCount = (count: number) => count === 1 ? 'View Drawing' : count + ' images';
 const filters = [{ id: 'all', label: 'All' }, ...archiveCategories];
 // Sequence the first two rows as an introduction to the practice. Keep the
 // rest stable as we add more entries and let the index sort by project name.
 const lead = ['crestmont-west','william-street','seton-crossing','darcy','evanston','monocle-mahogany'];
 const rank = (project: typeof projects[number]) => lead.includes(project.id) ? lead.indexOf(project.id) :
   lead.length + ['photograph','rendering','drawing'].indexOf(project.imageKind);
-const archive = [...projects].sort((a,b) => rank(a)-rank(b));
+const archive = [...projects].sort((a,b) => rank(a)-rank(b)).map(project => {
+  const { gallery } = projectDetails(project);
+  const options = mediaOptions(gallery, base);
+  return { project, count: gallery.length, alternate: options.filter(o => o.index > 0).map(o => o.preview) };
+});
 ---
 <section id="projects" class:list={['archive frame', {'archive-home':homepage}]} data-home-archive={homepage ? 'true':undefined} aria-labelledby="projects-title" tabindex="-1">
+  <!-- Defer the default covers on a filtered link. A failed or disabled
+       module must still leave the full set of links and images usable. -->
+  <script is:inline>
+    (() => {
+      const query = new URLSearchParams(location.search);
+      if (!['category','media','view','q'].some(key => query.has(key))) return;
+      const section = document.currentScript.closest('.archive');
+      section.dataset.restoring = '';
+      document.addEventListener('DOMContentLoaded', () => delete section.dataset.restoring, {once:true});
+    })();
+  </script>
   <div class="archive-heading" data-reveal={homepage ? "" : undefined} data-page-arrive={!homepage ? "" : undefined}>
     <div class="archive-title"><Title id="projects-title">Projects</Title>
       <p id="project-count" role="status" aria-live="polite" aria-atomic="true"><span>{projects.length}</span><span class="sr-only"> projects</span></p>
@@ -46,26 +59,34 @@ const archive = [...projects].sort((a,b) => rank(a)-rank(b));
       <select id="project-category">{filters.map(({id,label}) => <option value={id}>{id === 'all' ? 'All Projects' : label}</option>)}</select>
       <ChevronDown size={15} stroke-width={1.55} aria-hidden="true" />
     </div>
+    <div class="archive-choice archive-media">
+      <label class="sr-only" for="project-media">Image type</label>
+      <select id="project-media">
+        <option value="all">All Media</option>
+        {mediaFilters.map(({value,label}) => <option value={value}>{label}</option>)}
+      </select>
+      <ChevronDown size={15} stroke-width={1.55} aria-hidden="true" />
+    </div>
     <div class="archive-views" role="group" aria-label="Project view">
       <button type="button" data-view="grid" aria-pressed="true"><Grid2x2 size={17} stroke-width={1.5} aria-hidden="true" /><span>Grid</span></button>
       <button type="button" data-view="index" aria-pressed="false"><List size={19} stroke-width={1.5} aria-hidden="true" /><span>Index</span></button>
     </div>
   </div>
   <div id="project-collection" class="archive-results" data-view="grid">
-    {archive.map((project, i) => (
-      <article class="archive-item" data-project={project.id} data-category={project.category} data-search={projectTerms(project)} data-kind={project.imageKind}>
+    {archive.map(({project,count,alternate}, i) => (
+      <article class="archive-item" data-project={project.id} data-category={project.category} data-search={projectTerms(project)} data-kind={project.imageKind} data-alternates={alternate.length ? JSON.stringify(alternate) : undefined}>
         <a class="archive-link" href={projectPath(project, base)} data-project-card={project.id}>
           <div class="archive-image">
-            <img src={preview(project)} srcset={previewSet(project)} sizes="(max-width:679px) 100vw, (max-width:1023px) 48vw, (min-width:1568px) 464px, 31vw" alt={project.alt} width="800" height="550" loading={!homepage && i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            <img src={preview(project)} srcset={previewSet(project)} sizes="(max-width:679px) 100vw, (max-width:1023px) 48vw, (min-width:1568px) 464px, 31vw" alt={project.alt} width="800" height="550" loading="lazy" fetchpriority={!homepage && i < 3 ? 'high' : 'auto'} decoding="async" />
             <div class="archive-hover" aria-hidden="true">
               <span class="archive-brief">{project.openingNote}</span>
-              <span class="archive-action">{imageCount(project)} <ArrowUpRight size={19} stroke-width={1.45}/></span>
+              <span class="archive-action">{imageCount(count)} <ArrowUpRight size={19} stroke-width={1.45}/></span>
             </div>
           </div>
           <div class="archive-copy">
             <Name>{project.name}</Name>
             <p class="archive-facts"><span>{project.type}</span>{project.location && <span>{project.location.split(',')[0]}</span>}</p>
-            {project.imageKind !== 'photograph' && <p class="archive-medium">{project.imageKind === 'drawing' ? 'Landscape drawing' : renderingCredit(project)}</p>}
+            <p class="archive-medium" hidden={project.imageKind === 'photograph'}>{project.imageKind === 'drawing' ? 'Landscape drawing' : project.imageKind === 'rendering' ? renderingCredit(project) : ''}</p>
           </div>
           <ArrowUpRight class="archive-arrow" size={20} stroke-width={1.4} aria-hidden="true" />
         </a>
@@ -73,9 +94,12 @@ const archive = [...projects].sort((a,b) => rank(a)-rank(b));
     ))}
   </div>
   <div id="project-empty" class="archive-empty" hidden>
-    <Name>No matching projects</Name>
-    <p>Try a different name, place or service, or clear your filters.</p>
-    <button class="text-link" id="reset-projects" type="button">Show All Projects <ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></button>
+    <Name id="empty-heading">No matching projects</Name>
+    <p id="empty-description" role="status">Try a different name, place or service, or clear your filters.</p>
+    <div class="empty-actions">
+      <button class="text-link" id="reset-media" type="button" hidden><span></span><ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></button>
+      <button class="text-link" id="reset-projects" type="button"><span>Show All Projects</span><ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></button>
+    </div>
   </div>
   <div class="archive-end" data-reveal>
     <a class="text-link" href={base + (homepage?'projects/':'contact/')}>{homepage?'Open Projects Page':'Discuss a Project'} <ArrowUpRight size={19} stroke-width={1.45} aria-hidden="true" /></a>

@@ -1,6 +1,6 @@
 # PI Design Group | Website Design System
 
-> Current implementation authority: [September 13 revision](design/BUILD_NOTES.md). The owner's later written plan and R12/R13 replace the earlier body-section order and uppercase styling below. Keep the original video hero; use three expanding service photographs, a large featured project, Design in the details, the complete archive, photographic contact and white footer. Earlier reference tables are retained as design history.
+> The [December studio review](design/STUDIO_REVIEW.md) and [current build notes](design/BUILD_NOTES.md) describe the active design. Use the recut site film, a direct project study and inquiry link, manually selected features, the full portfolio and a white footer. The reference tables below record earlier decisions and may describe retired layouts.
 
 **Version 1.0 | 13 September 2026**  
 **Recommended repository filename: `DESIGN.md`**  

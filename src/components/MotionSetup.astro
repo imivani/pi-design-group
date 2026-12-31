@@ -78,7 +78,7 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
       window.addEventListener('beforeprint', finishHeroEntrance, {once:true});
       document.addEventListener('pointerdown', finishHeroEntrance, {once:true, capture:true});
       document.addEventListener('focusin', finishHeroEntrance, {once:true});
-      document.addEventListener('animationend', event => { if (event.animationName === 'pi-hero-text' && event.target.matches('.hero-copy > a')) finishHeroEntrance(); });
+      document.addEventListener('animationend', event => { if (event.animationName === 'pi-hero-text' && event.target.matches('.hero-copy .hero-actions')) finishHeroEntrance(); });
     }
     let homeRevealHandled = false;
     if (home) {

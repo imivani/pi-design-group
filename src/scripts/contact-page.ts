@@ -20,9 +20,13 @@ const sent = document.querySelector<HTMLElement>('#inquiry-sent')!;
 const direct = form.dataset.delivery === 'direct' && !location.hostname.endsWith('.github.io');
 const copyButton = document.querySelector<HTMLButtonElement>('#inquiry-copy')!;
 const optional = form.querySelector('details')!;
+const reference = document.querySelector<HTMLElement>('#inquiry-reference')!;
+const referenceName = document.querySelector<HTMLElement>('#inquiry-reference-name')!;
+const removeReference = document.querySelector<HTMLButtonElement>('#remove-reference')!;
+let example: ContactImage | undefined;
 const animations = new Set<Animation>();
 const cache = new Map<string,Promise<void>>();
-let displayed = choices[0].project, request = 0;
+let displayed = photoLink.dataset.projectCard!, request = 0;
 
 const track = (animation:Animation|null) => {
   if (!animation) return;
@@ -35,7 +39,8 @@ const settle = () => {
 };
 const preview = async (id:string) => {
   const ticket=++request;
-  const choice=choices.find(item=>item.id===id);if(!choice)return;
+  const choice=example?.id===id ? example : choices.find(item=>item.id===id);
+  if(!choice)return;
   if(choice.project===displayed && (image.naturalWidth || !image.complete)){status.textContent='';return;}
   try {
     if(!cache.has(choice.src)){
@@ -58,29 +63,37 @@ const preview = async (id:string) => {
 };
 
 root.dataset.enhanced='true';
-const params = new URL(location.href).searchParams;
-const preset = choices.find(choice=>choice.id===params.get('type'));
-// On an inquiry from a project, carry its photo and caption across. Only
-// existing portfolio records can supply content, never arbitrary URL values.
-if (preset && params.has('project')) {
-  const source = [...document.querySelectorAll<HTMLAnchorElement>('[data-catalogue-project]')]
-    .find(link => link.dataset.catalogueProject === params.get('project') && link.dataset.previewCategory === preset.id);
-  if (source) {
-    const data = source.dataset;
-    preset.project = data.catalogueProject!;
-    preset.kind = data.previewKind!;
-    preset.src = data.previewSrc!.replace(/-800\.webp$/, '-1280.webp');
-    preset.alt = data.previewAlt!;
-    preset.href = source.href;
-    const context = preset.kind === 'drawing' ? 'Landscape drawing' :
-      preset.kind === 'rendering' ? data.previewCredit : data.previewPlace?.split(',')[0];
-    preset.caption = [source.querySelector('span')?.textContent,context].filter(Boolean).join(' · ');
-  }
+// The inline setup resolved a validated, category-matched project before paint.
+const preset = choices.find(choice=>choice.label===typeControl.value);
+if (preset && !reference.hidden) {
+  example = { ...preset, project:displayed, kind:image.dataset.kind!, href:photoLink.getAttribute('href')!,
+    src:image.getAttribute('src')!, alt:image.alt, caption:caption.textContent! };
 }
-if (preset && !typeControl.value) typeControl.value = preset.label;
 const updatePhoto = () => void preview(typeControl.selectedOptions[0]?.dataset.inquiryType || choices[0].id);
+function clearReference() {
+  if (!example) return;
+  example = undefined;
+  reference.hidden = true;
+  referenceName.textContent = '';
+  const url = new URL(location.href);
+  const selected = typeControl.selectedOptions[0]?.dataset.inquiryType;
+  url.searchParams.delete('project');
+  if (selected) url.searchParams.set('type', selected);
+  else url.searchParams.delete('type');
+  history.replaceState(history.state,'',url);
+}
+removeReference.addEventListener('click',() => {
+  clearReference();
+  updatePhoto();
+  // Invalidate a previously prepared copy without changing the visitor’s words.
+  form.dispatchEvent(new Event('input',{bubbles:true}));
+  form.querySelector<HTMLInputElement>('[name=name]')!.focus({preventScroll:true});
+});
 updatePhoto();
-typeControl.addEventListener('change', updatePhoto);
+typeControl.addEventListener('change',() => {
+  if (example && typeControl.value !== example.label) clearReference();
+  updatePhoto();
+});
 optional.addEventListener('toggle', () => {
   if (optional.open) track(animate(optional.querySelector('div')!, [
     { opacity:.45,transform:'translateY(-4px)' },{ opacity:1,transform:'none' }
@@ -105,12 +118,16 @@ function compose() {
     return null;
   }
   const subject = `Landscape inquiry · ${value('projectType')} in ${value('location')}`;
-  const draft = [
-    'Hello Peter,', '', value('message'), '',
+  if (example && value('projectType') === example.label) data.set('reference',referenceName.textContent!);
+  const details = [
     [value('projectType'),value('location')].join(' · '),
+    value('reference') && 'Reference project — ' + value('reference'),
     [value('stage'),value('timeline')].filter(Boolean).join(' · '),
-    '', value('name'),value('organization'),value('email')
-  ].filter((line,i) => !!line || [1,3,6].includes(i)).join('\n');
+  ].filter(Boolean);
+  const draft = [
+    'Hello Peter,', '', value('message'), '', ...details, '',
+    ...[value('name'),value('organization'),value('email')].filter(Boolean)
+  ].join('\n');
   emailLink.href = 'mailto:peter@pidesigngroup.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(draft);
   copyText.value=draft;
   copyText.hidden=true;
@@ -120,6 +137,7 @@ function compose() {
 }
 function sending(on:boolean) {
   submit.disabled = on;
+  removeReference.disabled = on;
   fields.setAttribute('aria-busy',String(on));
   for(const input of form.querySelectorAll<HTMLInputElement>('input,textarea,select,#inquiry-copy'))input.disabled=on;
   submit.dataset.sending=String(on);
@@ -171,6 +189,7 @@ form.addEventListener('submit',async event=>{
 });
 document.querySelector('#inquiry-again')!.addEventListener('click',()=>{
   form.reset();
+  clearReference();
   optional.open=false;
   sent.hidden=true;
   fields.hidden=false;
@@ -199,4 +218,7 @@ setupImageErrors();
 setupReveals();
 document.addEventListener('pi:motion',settle);
 window.addEventListener('pagehide',()=>{++request;settle();});
-window.addEventListener('pageshow',updatePhoto);
+window.addEventListener('pageshow',() => {
+  if (example && typeControl.value !== example.label) clearReference();
+  updatePhoto();
+});

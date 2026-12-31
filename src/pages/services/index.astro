@@ -29,7 +29,7 @@ const asset = (path: string) => base + path.replace(/^\//, '');
         <Breadcrumbs items={[['Services']]} />
         <div class="service-title-row">
           <h1 id="services-title" data-service-arrive style="--arrive:1">Services</h1>
-          <p class="service-intro" data-service-arrive style="--arrive:2">Our work ranges from private gardens to industrial sites. These three services show how we plan for the people who use a site every day.</p>
+          <p class="service-intro" data-service-arrive style="--arrive:2">We work with owners, architects and engineers from the first site layout through planting plans and construction drawings.</p>
         </div>
         <ul class="service-index-grid">
           {services.map((service, index) => <li data-service-arrive style={`--arrive:${index + 3}`} data-arrive-last={index === services.length - 1 ? '' : undefined}>

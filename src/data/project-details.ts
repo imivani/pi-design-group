@@ -77,7 +77,7 @@ const layouts: Record<string, ProjectEditorial> = {
   },
   evanston: {
     overallIndex: 1, pairIndices: [2,4], quietIndex: 5, closingIndex: 6,
-    detail: { drawingIndex: 7, photoIndex: 3, title: 'The shared shelter',
+    detail: { drawingIndex: 7, photoIndex: 9, title: 'The shared shelter',
       copy: 'Walks from several rows of homes converge at the shelter. Its open sides keep the play space in view.' }
   },
   darcy: {
@@ -87,8 +87,8 @@ const layouts: Record<string, ProjectEditorial> = {
   },
   'seton-crossing': {
     pairIndices: [1,4], closingIndex: 3,
-    detail: { drawingIndex: 5, photoIndex: 2, title: 'A continuous planted perimeter',
-      copy: 'Trees and shrubs follow the boundary of the plaza. At the entrances, openings between the beds carry the walking route through to the shops.' }
+    detail: { drawingIndex: 5, photoIndex: 11, title: 'The walk to the shops',
+      copy: 'The sidewalk curves between planting beds at the plaza entrance. Trees and grasses separate the walk from the road.' }
   }
 };
 

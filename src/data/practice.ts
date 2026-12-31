@@ -53,10 +53,10 @@ export const principles = [
 // Project stages on Our Approach, each with its share of the responsibilities above.
 // Summaries restate those responsibilities; they add no new claims.
 export const stages = [
- { title:'Read the Place', label:'Concept', items:responsibilities.slice(0,2),
+ { title:'Site Planning', label:'Concept', items:responsibilities.slice(0,2),
    summary:'We look at where people arrive, how they reach each door and where they might stop along the way. At D’Arcy, the landscape plan ties the front gardens to the public sidewalk.' },
- { title:'Resolve the Detail', label:'Design', items:responsibilities.slice(2,4),
+ { title:'Planting & Materials', label:'Design', items:responsibilities.slice(2,4),
    summary:'We set out the planting, paving and edges in construction drawings. At D’Arcy, low perennials meet the sidewalk, with taller grasses behind them.' },
- { title:'Bring It Together', label:'Delivery', items:responsibilities.slice(4),
+ { title:'Coordination & Site Support', label:'Delivery', items:responsibilities.slice(4),
    summary:'We coordinate the landscape drawings with the architect, engineers and municipal reviewers. Where the scope includes construction support, we also help the team resolve details on site.' },
 ];

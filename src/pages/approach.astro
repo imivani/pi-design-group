@@ -1,12 +1,14 @@
 ---
-import { ArrowRight, ArrowUpRight, ChevronsLeftRight, Plus } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Plus } from '@lucide/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MotionSetup from '../components/MotionSetup.astro';
 import SeoMeta from '../components/SeoMeta.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { projects, projectPath } from '../data/projects';
-import { projectDetails, type ProjectImage } from '../data/project-details';
+import { projectPath } from '../data/projects';
+import PlanComparison from '../components/PlanComparison.astro';
+import { comparisons as pairs } from '../data/comparisons';
+import type { ProjectImage } from '../data/project-details';
 import { scenePreview, sceneWidth } from '../data/scene-preview';
 import { preview } from '../data/previews';
 import { stages } from '../data/practice';
@@ -20,26 +22,12 @@ const sources = (image: Pick<ProjectImage,'src'|'width'>) => {
   const small = scenePreview(image);
   return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' : undefined;
 };
-// Each comparison frames the relevant part of its sheet. Coordinates give
-// left, top, width and height as fractions of the full drawing.
-const pairs = [
-  { id: 'crestmont-west', area: [.024, .020, .78, .965] },
-  { id: 'darcy',          area: [.052, .060, .74, .417] },
-  { id: 'evanston',       area: [.36, .14, .423, .33] },
-  { id: 'seton-crossing', area: [.040, .105, .56, .590] },
-].map(({id, area}) => {
-  const project = projects.find(item => item.id === id)!;
-  const { gallery, editorial } = projectDetails(project);
-  const detail = editorial!.detail!;
-  return { project, area, title: detail.title, copy: detail.copy, plan: gallery[detail.drawingIndex], built: gallery[detail.photoIndex!] };
-});
 const scenes = [
   { src: '/media/gallery/darcy/3.webp', alt: 'The landscape plan for two rows of homes at D’Arcy', label: 'Landscape plan', width: 1621, height: 1084 },
   { src: '/media/gallery/darcy/usb-img_2490.webp', alt: 'Planting at the edge of the sidewalk at D’Arcy', label: 'Planting along the sidewalk', width: 1920, height: 1280 },
   { src: '/media/gallery/darcy/usb-img_2484.webp', alt: 'Front gardens along the finished residential street at D’Arcy', label: 'The finished street', width: 1920, height: 1280 },
 ];
 const example = pairs[1].project;
-const views = [['plan','Plan'],['split','Compare'],['built','Built']];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 ---
 <!doctype html>
@@ -70,34 +58,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
               <span>{project.name}</span>
             </button>)}
           </div>
-          <div class="compare-stage" data-page-arrive="fade" data-arrive-last style="--arrive:3">
-            <div class="compare-images" id="compare-images" data-view="split" style="--split:42%">
-              {pairs.map(({project,plan,built,area},i) => (
-                <div id={'pair-' + i} hidden={i!==0} class="compare-pair" data-pair={i} data-active={String(i===0)} aria-label={project.name} role="group" aria-hidden={i!==0?'true':'false'}>
-                  <figure data-layer="built">
-                    <img src={asset(built.src)} srcset={sources(built)} sizes="(min-width:1568px) 1392px, 94vw" alt={built.caption} width={built.width} height={built.height}
-                      loading={i?'lazy':'eager'} fetchpriority={i?'low':'high'} decoding="async" />
-                  </figure>
-                  <figure data-layer="plan" data-area={area.join(' ')}>
-                    <img src={asset(plan.src)} srcset={sources(plan)} sizes="(min-width:1568px) 1392px, 94vw" alt={plan.caption} width={plan.width} height={plan.height}
-                      loading={i?'lazy':'eager'} fetchpriority={i?'low':'high'} decoding="async" />
-                  </figure>
-                </div>
-              ))}
-              <span class="compare-marker" aria-hidden="true"><span><ChevronsLeftRight size={25} stroke-width={1.55}/></span></span>
-              <input class="compare-range" type="range" min="0" max="100" value="42" step="1" aria-label="Amount of the landscape plan shown" aria-describedby="compare-how" />
-              <span class="compare-tag compare-plan" aria-hidden="true">Plan</span>
-              <span class="compare-tag compare-built" aria-hidden="true">Built</span>
-            </div>
-            <div class="compare-bar">
-              <div class="compare-view" role="group" aria-label="Comparison view">
-                <span class="compare-highlight" aria-hidden="true"></span>
-                {views.map(([id,label]) => <button type="button" data-show={id} aria-pressed={id==='split'?'true':'false'}>{label}</button>)}
-              </div>
-              <p id="compare-how">Drag the divider to compare the plan and the finished site.</p>
-              <p role="status" class="compare-status" hidden></p>
-            </div>
-          </div>
+          <PlanComparison pairs={pairs} primary />
           <div class="compare-notes" aria-live="polite" aria-atomic="true">
             {pairs.map(({project,title,copy},i) => <article data-compare-note={i} hidden={i!==0}>
               <div><h2>{title}</h2>

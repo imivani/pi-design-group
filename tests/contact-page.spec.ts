@@ -212,3 +212,65 @@ for(const [status,body] of [[200,'<html>Catch-all homepage</html>'],[200,'{"ok":
     expect(await page.evaluate(()=>(window as any).review.mailto)).toBe('');
   });
 }
+
+test('project inquiry has the right image and reference before scripts finish loading',async({page})=>{
+  let release!:()=>void;
+  const held = new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/*',async route=>{
+    if (route.request().resourceType()==='script') await held;
+    await route.continue();
+  });
+  try {
+    await page.goto('/contact/?type=multifamily&project=darcy',{waitUntil:'commit'});
+    await expect(page.locator('#inquiry-reference-name')).toHaveText('D’Arcy');
+    await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href','/darcy/');
+    await expect(input(page,'projectType')).toHaveValue('Multifamily Communities');
+    const original = await page.locator('#inquiry-photo').getAttribute('src');
+    // The entrance translates the form visually. Measure the actual layout.
+    const fieldPosition = () => input(page,'name').evaluate(el=>[(el as HTMLElement).offsetTop,el.parentElement!.offsetTop,el.closest('form')!.offsetTop]);
+    const pos = await fieldPosition();
+    release();
+    await page.waitForLoadState('load');
+    await expect(page.locator('#inquiry-photo')).toHaveAttribute('src',original!);
+    expect(await fieldPosition()).toEqual(pos);
+  } finally {release();}
+});
+
+test('a project link supplies a removable real reference in the draft and the copy',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/darcy/');
+  await page.locator('.project-actions a[href*="contact/"]').click();
+  await expect(page.locator('#inquiry-reference-name')).toHaveText('D’Arcy');
+  await fill(page,true);
+  await send(page).click();
+  const body = new URL(await page.evaluate(()=>(window as any).review.mailto)).searchParams.get('body');
+  expect(body).toContain('Reference project — D’Arcy');
+  await page.locator('#inquiry-copy').click();
+  expect(await page.evaluate(()=>(window as any).review.copied)).toBe(body);
+  await page.getByRole('button',{name:'Remove project reference'}).click();
+  await expect(page.locator('#inquiry-reference')).toBeHidden();
+  await expect(page.locator('#inquiry-prepared')).toBeHidden();
+  await expect(input(page,'message')).toHaveValue(sample);
+  expect(new URL(page.url()).searchParams.has('project')).toBe(false);
+  await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href','/crestmontwest/');
+  await page.locator('#inquiry-copy').click();
+  expect(await page.evaluate(()=>(window as any).review.copied)).not.toContain('Reference project');
+});
+
+test('unrecognized or mismatched references never reach the message',async({page})=>{
+  for(const project of ['darcy','%3Ci%3Eunknown%3C%2Fi%3E']){
+    await page.goto('/contact/?type=commercial&project='+project);
+    await expect(page.locator('#inquiry-reference')).toBeHidden();
+    await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href','/seton/');
+    await fill(page);
+    await page.locator('#inquiry-copy').click();
+    expect(await page.evaluate(()=>(window as any).review.copied)).not.toContain('Reference project');
+  }
+  await page.goto('/contact/?type=multifamily&project=darcy');
+  await fill(page);
+  await input(page,'projectType').selectOption('Hospitality');
+  await expect(page.locator('#inquiry-reference')).toBeHidden();
+  await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href','/william-street/');
+  await expect(input(page,'message')).toHaveValue(sample);
+  expect(new URL(page.url()).searchParams.has('project')).toBe(false);
+});

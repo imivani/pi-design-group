@@ -10,12 +10,12 @@ await page.locator('#project-hero-next').click();await page.waitForTimeout(600);
 await page.locator('.primary-figure .gallery-link').click();await page.waitForTimeout(700);
 await page.keyboard.press('Escape');await page.waitForTimeout(550);
 await page.mouse.move(1400,500);await page.mouse.wheel(0,650);await page.waitForTimeout(700);
-await page.mouse.wheel(0,450);await page.waitForTimeout(700);
-await page.mouse.wheel(0,450);await page.waitForTimeout(700);
-await page.mouse.wheel(0,450);await page.waitForTimeout(700);
-await page.mouse.wheel(0,450);await page.waitForTimeout(700);
-await page.locator('.drawing-story').scrollIntoViewIfNeeded();await page.waitForTimeout(700);
-await page.locator('.drawing-plan .gallery-link').click();await page.waitForTimeout(700);
+await page.locator('#plan-and-photo').scrollIntoViewIfNeeded();await page.waitForTimeout(650);
+await page.locator('.compare-range').focus();
+for(const key of ['PageUp','PageUp','PageUp','PageDown','PageDown','PageDown']) {
+  await page.keyboard.press(key);await page.waitForTimeout(95);
+}
+await page.locator('.study-tools a').first().click();await page.waitForTimeout(700);
 await page.keyboard.press('Escape');await page.waitForTimeout(550);
 const reveals=await page.locator('[data-reveal]').evaluateAll(elements=>elements.map(element=>({group:element.className,state:element.dataset.revealState,opacity:getComputedStyle(element).opacity})));
 await context.close();await page.video().saveAs('design/review/project-motion.webm');await browser.close();

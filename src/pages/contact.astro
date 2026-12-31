@@ -1,10 +1,11 @@
 ---
-import { ArrowRight, Mail, Phone, Copy, ArrowUpRight, LoaderCircle, ChevronDown } from '@lucide/astro';
+import { ArrowRight, Mail, Phone, Copy, ArrowUpRight, X, LoaderCircle, ChevronDown } from '@lucide/astro';
 import { directDelivery, inquiryTypes, stages, timelines } from '../data/inquiry';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MotionSetup from '../components/MotionSetup.astro';
 import SeoMeta from '../components/SeoMeta.astro';
+import { leadership } from '../data/practice';
 import { projects, projectPath } from '../data/projects';
 import { renderingCredit } from '../data/image-credit';
 import { preview } from '../data/previews';
@@ -26,8 +27,7 @@ const choices = inquiryTypes.map(choice => {
     <SeoMeta title="Contact | Pi Design Group" description="Start a conversation with Pi Design Group about your landscape project. Based in Calgary, Alberta." image="/media/share/contact.jpg" imageAlt="Landscaped path between the homes at Crestmont West" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
-    <link rel="preload" as="image" href={choices[0].src} fetchpriority="high" />
-    <MotionSetup readyAt="inquiry-form" />
+    <MotionSetup readyAt="inquiry-ready" />
   </head>
   <body class="contact-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,7 +35,13 @@ const choices = inquiryTypes.map(choice => {
     <main id="main">
       <section class="inquiry-hero frame" aria-labelledby="inquiry-title">
         <div class="inquiry-content" data-contact-arrival>
-          <h1 id="inquiry-title">Contact</h1>
+          <div class="inquiry-heading">
+            <h1 id="inquiry-title">Contact</h1>
+            <div class="inquiry-person">
+              <img src={asset('/media/people/peter-imshenetskyy-portrait.webp')} width="900" height="1125" alt="" decoding="async" />
+              <p>{leadership[0].name}<span>{leadership[0].role} · Calgary, Alberta</span></p>
+            </div>
+          </div>
           <div class="inquiry-address">
             <a href="mailto:peter@pidesigngroup.ca"><Mail size={18} stroke-width={1.5} aria-hidden="true" />peter@pidesigngroup.ca</a>
             <a href="tel:+14035104071"><Phone size={17} stroke-width={1.5} aria-hidden="true" />403-510-4071</a>
@@ -43,7 +49,11 @@ const choices = inquiryTypes.map(choice => {
           <form id="inquiry-form" action="mailto:peter@pidesigngroup.ca" method="post" enctype="text/plain" data-delivery={directDelivery ? 'direct' : 'draft'}>
             <div id="inquiry-fields" class="inquiry-fields">
               <h2>Project Inquiry</h2>
-              <p class="inquiry-intro">{directDelivery ? 'Tell Peter about the site and what you have in mind.' : 'Prepare a message for Peter here, then send it from your email app.'}</p>
+              <p class="inquiry-intro">{directDelivery ? 'Tell Peter about the site and what you have in mind.' : 'Write to Peter here, then send it from your email app.'}</p>
+              <div id="inquiry-reference" class="inquiry-reference" hidden>
+                <p>Project reference <span id="inquiry-reference-name"></span></p>
+                <button type="button" id="remove-reference" aria-label="Remove project reference"><X size={17} stroke-width={1.5} aria-hidden="true"/></button>
+              </div>
               <div class="inquiry-inputs">
                 <label class="inquiry-field">Name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120" /></label>
                 <label class="inquiry-field">Email<input type="email" name="email" autocomplete="email" placeholder="you@example.ca" required maxlength="254" /></label>
@@ -86,14 +96,55 @@ const choices = inquiryTypes.map(choice => {
           </form>
         </div>
         <figure class="inquiry-media" data-contact-arrival>
-          <div class="inquiry-photo-frame"><img id="inquiry-photo" src={choices[0].src} alt={choices[0].alt} data-kind={choices[0].kind} width="1280" height="853" fetchpriority="high" decoding="async" /></div>
+          <div class="inquiry-photo-frame"><img id="inquiry-photo" src={choices[0].src} alt={choices[0].alt} data-kind={choices[0].kind} width="1280" height="853" loading="lazy" fetchpriority="high" decoding="async" /></div>
           <figcaption><a id="inquiry-photo-link" href={choices[0].href} data-project-card={choices[0].project}><span id="inquiry-photo-caption">{choices[0].caption}</span><ArrowUpRight size={19} stroke-width={1.4} aria-hidden="true" /></a></figcaption>
           <p id="inquiry-image-status" class="sr-only" role="status"></p>
         </figure>
       </section>
     </main>
-    <Footer />
     <script type="application/json" id="inquiry-media-data" is:inline set:html={JSON.stringify(choices).replace(/</g, '\\u003c')} />
+    <!-- Set the incoming project before the form's first paint, even while the
+         interactive module is loading. Only the header's verified catalogue
+         can provide project details. A query string is never used as copy. -->
+    <script is:inline>
+      (() => {
+        const byId = id => document.getElementById(id);
+        const query = new URLSearchParams(location.search);
+        const choices = JSON.parse(byId('inquiry-media-data').textContent);
+        const choice = choices.find(entry => entry.id === query.get('type'));
+        if (!choice) return;
+        const type = byId('inquiry-type');
+        if (!type.value) type.value = choice.label;
+        if (type.value !== choice.label) return;
+        const project = query.get('project');
+        const source = project && [...document.querySelectorAll('[data-catalogue-project]')].find(link =>
+          link.dataset.catalogueProject === project && link.dataset.previewCategory === choice.id);
+        const name = source && source.querySelector('span')?.textContent?.trim();
+        if (name) {
+          const data = source.dataset;
+          const kind = data.previewKind;
+          const context = kind === 'drawing' ? 'Landscape drawing' :
+            kind === 'rendering' ? data.previewCredit : data.previewPlace?.split(',')[0];
+          Object.assign(choice, {
+            project, kind, href:source.getAttribute('href'), alt:data.previewAlt,
+            src:data.previewSrc.replace(/-800\.webp$/, '-1280.webp'),
+            caption:[name,context].filter(Boolean).join(' · ')
+          });
+          byId('inquiry-reference-name').textContent = name;
+          byId('inquiry-reference').hidden = false;
+        }
+        const image = byId('inquiry-photo');
+        const link = byId('inquiry-photo-link');
+        image.dataset.kind = choice.kind;
+        image.alt = choice.alt;
+        image.src = choice.src;
+        link.dataset.projectCard = choice.project;
+        link.href = choice.href;
+        byId('inquiry-photo-caption').textContent = choice.caption;
+      })();
+    </script>
+    <span hidden id="inquiry-ready"></span>
+    <Footer />
     <script>import '../scripts/contact-page';</script>
   </body>
 </html>

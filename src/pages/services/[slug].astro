@@ -51,13 +51,13 @@ const captionProject = projects.find(project => project.id === service.captionPr
 
       <section class="service-scope frame" aria-labelledby="scope-title">
         <div class="service-focus">
-          <h2 id="scope-title" data-spring-reveal>What we design</h2>
+          <h2 id="scope-title" data-spring-reveal>What We Design</h2>
           <ol data-spring-reveal="children">
             {service.focus.map(([title, copy], index) => <li><span class="service-index">{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{copy}</p></li>)}
           </ol>
         </div>
         <aside class="service-included" aria-labelledby="included-title" data-spring-reveal>
-          <h2 id="included-title">What’s included</h2>
+          <h2 id="included-title">What’s Included</h2>
           <ul>{responsibilities.map(([title]) => <li><Check size={17} stroke-width={1.6} aria-hidden="true" />{title}</li>)}</ul>
           <p>Scope is agreed for each project. Construction administration is included where the project calls for it.</p>
           <a class="service-cta" href={`${base}contact/?type=${service.contactType}`}><span>Discuss a Project</span><ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></a>
@@ -65,7 +65,7 @@ const captionProject = projects.find(project => project.id === service.captionPr
       </section>
 
       <section class="service-related frame" aria-labelledby="related-title">
-        <div class="service-related-head" data-spring-reveal><h2 id="related-title">Related projects</h2><a class="text-link" href={base + 'projects/'}>All projects <ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a></div>
+        <div class="service-related-head" data-spring-reveal><h2 id="related-title">Related Projects</h2><a class="text-link" href={base + 'projects/'}>All Projects <ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a></div>
         <ul class="service-project-grid" style={`--related-columns:${related.length % 4 === 0 ? 4 : 3}`} data-spring-reveal="children">
           {related.map(project => <li>
             <a class="service-project" href={projectPath(project, base)} data-project-card={project.id}>
@@ -78,7 +78,7 @@ const captionProject = projects.find(project => project.id === service.captionPr
       </section>
 
       <section class="service-others frame" aria-labelledby="others-title">
-        <h2 id="others-title" data-spring-reveal>Other services</h2>
+        <h2 id="others-title" data-spring-reveal>Other Services</h2>
         <ul data-spring-reveal="children">
           {others.map(item => <li><a href={servicePath(item, base)}><img src={asset(item.image)} alt="" width="1600" height="1067" loading="lazy" decoding="async" /><span class="service-other-name">{item.name}<ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></span><span class="service-other-copy">{item.menuCopy}</span></a></li>)}
         </ul>

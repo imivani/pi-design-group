@@ -18,13 +18,13 @@ html[data-motion='off']::view-transition-new(home-intro),html[data-motion='reduc
   html[data-motion='full'][data-hero-entrance='active'] .hero-media{animation:pi-hero-landscape 720ms cubic-bezier(.21,.68,.25,1) both}
 }
 @keyframes pi-hero-landscape{from{opacity:0;transform:scale(1.018)}to{opacity:1;transform:none}}
-html[data-motion='full'][data-hero-entrance='active'] .hero-copy :is(.hero-discipline,h1>span,p,.outline-button){animation:pi-hero-text 620ms cubic-bezier(.2,.7,.25,1) both}
+html[data-motion='full'][data-hero-entrance='active'] .hero-copy :is(h1>span,p,.hero-actions){animation:pi-hero-text 620ms cubic-bezier(.2,.7,.25,1) both}
 html[data-motion='full'][data-hero-entrance='active'] .hero-copy h1>span:first-child{animation-delay:50ms}
 html[data-motion='full'][data-hero-entrance='active'] .hero-copy h1>span:last-child{animation-delay:100ms}
-html[data-motion='full'][data-hero-entrance='active'] .hero-copy>p{animation-delay:155ms}
-html[data-motion='full'][data-hero-entrance='active'] .hero-copy>.outline-button{animation-delay:205ms}
+html[data-motion='full'][data-hero-entrance='active'] .hero-copy p{animation-delay:155ms}
+html[data-motion='full'][data-hero-entrance='active'] .hero-copy .hero-actions{animation-delay:205ms}
 @keyframes pi-hero-text{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){html[data-hero-entrance] .hero-copy :is(.hero-discipline,h1>span,p,.outline-button){animation:none!important}}
-@media print{html[data-hero-entrance] .hero-copy :is(.hero-discipline,h1>span,p,.outline-button){animation:none!important}}
+@media(prefers-reduced-motion:reduce){html[data-hero-entrance] .hero-copy :is(h1>span,p,.hero-actions){animation:none!important}}
+@media print{html[data-hero-entrance] .hero-copy :is(h1>span,p,.hero-actions){animation:none!important}}
 
 

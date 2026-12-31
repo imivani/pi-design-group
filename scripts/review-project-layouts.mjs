@@ -16,8 +16,9 @@ for(const route of ['crestmontwest','seton','rona','crimsonridgezen','miscreside
       await Promise.all([...document.images].filter(img=>img.hasAttribute('src')).map(img=>img.decode().catch(()=>{})));
       const image=document.querySelector('.primary-figure .gallery-link').getBoundingClientRect();
       const links=[...document.querySelectorAll('.gallery-link')];
+      const images=[...document.querySelectorAll('.gallery-link img,#plan-and-photo .compare-pair img')];
       const ids=links.map(el=>el.dataset.galleryIndex);
-      return {width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,firstImageTop:image.top,firstImageVisible:Math.min(innerHeight,image.bottom)-image.top,uniqueImages:new Set(ids).size===ids.length,broken:links.filter(el=>!el.querySelector('img')?.naturalWidth).length};
+      return {width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,firstImageTop:image.top,firstImageVisible:Math.min(innerHeight,image.bottom)-image.top,uniqueImages:new Set(ids).size===ids.length,broken:images.filter(image=>!image.naturalWidth).length};
     });
     results.push({route,...result});
     if(width===1440||width===390)await page.screenshot({path:`design/review/${width===1440?'desktop':'mobile'}-${route}-opening.png`});
@@ -25,8 +26,8 @@ for(const route of ['crestmontwest','seton','rona','crimsonridgezen','miscreside
   }
 }
 await page.setViewportSize({width:1440,height:1000});await page.goto('http://127.0.0.1:4321/crestmontwest');
-await page.locator('.project-drawings').scrollIntoViewIfNeeded();
-await page.locator('.project-drawings').evaluate(async element=>{await Promise.all([...element.querySelectorAll('img')].map(img=>img.decode()));});
+await page.locator('#plan-and-photo').scrollIntoViewIfNeeded();
+await page.locator('#plan-and-photo').evaluate(async element=>{await Promise.all([...element.querySelectorAll('img')].map(img=>img.decode()));});
 await page.screenshot({path:'design/review/desktop-project-drawing-story.png'});
 await fs.writeFile('design/review/project-layout-review.json',JSON.stringify({date:new Date().toISOString(),results,errors},null,2));
 await browser.close();

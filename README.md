@@ -2,7 +2,9 @@
 
 The landscape architecture portfolio includes 57 project pages and 284 gallery images. The homepage and [Projects](http://127.0.0.1:4321/projects/) share one searchable collection. The three featured projects stay in place until a visitor changes the selection. [Our Approach](http://127.0.0.1:4321/approach/) compares four plans with photographs of the built work.
 
-The current revision is a release candidate. Building it locally leaves the public site unchanged.
+[D’Arcy](http://127.0.0.1:4321/darcy/#plan-and-photo), Crestmont West, Evanston and Seton Crossing place their plan comparisons beside the project summary. Choose [Photos](http://127.0.0.1:4321/projects/?media=photos), [Drawings](http://127.0.0.1:4321/projects/?media=drawings) or [Renderings](http://127.0.0.1:4321/projects/?media=renderings) to open the matching image directly. A project inquiry carries a removable reference into the visitor’s draft.
+
+The [studio review](design/STUDIO_REVIEW.md) describes the current design and decisions still needed before release. Building locally leaves the public site unchanged.
 
 ## Local preview
 
@@ -57,10 +59,10 @@ The site requests Vercel Web Analytics on Vercel and the practice domain. Review
 ## Updating the work
 
 - `src/data/project-list.json` supplies stable addresses, names, preview images, descriptions, credits and search aliases. Keep existing addresses even where the name has changed.
-- `src/data/project-details.ts` combines the original galleries with the additions in `src/data/portfolio-2026.json`. The first gallery image must match the project preview. Label photographs, drawings and renderings accurately and confirm permission and credits before publication.
+- `src/data/project-details.ts` combines the original galleries with the additions in `src/data/portfolio-2026.json`. The first gallery image must match the default project preview. The first image of each kind supplies filtered previews. Keep the drawing and photograph indices in the four editorial studies paired with the correct detail. Label photographs, drawings and renderings accurately and confirm permission and credits before publication.
 - `src/data/practice.ts` records selected experience and the process steps. `src/data/project-facts.ts` uses the project year from this record. Only claim a completion date if it has been confirmed separately.
 - `src/data/categories.ts`, `src/data/discovery.ts`, `src/data/services.ts`, `src/data/inquiry.ts` and `src/data/faq.ts` supply the categories, searchable terms, service pages, inquiry choices and common questions.
-- `src/components/ProjectArchive.astro` powers the homepage and standalone collection. The shared header and motion settings apply across the site. Check keyboard focus, narrowed searches, previous and next, back navigation, and reduced and disabled motion after changes.
+- `src/components/ProjectArchive.astro` powers the homepage and standalone collection. The shared header and motion settings apply across the site. The film control pauses only the homepage footage for the current tab. Check keyboard focus, narrowed searches, previous and next, back navigation, and reduced and disabled motion after changes.
 - Regenerate screen-size copies from approved public images with `node scripts/project-images.mjs` and `node scripts/scene-images.mjs`. Run `npm.cmd run images` to refresh link previews. These generated images are already included. None of these steps require the original portfolio drive for a normal build.
 
 Earlier decisions and recordings in `design/` describe their own revisions. The [build notes](design/BUILD_NOTES.md) identify the current direction. Earlier media import and capture scripts are historical tools. Review their sources and selectors before using them again.

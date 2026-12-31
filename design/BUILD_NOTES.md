@@ -1,6 +1,15 @@
 # Pi Design Group
 
-## December 2026 portfolio revision
+## December 31 studio review
+
+The [studio review](STUDIO_REVIEW.md) is the current reference. The earlier notes below record the evolution of the site.
+
+- Keep the recut footage and stable study thumbnail. Show the pause control only when the film is available. A manual pause survives navigation in the same tab. The global motion preference still takes priority.
+- Support the same category, image type, search and grid or index choices on both collections. A filtered link should open the requested medium and preserve its credit. If that medium is missing, offer the matching work without discarding the search.
+- Keep the four plan comparisons on both Our Approach and their project pages. Provide full-size images, keyboard controls and tap alternatives to the divider.
+- At the project summary and the bottom of each project, link to a prefilled, editable inquiry. Make the visitor’s next step clear on hosts that prepare a draft.
+
+## December 30 portfolio revision
 
 The [current project guide](../README.md) covers the full portfolio, contact options and release checks. This revision replaces the previous section order, dark backgrounds, automatic slideshow and project entrances. Preserve original project addresses and keep the homepage collection in sync with the standalone Projects page.
 

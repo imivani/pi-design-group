@@ -1,0 +1,45 @@
+---
+import { ChevronsLeftRight } from '@lucide/astro';
+import type { Comparison } from '../data/comparisons';
+import type { ProjectImage } from '../data/project-details';
+import { scenePreview, sceneWidth } from '../data/scene-preview';
+import '../styles/plan-comparison.css';
+
+interface Props { pairs: Comparison[]; primary?: boolean }
+const { pairs, primary = false } = Astro.props;
+const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\//, '');
+const sources = (image: Pick<ProjectImage,'src'|'width'>) => {
+  const small = scenePreview(image);
+  return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' : undefined;
+};
+const views = [['plan','Plan'],['split','Compare'],['built','Built']];
+---
+<div class="compare-stage" data-page-arrive={primary ? 'fade' : undefined} data-arrive-last={primary || undefined} style={primary ? '--arrive:3' : undefined}>
+  <div class="compare-images" id="compare-images" data-view="split" style="--split:42%">
+    {pairs.map(({project,plan,built,area,planFocus,focus},i) => (
+      <div id={'pair-' + i} hidden={i!==0} class="compare-pair" data-pair={i} data-case={project.id} data-active={String(i===0)} aria-label={project.name} role="group" aria-hidden={i!==0?'true':'false'}>
+        <figure data-layer="built" data-focus={focus}>
+          <img src={asset(built.src)} srcset={sources(built)} sizes="(min-width:1568px) 1392px, 94vw" alt={built.caption} width={built.width} height={built.height}
+            loading={primary && !i ? 'eager':'lazy'} fetchpriority={primary && !i ? 'high' : 'auto'} decoding="async" />
+        </figure>
+        <figure data-layer="plan" data-focus={planFocus} data-area={area.join(' ')}>
+          <img src={asset(plan.src)} srcset={sources(plan)} sizes="(min-width:1568px) 1392px, 94vw" alt={plan.caption} width={plan.width} height={plan.height}
+            loading={primary && !i ? 'eager':'lazy'} fetchpriority={primary && !i ? 'high' : 'auto'} decoding="async" />
+        </figure>
+      </div>
+    ))}
+    <span class="compare-marker" aria-hidden="true"><span><ChevronsLeftRight size={25} stroke-width={1.55}/></span></span>
+    <input class="compare-range" type="range" min="0" max="100" value="42" step="1" aria-label="Amount of the landscape plan shown" aria-describedby="compare-how" />
+    <span class="compare-tag compare-plan" aria-hidden="true">Plan</span>
+    <span class="compare-tag compare-built" aria-hidden="true">Built</span>
+  </div>
+  <div class="compare-bar">
+    <div class="compare-view" role="group" aria-label="Comparison view">
+      <span class="compare-highlight" aria-hidden="true"></span>
+      {views.map(([id,label]) => <button type="button" data-show={id} aria-pressed={id==='split'?'true':'false'}>{label}</button>)}
+    </div>
+    <p id="compare-how">Drag the divider to compare the plan and the finished site.</p>
+    <p role="status" class="compare-status" hidden></p>
+  </div>
+</div>
+<script>import '../scripts/plan-comparison';</script>

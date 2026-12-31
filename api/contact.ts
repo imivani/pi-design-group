@@ -8,7 +8,7 @@
 
 declare const process: { env: Record<string, string | undefined> };
 
-const limits = { projectType: 80, name: 120, organization: 160, email: 254, location: 160, stage: 80, timeline: 80, message: 4000 } as const;
+const limits = { projectType: 80, name: 120, organization: 160, email: 254, location: 160, reference: 160, stage: 80, timeline: 80, message: 4000 } as const;
 type Field = keyof typeof limits;
 const required: Field[] = ['projectType', 'name', 'email', 'location', 'message'];
 const projectTypes = ['Multifamily Communities', 'Commercial Plazas', 'Commercial', 'Industrial', 'Hospitality', 'Private Homes', 'Infrastructure', 'Play & Open Spaces', 'Something Else'];
@@ -54,6 +54,7 @@ export async function POST(request: Request) {
   const text = [
     f.message, '',
     `Project type: ${f.projectType}`, `Project location: ${f.location}`,
+    ...(f.reference ? [`Reference project: ${line(f.reference)}`] : []),
     ...(f.stage ? [`Project stage: ${f.stage}`] : []), ...(f.timeline ? [`Timeline: ${f.timeline}`] : []), '',
     `Name: ${f.name}`, `Organization: ${f.organization || 'Not provided'}`, `Email: ${f.email}`, '',
     'Sent from the Pi Design Group website contact form. Reply to this email to answer the sender directly.',

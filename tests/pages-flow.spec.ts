@@ -62,7 +62,7 @@ test('project pages offer similar work and the matching service', async ({ page 
 
 test('home offers the project archive, the team and a specific route for each service', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.hero-copy a')).toHaveAttribute('href','#projects');
+  await expect(page.locator('.hero-copy .outline-button')).toHaveAttribute('href','#projects');
   await expect(page.locator('.studio-intro a')).toHaveAttribute('href','/about/');
   await expect(page.locator('.service-page-link')).toHaveCount(3);
   await expect(page.locator('.path-heading a')).toHaveAttribute('href','/crestmontwest/');

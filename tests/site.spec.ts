@@ -99,9 +99,9 @@ test('service image failure preserves readable content and other photographs', a
   await expect(page.locator('[data-service-panel="multifamily"] img')).toBeVisible();
 });
 
-test('hero has no playback button and background video follows visibility and saved motion preference', async ({ page }) => {
+test('the film follows visibility and has a single control when motion is enabled', async ({ page }) => {
   await expect.poll(() => page.locator('#hero-video').evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
-  await expect(page.locator('#video-toggle')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Pause background film'})).toBeVisible();
   await page.locator('#why').scrollIntoViewIfNeeded();
   await expect(page.locator('#hero-video')).toHaveJSProperty('paused', true);
   await page.locator('#hero').scrollIntoViewIfNeeded();
@@ -110,6 +110,7 @@ test('hero has no playback button and background video follows visibility and sa
   await page.locator('#hero').scrollIntoViewIfNeeded();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion','off');
+  await expect(page.locator('#video-toggle')).toBeHidden();
   await expect(page.locator('#hero-video')).toHaveJSProperty('paused', true);
 });
 
@@ -133,7 +134,7 @@ test('blocked media keeps a readable poster without a nonfunctional playback but
   await page.reload();
   await expect(page.locator('.hero-poster')).toBeVisible();
   await expect(page.locator('#video-status')).toContainText('unavailable');
-  await expect(page.locator('#video-toggle')).toHaveCount(0);
+  await expect(page.locator('#video-toggle')).toBeHidden();
   await expect(page.locator('#hero')).not.toHaveAttribute('data-video-ready','');
 });
 
