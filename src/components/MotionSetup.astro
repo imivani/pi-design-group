@@ -1,5 +1,6 @@
 ---
 import '../styles/page-entrance.css';
+import { githubPages } from '../data/hosting';
 import { projects, projectPath } from '../data/projects';
 interface Props { readyAt?: string }
 const { readyAt } = Astro.props;
@@ -226,13 +227,11 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
 </script>
 
 
-<!-- Vercel Web Analytics: cookieless page-view counts. Skipped on local previews;
-     starts reporting once Analytics is enabled for the project in Vercel. -->
-<script is:inline>
-  if (location.hostname.endsWith('.vercel.app') || /(^|\.)pidesigngroup\.ca$/.test(location.hostname)) {
+{!githubPages && <script is:inline>
+  if (location.hostname.endsWith('.vercel.app')) {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const insights = document.createElement('script');
     insights.defer = true; insights.src = '/_vercel/insights/script.js';
     document.head.append(insights);
   }
-</script>
+</script>}

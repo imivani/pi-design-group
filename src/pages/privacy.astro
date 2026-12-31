@@ -12,7 +12,8 @@ const asset = (path: string) => base + path.replace(/^\//, '');
 // Describes what this site actually does. Update it whenever the contact form,
 // hosting or visitor statistics change.
 import {directDelivery} from '../data/inquiry';
-const updated = 'December 30, 2026';
+import {githubPages} from '../data/hosting';
+const updated = 'December 31, 2026';
 const sections: [string, string[]][] = [
   ['Contacting Us', [
     'You can provide your name, email address, project type, location and a message. Organization, project stage and timing are optional.',
@@ -21,7 +22,7 @@ const sections: [string, string[]][] = [
       : 'The form prepares an email on your device. The website does not submit your form to Pi Design Group. To contact us, send the draft in your email app or copy the message into your own email.',
     'We use inquiries to reply and discuss the project. Copy Message puts the text on your clipboard.'
   ]],
-  ['Hosting', [import.meta.env.SITE?.includes('github.io')
+  ['Hosting', [githubPages
     ? 'This site is hosted on GitHub Pages. The hosting provider receives technical information, such as your IP address, when your browser requests pages and images.'
     : 'The hosting provider receives technical information, such as your IP address, when your browser requests pages and images. The Vercel version may also use Vercel Web Analytics to count visits.']],
   ['Settings Stored on Your Device', ['Your browser remembers your motion preference. Within a tab it can remember the last project you opened and your place in the list. Project search terms and filters appear in the page address, so anyone you share the link with can see them.']],

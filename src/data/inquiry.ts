@@ -1,3 +1,5 @@
+import { githubPages } from './hosting';
+
 // Optional choices on the contact form; the sending function accepts only these.
 export const stages = ['Early planning', 'Concept design', 'Development permit', 'Construction drawings', 'Under construction'];
 export const timelines = ['As soon as possible', 'Within 3 months', '3 to 6 months', '6 to 12 months', 'Not sure yet'];
@@ -16,4 +18,4 @@ export const inquiryTypes = [
 // Static builds have no server-side delivery. Never infer success from a
 // generic HTML response (for example a host's catch-all homepage).
 export const directDelivery = import.meta.env.PUBLIC_CONTACT_DELIVERY === 'direct' &&
-  !import.meta.env.SITE?.includes('github.io') && import.meta.env.BASE_URL === '/';
+  !githubPages && import.meta.env.BASE_URL === '/';

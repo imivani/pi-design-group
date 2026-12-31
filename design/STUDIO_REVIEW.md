@@ -45,6 +45,6 @@ All site media comes from the existing project material. No assets from the refe
 
 The silent film uses the earlier desktop source from revision `ca242f2`, file `public/media/hero.mp4`. Keep that original if re-editing. Use original frame ranges 112–219, 224–421 and 426–569 inclusive at 30 fps, with frames 94–111 for the return into frame 112. The three 0.6 s dissolves start at 3.0, 9.0 and 13.2 s. The loop is 414 frames, 13.8 seconds. Retain both MP4 and WebM copies at 1920 × 1080 and 648 × 864. The portrait version uses an 810 × 1080 crop at x = 556.
 
-The [public release](https://imivani.github.io/pi-design-group/) contains the 30 earlier project pages, 27 additions and 284 gallery images. The new pages have six photographs, 26 drawings and nine renderings. Ten existing galleries gained 24 photographs and one drawing.
+The [public release](https://pidesigngroup.ca/) contains the 30 earlier project pages, 27 additions and 284 gallery images. The new pages have six photographs, 26 drawings and nine renderings. Ten existing galleries gained 24 photographs and one drawing.
 
 Use the [release commands](../README.md) to check the main domain and GitHub Pages paths. Test the opening, project menu, filters, viewer, history, comparisons and form with keyboard, touch and reduced motion. Revisit the artwork, names and credits before publication. The static version opens an email draft. Direct delivery requires the configured server and a confirmed successful receipt on that host. Local tests used simulated delivery only.

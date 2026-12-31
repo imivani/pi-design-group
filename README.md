@@ -1,6 +1,6 @@
 # Pi Design Group
 
-[The live portfolio](https://imivani.github.io/pi-design-group/) includes 57 project pages and 284 gallery images. The December 31 release added 27 pages and 66 images, including 25 additions to ten existing galleries. The homepage and [Projects](http://127.0.0.1:4321/projects/) share one searchable collection. The three featured projects stay in place until a visitor changes the selection. [Our Approach](http://127.0.0.1:4321/approach/) compares four plans with photographs of the built work.
+[The live portfolio](https://pidesigngroup.ca/) includes 57 project pages and 284 gallery images. The December 31 release added 27 pages and 66 images, including 25 additions to ten existing galleries. The homepage and [Projects](http://127.0.0.1:4321/projects/) share one searchable collection. The three featured projects stay in place until a visitor changes the selection. [Our Approach](http://127.0.0.1:4321/approach/) compares four plans with photographs of the built work.
 
 [D’Arcy](http://127.0.0.1:4321/darcy/#plan-and-photo), Crestmont West, Evanston and Seton Crossing place their plan comparisons beside the project summary. Choose [Photos](http://127.0.0.1:4321/projects/?media=photos), [Drawings](http://127.0.0.1:4321/projects/?media=drawings) or [Renderings](http://127.0.0.1:4321/projects/?media=renderings) to open the matching image directly. A project inquiry carries a removable reference into the visitor’s draft.
 
@@ -26,18 +26,18 @@ npm.cmd test -- --workers=3
 npm.cmd run check
 ```
 
-For the GitHub Pages address [imivani.github.io/pi-design-group](https://imivani.github.io/pi-design-group/), set both the host and the path in the terminal you use to build. The test command serves the files locally for the checks and closes the temporary server.
+GitHub Pages serves [pidesigngroup.ca](https://pidesigngroup.ca/) from the root of `gh-pages`. Use the following settings to build for the live domain. The build adds the `CNAME` file, preserves the old Squarespace `/home` address and uses the static contact form.
 
 ```powershell
-$env:SITE_URL = 'https://imivani.github.io'
-$env:SITE_BASE = '/pi-design-group/'
+$env:SITE_URL = 'https://pidesigngroup.ca'
+$env:SITE_BASE = '/'
 npm.cmd run build
-npm.cmd run verify -- /pi-design-group/ --layouts
+npm.cmd run verify -- / --layouts
 ```
 
-The site files are inside `dist`. Keep `.nojekyll`, `_astro`, `404.html` and the media directory at the same level as `index.html`. Never publish the full checkout, source folders or private review files. A GitHub Pages release uses the **contents** of `dist` directly. A push to a connected repository may also trigger deployments on other hosts.
+The site files are inside `dist`. Keep `CNAME`, `.nojekyll`, `_astro`, `404.html` and the media directory at the same level as `index.html`. Never publish the full checkout, source folders or private review files. A GitHub Pages release uses the **contents** of `dist` directly. A push to a connected repository may also trigger deployments on other hosts.
 
-For a site at the root of a domain, use its actual public origin and `/` as the base. A fresh terminal avoids inheriting the settings above.
+For a separate Vercel preview, use its own public origin. Publish this version only on Vercel.
 
 ```powershell
 $env:SITE_URL = 'https://pi-design-group.vercel.app'
@@ -46,7 +46,7 @@ npm.cmd run build
 npm.cmd run verify -- / --layouts
 ```
 
-The build checks project addresses, image references, internal links, page titles, the sitemap, search and navigation. With `--layouts` it checks every page at 320, 390, 768, 1440, 1920 and 3440 pixels. After an approved deployment, run `node scripts/verify-live.mjs https://imivani.github.io/pi-design-group/` with the actual published URL. It checks the opening film, all project addresses, the menu previews, the featured controls, search, the plan comparison and phone navigation. It saves a report in `design/review/`.
+The build checks project addresses, image references, internal links, page titles, the sitemap, search and navigation. With `--layouts` it checks every page at 320, 390, 768, 1440, 1920 and 3440 pixels. After an approved deployment, run `node scripts/verify-live.mjs https://pidesigngroup.ca/` with the actual published URL. It checks the opening film, all project addresses, the menu previews, the featured controls, search, the plan comparison and phone navigation. It saves a report in `design/review/`.
 
 ## Inquiries and privacy
 
@@ -54,7 +54,7 @@ By default, the form prepares an email draft and lets the visitor send it in the
 
 A root-domain deployment with the server function in `api/contact.ts` can opt into direct delivery. Set `PUBLIC_CONTACT_DELIVERY=direct` at build time and configure `RESEND_API_KEY` on the server. `CONTACT_TO` overrides the receiving address. `CONTACT_FROM` uses a verified sender and enables receipt emails. Keep secrets in the hosting settings. Test the configured mailbox before advertising direct delivery.
 
-The site requests Vercel Web Analytics on Vercel and the practice domain. Review `src/pages/privacy.astro` when the hosting, analytics or email arrangements change.
+Only the Vercel preview requests Vercel Web Analytics. GitHub Pages serves the practice domain without that script. Review `src/pages/privacy.astro` when the hosting, analytics or email arrangements change.
 
 ## Updating the work
 

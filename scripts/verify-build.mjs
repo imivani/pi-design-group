@@ -13,6 +13,7 @@ const base = process.argv.slice(2).find(arg=>arg.startsWith('/')) ?? process.env
 const layouts = process.argv.includes('--layouts');
 const origin = process.env.SITE_URL || (base === '/pi-design-group/' ? 'https://imivani.github.io' : 'https://pi-design-group.vercel.app');
 assert.ok(base.endsWith('/') && base.startsWith('/'), 'Pass the public base path including its leading and trailing slashes');
+const practiceDomain = origin === 'https://pidesigngroup.ca';
 const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm','.xml':'application/xml','.json':'application/json','.txt':'text/plain'};
 const files = new Set();
 const pages = new Map();
@@ -31,8 +32,17 @@ for (const entry of await readdir(root,{recursive:true,withFileTypes:true})) {
   if (!entry.isFile()) continue;
   const file = resolve(entry.parentPath,entry.name).slice(root.length+1).split(sep).join('/');
   files.add(file);
-  if (!types[extname(file)] && file!=='.nojekyll') failures.add('Unexpected public file '+file);
+  if (!types[extname(file)] && file!=='.nojekyll' && !(practiceDomain && file==='CNAME')) failures.add('Unexpected public file '+file);
   if ((await stat(resolve(root,file))).size >= 100*1024*1024) failures.add('Oversize file '+file);
+}
+if (practiceDomain) {
+  assert.equal(base,'/','The public domain serves the site from the root');
+  assert.equal((await readFile(resolve(root,'CNAME'),'utf8')).trim(),new URL(origin).hostname);
+  const alias = await readFile(resolve(root,'home/index.html'),'utf8');
+  assert.match(alias, /<meta http-equiv="refresh" content="0;url=\/">/i);
+  assert.ok(alias.includes('rel="canonical" href="' + origin + '/"'));
+  assert.ok((await readFile(resolve(root,'contact/index.html'),'utf8')).includes('data-delivery="draft"'));
+  assert.ok((await readFile(resolve(root,'privacy/index.html'),'utf8')).includes('hosted on GitHub Pages'));
 }
 assert.equal(ids.size,projects.length);
 assert.equal(new Set(expectedLinks).size, projects.length);
@@ -59,9 +69,12 @@ const inspect = async () => {
   const markup = [...files].filter(file=>file.endsWith('.html'));
   const titles = new Set();
   for (const file of markup) {
+    if (practiceDomain && file==='home/index.html') continue; // Validated separately as a redirect.
     const url = urlFromFile(file);
     const html = await readFile(resolve(root,file),'utf8');
     if (/(file:\/\/\/|[CG]:\\\\?(?:Users|2026 Projects)|RE[S]END_API_KEY|@vite\/client)/i.test(html)) failures.add(url+' contains development data');
+    if (practiceDomain && /imivani\.github\.io|pi-design-group\.vercel\.app|\/_vercel\/insights\/script\.js|["']\/pi-design-group\//.test(html))
+      failures.add(url+' references preview hosting');
     // DOMParser is deliberately inert. Inspect hidden and deferred images too.
     const info = await tab.evaluate(source=>{
       const d = new DOMParser().parseFromString(source,'text/html');
