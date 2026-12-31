@@ -1,5 +1,4 @@
 ---
-import atmospheres from "../data/atmospheres.json";
 import { renderingCredit } from '../data/image-credit';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -7,7 +6,8 @@ import MotionSetup from '../components/MotionSetup.astro';
 import SeoMeta from '../components/SeoMeta.astro';
 import ProjectFigure from '../components/ProjectFigure.astro';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X, ZoomIn, ZoomOut, Images } from '@lucide/astro';
-import { projects, projectPath, type Project } from '../data/projects';
+import { preview, previewSet } from '../data/previews';
+import { projects, projectPath, archivePath, type Project } from '../data/projects';
 import { projectDetails } from '../data/project-details';
 import { projectFacts } from '../data/project-facts';
 import { services, servicePath } from '../data/services';
@@ -17,15 +17,18 @@ import '../styles/project.css';
 import '../styles/project-arrival.css';
 
 export function getStaticPaths() {
-  return projects.map((project,index) => ({ params:{ slug:new URL(project.url).pathname.slice(1) }, props:{ project, next:projects[(index + 1) % projects.length] } }));
+  return projects.map((project,index) => ({ params:{ slug:project.path }, props:{ project, next:projects[(index + 1) % projects.length] } }));
 }
 const { project, next } = Astro.props as {project:Project;next:Project};
-const { gallery, collection, description, editorial } = projectDetails(project);
+const { gallery, collection, editorial } = projectDetails(project);
 const compactPhotography = gallery.every(image => image.medium === 'photograph' && image.width <= 800);
 const base = import.meta.env.BASE_URL;
 const asset = (src:string) => base + src.replace(/^\//, '');
-const openingNote = editorial?.openingNote || (collection ? 'Residential landscape design, across a collection of homes.' : project.category === 'commercial' ? 'Landscape design for commercial spaces.' : 'Landscape design for multifamily living.');
-const introduction = editorial?.introduction || description;
+const { openingNote, introduction } = project;
+const onlyPlan = gallery.every(image=>image.medium==='drawing');
+const planIndex = gallery.findIndex(image=>image.medium==='drawing');
+const isSingle = gallery.length === 1;
+const wideView = gallery[0].width/gallery[0].height > 1.98;
 const images = gallery.map((image,index)=>({image,index}));
 const hasMixedMedia = gallery.some(image=>image.medium==='drawing') && gallery.some(image=>image.medium!=='drawing');
 const imageAt = (index:number | undefined) => index !== undefined && index > 0 ? images[index] : undefined;
@@ -48,11 +51,9 @@ const projectServices = services.filter(service => service.related.includes(proj
 const similar = projects.filter(item => item.id !== project.id && item.id !== next.id && item.category === project.category)
   .sort((a, b) => Number(a.imageKind !== 'photograph') - Number(b.imageKind !== 'photograph')).slice(0, 3);
 const facts = [
-  ['Project type',project.type],
-  ...(project.location ? [['Location',project.location]] : []),
-  ['Landscape design','Pi Design Group'],
-  ...(project.credit ? [['Architecture',project.credit.replace(/^Architecture by /,'')]] : []),
-  ...projectFacts(project.id, project.imageKind, gallery),
+  [project.role || 'Landscape design', 'Pi Design Group'],
+  ...(project.credit && !project.role ? [['Architecture',project.credit.replace(/^Architecture by /,'')]] : []),
+  ...projectFacts(project.id),
 ];
 ---
 <!doctype html>
@@ -60,69 +61,66 @@ const facts = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoMeta title={project.name + ' | Pi Design Group'} description={project.name + '. ' + project.type + (project.location ? ' in ' + project.location : '') + '. Photographs and drawings from the Pi Design Group portfolio.'} image={'/media/share/' + project.id + '.jpg'} imageAlt={project.alt} type="article" />
+    <SeoMeta title={project.name + ' | Pi Design Group'} description={project.name + (project.location ? ' in ' + project.location : '') + '. ' + project.openingNote} image={'/media/share/' + project.id + '.jpg'} imageAlt={project.alt} type="article" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <!-- Match the opening photograph before the browser captures its arrival. -->
     <link rel="expect" blocking="render" href="#project-opening-image" />
     <MotionSetup />
-    <Breadcrumbs schemaOnly items={[['Projects', base + '#projects'], [project.name]]} />
+    <Breadcrumbs schemaOnly items={[['Projects', archivePath(base)], [project.name]]} />
   </head>
   <body class="project-page page-framed">
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
-    <main id="main" data-project-id={project.id} class:list={{'compact-photography': compactPhotography}}>
+    <main id="main" data-project-id={project.id} class:list={{'compact-photography': compactPhotography, 'drawing-led': onlyPlan, 'single-figure':isSingle,'wide-opening':wideView}}>
       <section class="project-opening frame" aria-labelledby="project-title">
         <div class="project-breadcrumb">
-          <a href={base+'#projects'} class="text-link" data-back-projects><ArrowLeft size={17} />Back to projects</a>
-          <a class="text-link" href="#gallery"><Images size={19} stroke-width={1.4} aria-hidden="true" /> View gallery <ArrowRight size={18} /></a>
+          <a href={archivePath(base)} class="text-link" data-back-projects><ArrowLeft size={17} />Projects</a>
+          {planIndex >= 0
+            ? <a class="text-link" href={asset(gallery[planIndex].src)} data-gallery-index={planIndex}>View {project.id === 'reef-mobile-kitchens' ? 'Site Plan' : 'Drawing'} <ArrowUpRight size={17}/></a>
+            : isSingle ? <a class="text-link" href={asset(gallery[0].src)} data-gallery-index="0">View Image <ArrowUpRight size={17}/></a> : <a class="text-link" href="#gallery"><Images size={17} stroke-width={1.4} /> View Gallery</a>}
         </div>
         <div class="project-title-row" data-title-long={String(project.name.length>24)}>
           <div>
             <h1 id="project-title">{project.name}</h1>
             <dl class="project-opening-facts">
-              {project.location && <div><dt>Location</dt><dd>{project.location}</dd></div>}
-              <div><dt>{collection ? 'Collection' : 'Project type'}</dt><dd>{project.type}</dd></div>
+              {project.location && <div><dt class="sr-only">Location</dt><dd>{project.location}</dd></div>}
+              <div><dt class="sr-only">{collection ? 'Collection' : 'Project type'}</dt><dd>{project.type}</dd></div>
             </dl>
           </div>
           <p class="project-opening-note">{openingNote}</p>
         </div>
         <div class="project-hero-gallery">
           <ProjectFigure nativeSize={compactPhotography} image={gallery[0]} index={0} primary={project.id} />
-          <div class="project-hero-controls js-only" role="group" aria-label="Opening image controls">
+          {!isSingle && <div class="project-hero-controls js-only" role="group" aria-label="Opening image controls">
             <span id="project-hero-count" aria-live="polite">01 / {String(gallery.length).padStart(2,'0')}</span>
             <button id="project-hero-previous" type="button" aria-label="Previous opening image"><ArrowLeft size={20} stroke-width={1.3}/></button>
             <button id="project-hero-next" type="button" aria-label="Next opening image"><ArrowRight size={20} stroke-width={1.3}/></button>
-          </div>
+          </div>}
           <p id="project-hero-status" class="project-hero-status" role="status"></p>
         </div>
       </section>
 
-      <section class="project-specification frame" aria-labelledby="information-title">
-        <h2 id="information-title">{collection ? 'Collection information' : 'Project information'}</h2>
+      <section class="project-specification frame" data-reveal aria-labelledby="information-title">
+        <h2 class="sr-only" id="information-title">{collection ? 'Collection information' : 'Project information'}</h2>
+        <div class="project-intro">
+          <p>{introduction}</p>
+          {!isSingle && <button class="text-link js-only" type="button" data-open-gallery>View Gallery <ArrowUpRight size={18}/></button>}
+        </div>
         <dl style={`--fact-columns:${facts.length}`}>
           {facts.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </section>
-
-      <section class="project-gallery frame" id="gallery" tabindex="-1" aria-label="Project gallery">
-        <div class:list={['gallery-introduction',{'gallery-introduction-compact':!introduction}]}>
-          <h2>{collection ? 'The collection' : introduction ? 'The project' : 'Project gallery'}</h2>
-          <div>
-            {introduction && <p>{introduction}</p>}
-            <button class="text-link js-only" type="button" data-open-gallery>Open full-screen gallery <ArrowRight size={18} /></button>
-          </div>
-        </div>
+      {!isSingle && <section class="project-gallery frame" id="gallery" tabindex="-1" aria-label="Project gallery">
         {overall && <div class="gallery-overall" data-reveal><ProjectFigure nativeSize={compactPhotography} image={overall.image} index={overall.index}/></div>}
         {rows.map((row,rowIndex)=><div class:list={['gallery-row',{'gallery-row-pair':row.length>1,'gallery-row-reversed':row.length>1 && rowIndex%2===1}]} data-reveal>
           {row.map(({image,index})=><ProjectFigure nativeSize={compactPhotography} image={image} index={index}/>)}
         </div>)}
         {quiet && <div class="gallery-quiet" data-reveal>
-          <div class="quiet-caption"><p>{quiet.image.caption}{quiet.image.attribution && <span class="quiet-image-credit">{quiet.image.attribution}</span>}</p><a class="text-link" href={asset(quiet.image.src)} data-gallery-index={quiet.index}>View detail <ArrowRight size={18}/></a></div>
           <ProjectFigure nativeSize={compactPhotography} image={quiet.image} index={quiet.index}/>
         </div>}
         {(detailDrawing || drawings.length>0) && <section class="project-drawings" aria-labelledby="drawings-title">
-          <div class="drawing-heading"><h2 id="drawings-title">Design details</h2><p>{detail?.title || (gallery.every(image=>image.medium==='drawing') ? 'Site layout, planting and detail drawings.' : 'The landscape, set out in plan.')}</p></div>
+          <div class="drawing-heading" data-reveal><h2 id="drawings-title">{detail?.title || (drawings.length > 1 ? 'Landscape Drawings' : 'Landscape Plan')}</h2></div>
           {detailDrawing && <div class:list={['drawing-story',{'drawing-story-with-photo':!!detailPhoto}]} data-reveal>
             <div class="drawing-plan">
               <ProjectFigure nativeSize={compactPhotography} image={detailDrawing.image} index={detailDrawing.index}/>
@@ -138,7 +136,7 @@ const facts = [
           </div>}
         </section>}
         {closing && <div class="gallery-closing" data-reveal><ProjectFigure nativeSize={compactPhotography} image={closing.image} index={closing.index}/></div>}
-      </section>
+      </section>}
 
       {(similar.length > 0 || projectServices.length > 0) && <section class="project-similar frame" aria-labelledby="similar-title">
         <div class="project-similar-head" data-reveal>
@@ -147,36 +145,35 @@ const facts = [
         </div>
         {similar.length > 0 && <ul class="project-similar-grid" data-reveal>
           {similar.map(item => <li><a href={projectPath(item, base)} data-project-card={item.id}>
-            <span class="project-similar-photo"><img src={asset(item.image)} alt={item.alt} width="1200" height="800" loading="lazy" decoding="async" />{item.imageKind !== 'photograph' && <span class="media-tag">{item.imageKind === 'drawing' ? 'Drawing' : 'Rendering'}</span>}</span>
+            <span class="project-similar-photo" data-medium={item.imageKind}><img src={preview(item)} srcset={previewSet(item)} sizes="(max-width: 700px) 86vw, 30vw" alt={item.alt} width="1200" height="800" loading="lazy" decoding="async" />{item.imageKind !== 'photograph' && <span class="media-tag">{item.imageKind === 'drawing' ? 'Drawing' : 'Rendering'}</span>}</span>
             <span class="project-similar-name">{item.name}<ArrowUpRight size={18} stroke-width={1.4} aria-hidden="true" /></span>
             <span class="project-similar-meta">{[item.type, item.location].filter(Boolean).join(' · ')}</span>
           </a></li>)}
         </ul>}
       </section>}
       <section class="next-project" aria-labelledby="next-title">
-        <div class="next-project-atmosphere" aria-hidden="true"><img src={asset(atmospheres[next.image as keyof typeof atmospheres] || next.image)} alt="" width="1200" height="675" loading="lazy" decoding="async" /></div>
         <div class="frame next-project-inner">
-          <div class="next-project-navigation"><span>Continue exploring</span><a href={base+'#projects'} class="text-link" data-back-projects><ArrowLeft size={16}/>Back to projects</a></div>
+          <div class="next-project-navigation" data-reveal><span>Continue exploring</span><a href={archivePath(base)} class="text-link" data-back-projects><ArrowLeft size={16}/>Back to projects</a></div>
           <a class="next-project-link" href={projectPath(next,base)} data-project-card={next.id} data-reveal>
             <div><span class="next-label">Next project <ArrowRight size={20}/></span><h2 id="next-title">{next.name}</h2><p>{next.type}{next.location ? ' · ' + next.location : ''}</p></div>
-            <figure><img src={asset(next.image)} alt={next.alt} width="1200" height="675" loading="lazy" decoding="async"/>{next.imageKind!=='photograph'&&<figcaption>{next.imageKind==='drawing'?'Drawing':renderingCredit(next)}</figcaption>}</figure>
+            <figure data-medium={next.imageKind}><div class="next-image"><img src={preview(next)} srcset={previewSet(next)} sizes="(max-width: 700px) 86vw, 50vw" alt={next.alt} width="1200" height="675" loading="lazy" decoding="async"/></div>{next.imageKind!=='photograph'&&<figcaption>{next.imageKind==='drawing'?'Drawing':renderingCredit(next)}</figcaption>}</figure>
           </a>
         </div>
       </section>
-      <section id="contact" class="project-contact frame"><h2>Discuss a similar project.</h2><a class="text-link" href={base + 'contact'}>Get in touch <ArrowRight size={23} stroke-width={1.4}/></a></section>
+      <section id="contact" class="project-contact frame" data-reveal><h2>Discuss a similar project.</h2><a class="text-link" href={base + 'contact/?type=' + project.category + '&project=' + project.id}>Get in Touch <ArrowRight size={23} stroke-width={1.4}/></a></section>
     </main>
     <Footer />
     <dialog class="image-viewer" id="image-viewer" aria-label="Project image gallery" data-has-media-nav={hasMixedMedia || undefined}>
       <div class="viewer-toolbar">
-        <div class="viewer-identity"><span id="viewer-count" aria-live="polite"></span>{hasMixedMedia && <div class="viewer-media-navigation" role="group" aria-label="Gallery media"><button type="button" data-viewer-media="images" aria-pressed="false">Images</button><button type="button" data-viewer-media="drawings" aria-pressed="false">Drawings</button></div>}</div>
+        <div class="viewer-identity"><span id="viewer-count" hidden={isSingle} aria-live="polite"></span>{hasMixedMedia && <div class="viewer-media-navigation" role="group" aria-label="Gallery media"><button type="button" data-viewer-media="images" aria-pressed="false">Images</button><button type="button" data-viewer-media="drawings" aria-pressed="false">Drawings</button></div>}</div>
         <div><button type="button" id="viewer-zoom" aria-label="Zoom in" aria-pressed="false"><ZoomIn class="zoom-in" size={21}/><ZoomOut class="zoom-out" size={21}/></button><button id="viewer-close" type="button" autofocus>Close <X size={20}/></button></div>
       </div>
       <div class="viewer-stage" id="viewer-stage"><img id="viewer-image" alt="" draggable="false"/></div>
-      <button class="viewer-arrow viewer-previous" id="viewer-previous" type="button" aria-label="Previous image"><ArrowLeft size={25} stroke-width={1.3}/></button>
-      <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="Next image"><ArrowRight size={25} stroke-width={1.3}/></button>
+      <button hidden={isSingle} class="viewer-arrow viewer-previous" id="viewer-previous" type="button" aria-label="Previous image"><ArrowLeft size={25} stroke-width={1.3}/></button>
+      <button hidden={isSingle} class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="Next image"><ArrowRight size={25} stroke-width={1.3}/></button>
       <div class="viewer-caption"><p id="viewer-caption"></p><span id="viewer-medium"></span></div><p class="viewer-status" id="viewer-status" role="status"></p>
     </dialog>
-    <script is:inline type="application/json" id="project-gallery-data" set:html={JSON.stringify(gallery.map(image=>({...image,src:asset(image.src)}))).replace(/</g,'\\u003c')}/>
+    <script is:inline type="application/json" id="project-gallery-data" set:html={JSON.stringify(gallery.map(image=>({src:asset(image.src),medium:image.medium,caption:image.caption,attribution:image.attribution,width:image.width,height:image.height}))).replace(/</g,'\\u003c')}/>
     <script>import '../scripts/project-arrival';import '../scripts/project';</script>
   </body>
 </html>

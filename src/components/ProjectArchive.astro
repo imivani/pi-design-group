@@ -1,74 +1,85 @@
 ---
-import { renderingCredit } from '../data/image-credit';
-import { ArrowRight, ArrowUpRight, Search, Images, Grid2x2, List, Building, Store, House, ChevronDown } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Search, Grid2x2, List, ChevronDown, X } from '@lucide/astro';
 import { projects, projectPath } from '../data/projects';
-import { archiveCategories } from '../data/categories';
-const categoryIcons = { multifamily: Building, commercial: Store, 'single-homes': House };
 import { projectDetails } from '../data/project-details';
+import { projectTerms } from '../data/discovery';
+import { preview, previewSet } from '../data/previews';
+import { archiveCategories } from '../data/categories';
+import { renderingCredit } from '../data/image-credit';
 import '../styles/archive-interactions.css';
 
 const base = import.meta.env.BASE_URL;
-const asset = (path: string) => base + path.replace(/^\//, '');
-// Photographed, built work leads; renderings and drawings follow in their original order.
-const ordered = [...projects].sort((a, b) => Number(a.imageKind !== 'photograph') - Number(b.imageKind !== 'photograph'));
-const archive = ordered.map(project => {
-  const detail = projectDetails(project);
-  const brief = detail.editorial?.openingNote || detail.description?.split(/(?<=\.)\s+/)[0] || detail.gallery[0].caption;
-  const kinds = new Set(detail.gallery.map(image => image.medium));
-  const media = kinds.has('photograph')
-    ? kinds.has('rendering') ? kinds.has('drawing') ? 'Photos, Renderings & Drawings' : 'Photography & Renderings' : kinds.has('drawing') ? 'Photography & Drawings' : 'Photography'
-    : kinds.has('rendering') ? kinds.has('drawing') ? 'Renderings & Drawings' : 'Renderings' : 'Landscape Drawings';
-  return { ...project, brief, media: kinds.has('rendering') ? media.replace('Renderings', renderingCredit(project, true)) : media, viewCount: detail.gallery.length };
-});
+const { homepage = false } = Astro.props;
+const Title = homepage ? 'h2' : 'h1';
+const Name = homepage ? 'h3' : 'h2';
+const imageCount = (project: typeof projects[number]) => {
+  const count = projectDetails(project).gallery.length;
+  return count === 1 ? 'View Drawing' : count+' images';
+};
+const filters = [{ id: 'all', label: 'All' }, ...archiveCategories];
+// Sequence the first two rows as an introduction to the practice. Keep the
+// rest stable as we add more entries and let the index sort by project name.
+const lead = ['crestmont-west','william-street','seton-crossing','darcy','evanston','monocle-mahogany'];
+const rank = (project: typeof projects[number]) => lead.includes(project.id) ? lead.indexOf(project.id) :
+  lead.length + ['photograph','rendering','drawing'].indexOf(project.imageKind);
+const archive = [...projects].sort((a,b) => rank(a)-rank(b));
 ---
-<section id="projects" class="projects frame" aria-labelledby="projects-title" tabindex="-1">
-  <div class="projects-heading" data-reveal><h2 id="projects-title">All Projects</h2><p id="project-count" role="status" aria-live="polite">{projects.length} entries</p></div>
-  <div class="project-controls js-only">
-    <div class="project-filters" role="group" aria-label="Filter projects">
-      {[{id:'all',label:'All',icon:Grid2x2},...archiveCategories.map(category => ({...category, icon: categoryIcons[category.id]}))].map(({id,label,icon:Icon}) => <button type="button" data-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}><Icon size={16} stroke-width={1.5} aria-hidden="true"/>{label}</button>)}
-      <span class="filter-indicator" aria-hidden="true"></span>
+<section id="projects" class:list={['archive frame', {'archive-home':homepage}]} data-home-archive={homepage ? 'true':undefined} aria-labelledby="projects-title" tabindex="-1">
+  <div class="archive-heading" data-reveal={homepage ? "" : undefined} data-page-arrive={!homepage ? "" : undefined}>
+    <div class="archive-title"><Title id="projects-title">Projects</Title>
+      <p id="project-count" role="status" aria-live="polite" aria-atomic="true"><span>{projects.length}</span><span class="sr-only"> projects</span></p>
     </div>
-    <div class="project-tools">
-      <div class="project-search">
-        <label class="sr-only" for="project-search">Search projects</label>
-        <input id="project-search" type="search" placeholder="Search projects" autocomplete="off" spellcheck="false" />
-        <Search size={18} stroke-width={1.6} aria-hidden="true" />
-      </div>
-      <div class="project-views" role="group" aria-label="Project view">
-        <button type="button" data-view="grid" aria-pressed="true"><Grid2x2 size={16} stroke-width={1.6} aria-hidden="true" />Grid</button><span aria-hidden="true">/</span><button type="button" data-view="index" aria-pressed="false"><List size={17} stroke-width={1.6} aria-hidden="true" />Index</button>
-      </div>
+    <div class="archive-search js-only">
+      <label class="sr-only" for="project-search">Search projects by name, place or service</label>
+      <Search size={19} stroke-width={1.55} aria-hidden="true" />
+      <input id="project-search" type="search" placeholder="Name, place or service" autocomplete="off" spellcheck="false" />
+      <button id="clear-query" type="button" aria-label="Clear project search" hidden><X size={18} stroke-width={1.5} aria-hidden="true" /></button>
     </div>
   </div>
-  <div class="index-head" hidden aria-hidden="true"><span>Project</span><span>Type</span><span>Location</span></div>
-  <div id="project-collection" class="project-collection" data-view="grid">
-    {archive.map(project => (
-      <article class="project-entry" data-project={project.id} data-category={project.category} data-search={[project.name,project.type,project.location || ''].join(' ').toLocaleLowerCase()}>
-        <a class="project-link" href={projectPath(project, base)} data-project-card={project.id}>
-          <div class="project-image">
-            <img src={asset(project.image)} alt={project.alt} width="1200" height="675" loading="lazy" decoding="async" />
-            <span class="project-image-shade" aria-hidden="true"></span>
-            {project.imageKind !== 'photograph' && <span class="media-tag">{project.imageKind === 'drawing' ? 'Drawing' : 'Rendering'}</span>}
-            <span class="project-open" aria-hidden="true"><ArrowUpRight size={21} stroke-width={1.4} /></span>
-          </div>
-          <div class="project-information">
-            <h3>{project.name}</h3>
-            <div class="project-facts"><span class="project-type">{project.type}</span>{project.location && <span class="project-location">{project.location}</span>}</div>
-            {project.imageKind !== 'photograph' && <span class="project-medium">{project.imageKind === 'drawing' ? 'Drawing' : renderingCredit(project)}</span>}
-            <div class="project-more">
-              <p class="project-brief">{project.brief}</p>
-              <div class="project-media-details"><span class="project-view-count"><Images size={16} stroke-width={1.6} aria-hidden="true" /><span>{project.viewCount} {project.viewCount === 1 ? 'Image' : 'Images'}</span></span><span>{project.media}</span></div>
+  <div class="archive-controls js-only" data-page-arrive={!homepage ? "fade" : undefined} style="--arrive:1">
+    <div class="archive-filters" role="group" aria-label="Filter projects">
+      {filters.map(({id,label}) => <button type="button" data-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
+      <span class="filter-indicator" aria-hidden="true"></span>
+    </div>
+    <div class="archive-choice">
+      <label class="sr-only" for="project-category">Project type</label>
+      <select id="project-category">{filters.map(({id,label}) => <option value={id}>{id === 'all' ? 'All Projects' : label}</option>)}</select>
+      <ChevronDown size={15} stroke-width={1.55} aria-hidden="true" />
+    </div>
+    <div class="archive-views" role="group" aria-label="Project view">
+      <button type="button" data-view="grid" aria-pressed="true"><Grid2x2 size={17} stroke-width={1.5} aria-hidden="true" /><span>Grid</span></button>
+      <button type="button" data-view="index" aria-pressed="false"><List size={19} stroke-width={1.5} aria-hidden="true" /><span>Index</span></button>
+    </div>
+  </div>
+  <div id="project-collection" class="archive-results" data-view="grid">
+    {archive.map((project, i) => (
+      <article class="archive-item" data-project={project.id} data-category={project.category} data-search={projectTerms(project)} data-kind={project.imageKind}>
+        <a class="archive-link" href={projectPath(project, base)} data-project-card={project.id}>
+          <div class="archive-image">
+            <img src={preview(project)} srcset={previewSet(project)} sizes="(max-width:679px) 100vw, (max-width:1023px) 48vw, (min-width:1568px) 464px, 31vw" alt={project.alt} width="800" height="550" loading={!homepage && i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            <div class="archive-hover" aria-hidden="true">
+              <span class="archive-brief">{project.openingNote}</span>
+              <span class="archive-action">{imageCount(project)} <ArrowUpRight size={19} stroke-width={1.45}/></span>
             </div>
           </div>
-          <ArrowRight class="project-arrow" size={22} stroke-width={1.4} aria-hidden="true" />
+          <div class="archive-copy">
+            <Name>{project.name}</Name>
+            <p class="archive-facts"><span>{project.type}</span>{project.location && <span>{project.location.split(',')[0]}</span>}</p>
+            {project.imageKind !== 'photograph' && <p class="archive-medium">{project.imageKind === 'drawing' ? 'Landscape drawing' : renderingCredit(project)}</p>}
+          </div>
+          <ArrowUpRight class="archive-arrow" size={20} stroke-width={1.4} aria-hidden="true" />
         </a>
       </article>
     ))}
   </div>
-  <button id="project-more" class="project-more-button" type="button" hidden><span>Show all <span id="project-more-count">{projects.length}</span> projects</span><ChevronDown size={19} stroke-width={1.5} aria-hidden="true" /></button>
-  <div id="project-empty" class="project-empty" hidden>
-    <h3>No Projects Found</h3>
-    <p>Try another project name or reset the filters.</p>
-    <button class="text-link" id="reset-projects" type="button">Show All Projects <ArrowRight size={20} stroke-width={1.4} /></button>
+  <div id="project-empty" class="archive-empty" hidden>
+    <Name>No matching projects</Name>
+    <p>Try a different name, place or service, or clear your filters.</p>
+    <button class="text-link" id="reset-projects" type="button">Show All Projects <ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></button>
+  </div>
+  <div class="archive-end" data-reveal>
+    <a class="text-link" href={base + (homepage?'projects/':'contact/')}>{homepage?'Open Projects Page':'Discuss a Project'} <ArrowUpRight size={19} stroke-width={1.45} aria-hidden="true" /></a>
+    <a class="text-link" href="#projects">Back to Filters <ArrowRight size={18} stroke-width={1.45} aria-hidden="true" /></a>
   </div>
 </section>
 <script>import '../scripts/archive-interactions';</script>

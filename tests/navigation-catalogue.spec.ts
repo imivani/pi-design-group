@@ -6,28 +6,28 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#site-header')).toHaveAttribute('data-ready', 'true');
 });
 
-test('all 30 projects are available on hover, with decoded previews and direct destinations', async ({ page }) => {
+test('all 57 projects are available by choice, with decoded previews and direct destinations', async ({ page }) => {
   await page.locator('[data-menu-trigger="projects"]').hover();
-  await page.locator('button[data-catalogue-open]').hover();
+  await page.locator('button[data-catalogue-open]').click();
   const catalogue = page.locator('#project-menu-catalogue');
   await expect(catalogue).toHaveAttribute('aria-hidden', 'false');
-  await expect(catalogue.locator('[data-catalogue-project]')).toHaveCount(30);
-  expect(await catalogue.locator('[data-catalogue-project]').evaluateAll((links) => new Set(links.map((link) => (link as HTMLAnchorElement).pathname)).size)).toBe(30);
+  await expect(catalogue.locator('[data-catalogue-project]')).toHaveCount(57);
+  expect(await catalogue.locator('[data-catalogue-project]').evaluateAll((links) => new Set(links.map((link) => (link as HTMLAnchorElement).pathname)).size)).toBe(57);
   await catalogue.locator('[data-catalogue-project="arbour-lake"]').hover();
   await catalogue.locator('[data-catalogue-project="rona"]').hover();
-  await expect(catalogue.locator('[data-catalogue-preview-name]')).toHaveText('Rona Replacement Warehouse');
+  await expect(catalogue.locator('[data-catalogue-preview-name]')).toHaveText('RONA Replacement Warehouse');
   await expect(catalogue.locator('[data-catalogue-preview-kind]')).toHaveText('Drawing');
   await expect(catalogue.locator('[data-catalogue-preview-image]')).toHaveCSS('object-fit', 'contain');
   await catalogue.locator('[data-catalogue-project="darcy"]').focus();
   await expect(catalogue.locator('[data-catalogue-preview-name]')).toHaveText('D’Arcy');
   await expect(catalogue.locator('[data-catalogue-preview-place]')).toHaveText('Okotoks, Alberta');
-  await expect(catalogue.locator('[data-catalogue-preview-link]')).toHaveAttribute('href', /\/darcy$/);
+  await expect(catalogue.locator('[data-catalogue-preview-link]')).toHaveAttribute('href', /\/darcy\/$/);
   await expect(catalogue.locator('[data-catalogue-preview-kind]')).toBeHidden();
   await expect(catalogue.locator('[data-preview-outgoing]')).toHaveCount(0);
   const accessibility = await new AxeBuilder({ page }).include('#desktop-navigation').analyze();
   expect(accessibility.violations).toEqual([]);
   await catalogue.locator('[data-catalogue-project="darcy"]').click();
-  await expect(page).toHaveURL(/\/darcy$/);
+  await expect(page).toHaveURL(/\/darcy\/$/);
   await expect(page.locator('h1')).toHaveText('D’Arcy');
 });
 
@@ -36,6 +36,8 @@ test('catalogue focus follows its visible reading order and Escape returns throu
   const trigger = page.locator('button[data-catalogue-open]');
   await projects.focus();
   await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#project-menu-overview [data-project-category="all"]')).toBeFocused();
+  for (let i=0; i<7; i++) await page.keyboard.press('Tab');
   await expect(trigger).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-catalogue-back]')).toBeFocused();
@@ -57,14 +59,14 @@ test('mobile visitors can browse and open the same complete catalogue', async ({
   await page.locator('[data-mobile-disclosure="mobile-project-links"]').click();
   await page.locator('[data-mobile-disclosure="mobile-project-catalogue"]').click();
   const links = page.locator('.mobile-catalogue-links>a');
-  await expect(links).toHaveCount(30);
+  await expect(links).toHaveCount(57);
   await expect(page.locator('#mobile-project-catalogue')).not.toHaveAttribute('inert', '');
   expect(await page.locator('#mobile-navigation').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await links.last().scrollIntoViewIfNeeded();
   const box = await links.last().boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
   await links.last().click();
-  await expect(page).toHaveURL(/\/zenmahogany$/);
+  await expect(page).toHaveURL(/\/zenmahogany\/$/);
   await expect(page.locator('h1')).toHaveText('Zen Mahogany');
 });
 

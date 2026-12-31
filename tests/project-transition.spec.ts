@@ -5,13 +5,13 @@ async function observeArrival(page: Page) {
   await page.addInitScript(() => {
     const save = (entry: object) => {
       const entries = JSON.parse(sessionStorage.getItem('arrival-review') || '[]');
-      sessionStorage.setItem('arrival-review', JSON.stringify([...entries, { path:location.pathname, ...entry }]));
+      sessionStorage.setItem('arrival-review', JSON.stringify([...entries, { path: location.pathname.replace(/\/$/, ''), ...entry }]));
     };
     document.addEventListener('pi:project-arrival', event => {
       const phase = (event as CustomEvent).detail.phase;
       const title = document.querySelector<HTMLElement>('.project-title-row')!;
-      const photo = document.querySelector<HTMLElement>('.project-hero-gallery')!;
-      save({ phase, titleName:title.style.viewTransitionName, photoName:photo.querySelector<HTMLImageElement>('img')?.style.viewTransitionName });
+      const photo = document.querySelector<HTMLImageElement>('[data-primary-project]')!;
+      save({ phase, titleName:title.style.viewTransitionName, photoName:photo.style.viewTransitionName });
       if (phase === 'fallback') {
         save({ phase:'frames', animations:[title,photo].map(element => element.getAnimations().map(animation => ({ duration:animation.effect?.getTiming().duration, frames:(animation.effect as KeyframeEffect)?.getKeyframes().map(frame=>({ opacity:frame.opacity, transform:frame.transform })) }))) });
         const titleAnimation=title.getAnimations()[0];
@@ -64,7 +64,7 @@ test('a project card arrives at its opening photograph with native motion or the
     window.addEventListener('pagereveal', event => {
       const transition = (event as Event & { viewTransition?: { ready: Promise<void> } }).viewTransition;
       const report = (outcome: string) => sessionStorage.setItem('transition-review', JSON.stringify({
-        path: location.pathname,
+        path: location.pathname.replace(/\/$/, ''),
         outcome,
         name: document.querySelector<HTMLImageElement>('[data-primary-project]')?.style.viewTransitionName || '',
       }));
@@ -75,11 +75,11 @@ test('a project card arrives at its opening photograph with native motion or the
       void transition.ready.then(() => report('animated'), () => report('fallback'));
     });
   });
-  await page.goto('/');
+  await page.goto('/projects/');
   await page.locator('[data-project="crestmont-west"] a').click();
   await expect(page).toHaveURL(/\/crestmontwest\/?$/);
   await expect(page.locator('.primary-figure .gallery-link')).toHaveAttribute('data-gallery-index', '0');
-  await expect(page.locator('[data-primary-project]')).toHaveAttribute('src', '/media/gallery/crestmont-west/1.webp');
+  await expect(page.locator('[data-primary-project]')).toHaveAttribute('src', '/media/gallery/crestmont-west/2.webp');
   await expect.poll(() => page.evaluate(() => {
     const review = JSON.parse(sessionStorage.getItem('transition-review') || 'null');
     return review?.path === '/crestmontwest' ? review.outcome : 'pending';
@@ -96,14 +96,14 @@ test('a matching opening image receives its transition identity and consumes the
   await page.goto('/crestmontwest');
   await settledOpening(page);
   const result = await page.evaluate(() => {
-    sessionStorage.setItem('pi-photo-transition', JSON.stringify({ path: location.pathname, id: 'crestmont-west', source:'/media/projects/crestmont-west.webp', at:Date.now() }));
+    sessionStorage.setItem('pi-photo-transition', JSON.stringify({ path: location.pathname.replace(/\/$/, ''), id: 'crestmont-west', source:'/media/previews/crestmont-west-800.webp', at:Date.now() }));
     const event = new Event('pagereveal');
     Object.defineProperty(event, 'viewTransition', { value: { finished: new Promise(() => {}), skipTransition() {} } });
     window.dispatchEvent(event);
     const image = document.querySelector<HTMLImageElement>('[data-primary-project]')!;
     return { source: image.getAttribute('src'), name: image.style.viewTransitionName, token: sessionStorage.getItem('pi-photo-transition') };
   });
-  expect(result).toEqual({ source: '/media/gallery/crestmont-west/1.webp', name: 'project-photo', token: null });
+  expect(result).toEqual({ source: '/media/gallery/crestmont-west/2.webp', name: 'project-photo', token: null });
 });
 
 test('the arrival waits for opening image markup when document parsing is delayed', async ({ page }) => {
@@ -125,7 +125,7 @@ test('the arrival waits for opening image markup when document parsing is delaye
       sessionStorage.setItem('opening-present-at-reveal', String(!!document.querySelector('[data-primary-project]')));
     });
   });
-  await page.goto('/');
+  await page.goto('/projects/');
   await page.locator('[data-project="crestmont-west"] a').click();
   await expect(page).toHaveURL(/\/crestmontwest\/?$/);
   await expect(page.locator('#project-opening-image')).toHaveAttribute('data-primary-project', 'crestmont-west');
@@ -140,14 +140,14 @@ test('a restored carousel image does not inherit the opening photograph identity
   // Reproduce the arrival state of a cached page without depending on whether
   // this browser run enables its back/forward cache.
   const result = await page.evaluate(() => {
-    sessionStorage.setItem('pi-photo-transition', JSON.stringify({ path: location.pathname, id: 'crestmont-west', source:'/media/projects/crestmont-west.webp', at:Date.now() }));
+    sessionStorage.setItem('pi-photo-transition', JSON.stringify({ path: location.pathname.replace(/\/$/, ''), id: 'crestmont-west', source:'/media/previews/crestmont-west-800.webp', at:Date.now() }));
     const event = new Event('pagereveal');
     Object.defineProperty(event, 'viewTransition', { value: { finished: new Promise(() => {}), skipTransition() {} } });
     window.dispatchEvent(event);
     const image = document.querySelector<HTMLImageElement>('[data-primary-project]')!;
     return { source: image.getAttribute('src'), name: image.style.viewTransitionName, token: sessionStorage.getItem('pi-photo-transition') };
   });
-  expect(result).toEqual({ source: '/media/gallery/crestmont-west/2.webp', name: '', token: null });
+  expect(result).toEqual({ source: '/media/gallery/crestmont-west/1.webp', name: '', token: null });
 });
 
 test('header D’Arcy opens with one native photo transition or a real animated entrance', async ({page})=>{
@@ -155,7 +155,7 @@ test('header D’Arcy opens with one native photo transition or a real animated 
   await page.goto('/');
   await openHeaderDarcy(page);
   await expect(page.locator('#project-title')).toHaveText('D’Arcy');
-  await expect(page.locator('#project-opening-image')).toHaveAttribute('src','/media/gallery/darcy/1.webp');
+  await expect(page.locator('#project-opening-image')).toHaveAttribute('src','/media/gallery/darcy/usb-img_2484.webp');
   await settledOpening(page);
   const entries = (await arrivalEntries(page)).filter((entry:{path:string})=>entry.path==='/darcy');
   const phase = entries.filter((entry:{phase:string})=>['native','fallback'].includes(entry.phase));
@@ -167,15 +167,15 @@ test('header D’Arcy opens with one native photo transition or a real animated 
   expect(await page.evaluate(()=>sessionStorage.getItem('pi-photo-transition'))).toBeNull();
 });
 
-test('a direct project visit visibly fades and lifts the title and photograph over half a second', async ({page})=>{
+test('a direct project visit fades in the title just before the photograph', async ({page})=>{
   await observeArrival(page);
   await page.goto('/darcy');
   await settledOpening(page);
   const entries = await arrivalEntries(page);
   expect(entries.filter((entry:{phase:string})=>entry.phase==='fallback')).toHaveLength(1);
   const frames = entries.find((entry:{phase:string})=>entry.phase==='frames').animations.flat();
-  expect(frames.map((animation:{duration:number})=>animation.duration)).toEqual([560,620]);
-  for(const animation of frames) expect(animation.frames).toEqual([{opacity:'0',transform:'translateY(16px)'},{opacity:'1',transform:'translateY(0px)'}]);
+  expect(frames.map((animation:{duration:number})=>animation.duration)).toEqual([390,480]);
+  for(const [index,animation] of frames.entries()) expect(animation.frames).toEqual([{opacity:'0',transform:index ? 'translateY(12px)' : 'translateY(10px)'},{opacity:'1',transform:'translateY(0px)'}]);
   const sample = entries.find((entry:{phase:string})=>entry.phase==='sample');
   expect(sample).toBeDefined();
   expect(sample.titleProgress).toBeGreaterThan(0);
@@ -190,7 +190,7 @@ test('a direct project visit visibly fades and lifts the title and photograph ov
 test('a skipped native transition falls back once and never leaves the page hidden', async ({page})=>{
   await observeArrival(page);
   await page.addInitScript(()=>window.addEventListener('pagereveal',event=>{
-    if(location.pathname==='/darcy') (event as Event & {viewTransition?:{skipTransition:()=>void}}).viewTransition?.skipTransition();
+    if(location.pathname.replace(/\/$/, '')==='/darcy') (event as Event & {viewTransition?:{skipTransition:()=>void}}).viewTransition?.skipTransition();
   }));
   await page.goto('/');
   await openHeaderDarcy(page);
@@ -227,7 +227,7 @@ test('rapid project changes settle the final page with no stale photograph ident
   await page.goto('/crestmontwest',{waitUntil:'domcontentloaded'});
   await settledOpening(page);
   await expect(page.locator('#project-title')).toHaveText('Crestmont West');
-  await expect(page.locator('#project-opening-image')).toHaveAttribute('src','/media/gallery/crestmont-west/1.webp');
+  await expect(page.locator('#project-opening-image')).toHaveAttribute('src','/media/gallery/crestmont-west/2.webp');
   expect(await page.evaluate(()=>sessionStorage.getItem('pi-photo-transition'))).toBeNull();
 });
 
@@ -235,8 +235,8 @@ test('an unrelated or expired source never inherits the opening photo identity',
   await page.goto('/darcy');
   await settledOpening(page);
   const rejected = await page.evaluate(()=>[
-    {path:'/darcy',id:'darcy',source:'/media/projects/crestmont-west.webp',at:Date.now()},
-    {path:'/darcy',id:'darcy',source:'/media/projects/darcy.webp',at:Date.now()-16000},
+    {path:'/darcy',id:'darcy',source:'/media/previews/crestmont-west-800.webp',at:Date.now()},
+    {path:'/darcy',id:'darcy',source:'/media/previews/darcy-800.webp',at:Date.now()-16000},
   ].map(entry=>{
     sessionStorage.setItem('pi-photo-transition',JSON.stringify(entry));
     let skipped=false;
@@ -248,10 +248,10 @@ test('an unrelated or expired source never inherits the opening photo identity',
   expect(rejected).toEqual([{skipped:true,name:'',token:null},{skipped:true,name:'',token:null}]);
 });
 
-test('the complete opening remains visible when JavaScript is disabled',async({browser})=>{
-  const context=await browser.newContext({javaScriptEnabled:false});
+test('the complete opening remains visible when JavaScript is disabled',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false});
   const page=await context.newPage();
-  await page.goto('http://127.0.0.1:4321/darcy');
+  await page.goto('/darcy/');
   await expect(page.locator('#project-title')).toHaveText('D’Arcy');
   await expect(page.locator('.project-title-row')).toHaveCSS('opacity','1');
   await expect(page.locator('.project-hero-gallery')).toHaveCSS('opacity','1');

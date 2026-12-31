@@ -1,3 +1,4 @@
+import { normalize, matches as hasTerms } from './match';
 import { animate, mode } from './motion';
 
 const dialog = document.querySelector<HTMLDialogElement>('#site-search-dialog');
@@ -12,7 +13,6 @@ if (dialog) {
   const empty = dialog.querySelector<HTMLElement>('#site-search-empty')!;
   const announcement = dialog.querySelector<HTMLElement>('#site-search-announcement')!;
   const browse = dialog.querySelector<HTMLButtonElement>('#site-search-all')!;
-  const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[’‘'`ʼ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const entries = links.map(link => ({ link, name: normalize(link.dataset.searchName!), terms: normalize(link.dataset.searchTerms!) }));
   let visible = links.filter(link => !link.hidden);
   let active = -1;
@@ -35,14 +35,14 @@ if (dialog) {
     const query = normalize(input.value), words = query.split(' ').filter(Boolean);
     const queryChanged = query !== previousQuery;
     previousQuery = query;
-    let matches = entries.filter(entry => words.length ? words.every(word => entry.terms.includes(word)) : showAll || entry.link.dataset.suggested === 'true');
+    let matches = entries.filter(entry => words.length ? hasTerms(entry.terms, query) : showAll || entry.link.dataset.suggested === 'true');
     if (query) {
       const rank = (name: string) => name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2 : 3;
       matches = matches.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
     }
     visible = matches.map(entry => entry.link);
     links.forEach(link => { link.hidden = !visible.includes(link); });
-    visible.forEach(link => { list.append(link); link.querySelector('img')!.loading = 'eager'; });
+    visible.forEach(link => { list.append(link); link.querySelector('img')!.loading = visible.indexOf(link) < 5 ? 'eager' : 'lazy'; });
     list.scrollTop = 0;
     clear.hidden = !input.value;
     empty.hidden = visible.length !== 0;
@@ -53,17 +53,11 @@ if (dialog) {
     activate(-1);
     const resultsChanged = previousResults !== visible.map(link => link.dataset.searchProject).join('|');
     if (resultsChanged || queryChanged) {
-      const target = visible.length ? list : empty;
-      const movingTarget = (resultsAnimation?.effect as KeyframeEffect | null)?.target;
-      const currentOpacity = resultsAnimation?.playState === 'running' && movingTarget === target ? getComputedStyle(target).opacity : '.08';
       resultsAnimation?.cancel();
-      // Keep filtering immediate. A longer, even fade makes the change visible;
-      // continued typing retargets the current opacity instead of flashing back.
-      resultsAnimation = dialog.open && mode() !== 'off' ? target.animate([{ opacity: currentOpacity }, { opacity: 1 }], {
-        duration: mode() === 'reduced' ? 100 : 460,
-        easing: 'cubic-bezier(.25,.46,.45,.94)',
-      }) : null;
-      void resultsAnimation?.finished.catch(() => {});
+      // Typing is immediate. Only a deliberate change of result group fades.
+      resultsAnimation = dialog.open && !query && mode() === 'full'
+        ? animate(visible.length ? list : empty,[{opacity:.66},{opacity:1}],145)
+        : null;
     }
   };
   const reset = (all = false) => { input.value = ''; showAll = all; render(); input.focus({ preventScroll: true }); };
@@ -87,7 +81,7 @@ if (dialog) {
     animation = animate(dialog, [{ opacity: 1 }, { opacity: 0 }], 160);
     if (animation) void animation.finished.then(finish).catch(() => {}); else finish();
   };
-  const open = (source: HTMLElement | null) => {
+  const open = (source: HTMLElement | null, immediate = false) => {
     if (document.querySelector('dialog[open]:not(#site-search-dialog):not(#mobile-navigation)')) return false;
     ++closeRequest;
     animation?.cancel(); dialog.removeAttribute('data-closing');
@@ -99,7 +93,7 @@ if (dialog) {
     document.documentElement.style.overflow = 'hidden';
     showAll = false; input.value = ''; render();
     dialog.showModal(); input.focus({ preventScroll: true });
-    animation = animate(dialog, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], 280);
+    animation = immediate ? null : animate(dialog, [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }], 210);
     return true;
   };
   document.querySelectorAll<HTMLAnchorElement>('[data-project-search]').forEach(link => {
@@ -107,7 +101,7 @@ if (dialog) {
     link.setAttribute('aria-controls', dialog.id);
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (open(link)) event.preventDefault();
+      if (open(link, !event.detail)) event.preventDefault();
     });
   });
   input.addEventListener('input', () => { showAll = false; render(); });
@@ -144,7 +138,7 @@ if (dialog) {
   dialog.addEventListener('click', event => { if (event.target === dialog && outsidePress) close(); outsidePress = false; });
   dialog.addEventListener('keydown', event => {
     // A native search input otherwise consumes the first Escape to clear its value.
-    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key === 'Escape') { event.preventDefault(); close(true); return; }
     if (event.key !== 'Tab') return;
     const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button,a,input')).filter(element => element.getClientRects().length && !element.closest('[hidden]'));
     const first = controls[0], last = controls.at(-1);
@@ -153,7 +147,7 @@ if (dialog) {
   });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.altKey && !event.shiftKey) {
-      if (open(document.activeElement as HTMLElement)) event.preventDefault();
+      if (open(document.activeElement as HTMLElement, true)) event.preventDefault();
     }
   });
   document.addEventListener('pi:motion', () => {

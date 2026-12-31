@@ -26,8 +26,8 @@ test.describe('Reference navigation', () => {
     await expect(page.locator('#projects-navigation')).toHaveAttribute('aria-hidden', 'false');
     const previews = page.locator('.project-menu-preview');
     await expect(previews).toHaveCount(3);
-    await expect(previews.nth(0)).toHaveAttribute('href', '/darcy');
-    await expect(previews.nth(2)).toHaveAttribute('href', '/seton');
+    await expect(previews.nth(0)).toHaveAttribute('href', '/crestmontwest/');
+    await expect(previews.nth(2)).toHaveAttribute('href', '/seton/');
     await expect.poll(() => previews.locator('img').evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
     const bounds = await surface(page).boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -48,11 +48,11 @@ test.describe('Reference navigation', () => {
     await openProjects(page).focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
-    await expect(page.locator('button[data-catalogue-open]')).toBeFocused();
+    await expect(page.locator('#project-menu-overview [data-project-category="all"]')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(openProjects(page)).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(page.locator('button[data-catalogue-open]')).toBeFocused();
+    await expect(page.locator('#project-menu-overview [data-project-category="all"]')).toBeFocused();
     await page.locator('.project-menu-preview').last().focus();
     await page.keyboard.press('Tab');
     await expect(openServices(page)).toBeFocused();
@@ -67,7 +67,7 @@ test.describe('Reference navigation', () => {
     await openProjects(page).click();
     await page.locator('.desktop-nav [data-contact-link]').click();
     await expect(surface(page)).toHaveAttribute('data-open', 'false');
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/contact\/$/);
     await expect(page.locator('#inquiry-title')).toBeVisible();
   });
 
@@ -133,18 +133,14 @@ test.describe('Reference navigation', () => {
   });
 
   test('category and service navigation dispatch real selections and search receives focus', async ({ page }) => {
-    await page.evaluate(() => {
-      const holder = window as unknown as { navEvents: unknown[] };
-      holder.navEvents = [];
-      for (const name of ['pi:filter', 'pi:service']) document.addEventListener(name, (event) => holder.navEvents.push({ name, detail: (event as CustomEvent).detail }));
-    });
     await openProjects(page).click();
     await page.locator('#projects-navigation [data-project-category="commercial"]').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { navEvents: unknown[] }).navEvents)).toContainEqual({ name: 'pi:filter', detail: { category: 'commercial' } });
+    await expect(page).toHaveURL(/\/projects\/\?category=commercial$/);
+    await expect(page.locator('[data-filter="commercial"]')).toHaveAttribute('aria-pressed', 'true');
     await openServices(page).click();
-    await expect(page.locator('[data-service-link="parks"]')).toHaveAttribute('href', '/services/play-open-spaces');
+    await expect(page.locator('[data-service-link="parks"]')).toHaveAttribute('href', '/services/play-open-spaces/');
     await page.locator('[data-service-link="parks"]').click();
-    await expect(page).toHaveURL(/\/services\/play-open-spaces$/);
+    await expect(page).toHaveURL(/\/services\/play-open-spaces\/$/);
     await expect(page.locator('h1')).toHaveText('Play & Open Spaces');
     await page.locator('.header-search').click();
     await expect(page.locator('#site-search-input')).toBeFocused();
@@ -155,11 +151,11 @@ test.describe('Reference navigation', () => {
   test('header changes material at the hero boundary and live motion reduction removes travel', async ({ page }) => {
     await expect(page.locator('#site-header')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#site-header')).toHaveAttribute('data-scrolled', 'false');
-    await expect(page.locator('#site-header')).toHaveCSS('background-color', 'rgba(24, 39, 48, 0.22)');
+    await expect(page.locator('#site-header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await page.evaluate(() => window.scrollTo({ top: 280, behavior: 'instant' }));
     await expect(page.locator('#site-header')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#site-header')).toHaveAttribute('data-scrolled', 'true');
-    await expect(page.locator('#site-header')).toHaveCSS('background-color', 'rgba(27, 35, 39, 0.96)');
+    await expect(page.locator('#site-header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await page.locator('#why').scrollIntoViewIfNeeded();
     await expect(page.locator('#site-header')).toHaveAttribute('data-theme', 'light');
     await openProjects(page).click();
@@ -213,7 +209,7 @@ test.describe('Reference navigation', () => {
   test('switching between compact and desktop while open keeps focus on a visible control', async ({ page }) => {
     await openProjects(page).focus();
     await page.keyboard.press('ArrowDown');
-    await expect(page.locator('button[data-catalogue-open]')).toBeFocused();
+    await expect(page.locator('#project-menu-overview [data-project-category="all"]')).toBeFocused();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(surface(page)).toHaveAttribute('inert', '');
     await expect(page.locator('.mobile-menu-button')).toBeFocused();

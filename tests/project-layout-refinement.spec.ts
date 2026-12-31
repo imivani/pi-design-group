@@ -5,15 +5,16 @@ import { experience } from '../src/data/practice';
 
 // Year comes from the project record; photograph-led projects are shown as Built.
 const extraFacts = (project: typeof projects[number]) => {
-  const year = experience.find(item => item.project === project.id)?.year;
-  return [...(year ? [['Year', String(year)]] : []), ...(project.imageKind === 'photograph' ? [['Status', 'Built']] : [])];
+  const year = experience.find(item => item.project === project.id || item.companion === project.id)?.year;
+  return year ? [['Project year', String(year)]] : [];
 };
 const factCount = (id: string) => {
   const project = projects.find(item => item.id === id)!;
-  return 2 + Number(!!project.location) + Number(!!project.credit) + extraFacts(project).length;
+  return 1 + Number(!!project.credit && !project.role) + extraFacts(project).length;
 };
 
 test('all project routes show their verified facts once, directly after the opening', async ({ page, request }) => {
+  test.setTimeout(90000);
   const pages = await Promise.all(projects.map(async project => ({
     project,
     response: await request.get(projectPath(project)),
@@ -26,7 +27,9 @@ test('all project routes show their verified facts once, directly after the open
       return {
         count: document.querySelectorAll('.project-specification').length,
         previous: section.previousElementSibling?.className,
-        next: section.nextElementSibling?.id,
+        hasGallery: section.nextElementSibling?.id === 'gallery',
+        heroFacts: [...document.querySelectorAll('.project-opening-facts dd')].map(e=>e.textContent),
+        imageCount: JSON.parse(document.querySelector('#project-gallery-data')!.textContent!).length,
         title: section.querySelector('h2')?.textContent,
         facts: [...section.querySelectorAll('dl > div')].map(item => [
           item.querySelector('dt')?.textContent,
@@ -37,13 +40,12 @@ test('all project routes show their verified facts once, directly after the open
     }, await response.text());
     expect(information.count, project.name).toBe(1);
     expect(information.previous).toBe('project-opening frame');
-    expect(information.next).toBe('gallery');
+    expect(information.hasGallery).toBe(information.imageCount>1);
+    expect(information.heroFacts).toEqual([project.location,project.type].filter(Boolean));
     expect(information.title).toBe(project.type === 'Residential collection' ? 'Collection information' : 'Project information');
     expect(information.facts, project.name).toEqual([
-      ['Project type', project.type],
-      ...(project.location ? [['Location', project.location]] : []),
-      ['Landscape design', 'Pi Design Group'],
-      ...(project.credit ? [['Architecture', project.credit.replace(/^Architecture by /, '')]] : []),
+      [project.role || 'Landscape design', 'Pi Design Group'],
+      ...(project.credit && !project.role ? [['Architecture', project.credit.replace(/^Architecture by /, '')]] : []),
       ...extraFacts(project),
     ]);
     expect(information.heroIdentity).toBe(project.id);
@@ -78,10 +80,10 @@ test('compact facts and the dark next-project section stay aligned and readable 
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    expect(layout).toMatchObject({ factRows: width === 1440 ? 1 : Math.ceil(factCount('crestmont-west') / 2), directlyBelow: true, aligned: true, fullWidth: true, background: 'rgb(27, 28, 29)', overflow: false });
-    expect(layout.factsHeight).toBeLessThan(width === 1440 ? 200 : 340);
+    expect(layout).toMatchObject({factRows:factCount('crestmont-west'),directlyBelow:true,aligned:true,fullWidth:true,background:'rgb(43, 43, 45)',overflow:false});
+    expect(layout.factsHeight).toBeLessThan(width === 1440 ? 340 : 570);
     await expect(next.getByRole('heading', { name: 'Arbour Lake' })).toBeAttached();
-    await expect(next.locator('figcaption')).toHaveText('Rendering by project architect');
+    await expect(next.locator('figcaption')).toHaveText('Rendering · Architecture by Gravity');
     const audit = await new AxeBuilder({ page }).include('.project-specification').include('.next-project').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(audit.violations.map(issue => ({ id: issue.id, nodes: issue.nodes.map(node => node.target) }))).toEqual([]);
   }
@@ -102,6 +104,6 @@ test('projects with fewer credits, drawings, and residential collections retain 
   }
   await expect(page.locator('#information-title')).toHaveText('Collection information');
   await page.locator('.next-project-link').click();
-  await expect(page.locator('#project-title')).toHaveText('Misc. Residential Single Family');
+  await expect(page.locator('#project-title')).toHaveText('Residential Gardens');
   await expect(page.locator('#information-title')).toHaveText('Collection information');
 });

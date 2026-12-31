@@ -1,13 +1,19 @@
-/* Content is visible by default. The early inline enhancement prepares only a
-   fresh project visit, then the local motion module releases the entrance. */
-html[data-motion='full'][data-project-arrival='pending'] .project-title-row{opacity:0}
+/* Only the destination gets a named layer. Its size and crop stay fixed. */
+html[data-motion='full'][data-project-arrival='pending'] .project-title-row,
 html[data-motion='full'][data-project-photo-arrival='pending'] .project-hero-gallery{opacity:0}
-::view-transition-group(project-photo){animation-duration:620ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-::view-transition-group(project-intro){animation:none}
-::view-transition-new(project-intro){animation:pi-project-intro-arrive 560ms cubic-bezier(.22,1,.36,1) both}
-::view-transition-old(project-intro){display:none}
-@keyframes pi-project-intro-arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){html .project-title-row,html .project-hero-gallery{opacity:1!important}::view-transition-group(*),::view-transition-new(project-intro){animation:none!important}}
-html[data-motion='off']::view-transition-new(project-intro),html[data-motion='reduced']::view-transition-new(project-intro){animation:none}
-
-
+html[data-motion='full'][data-project-arrival='running'] .project-hero-gallery :is(figcaption,.project-hero-controls){
+  animation:pi-project-labels 355ms 80ms ease-out backwards
+}
+@keyframes pi-project-labels{from{opacity:0}to{opacity:1}}
+::view-transition-group(project-intro),::view-transition-group(project-photo){animation:none}
+/* The image can start dissolving in while the old title clears. */
+::view-transition-new(project-intro){animation:pi-project-intro-arrive 350ms var(--page-fade) cubic-bezier(.2,.7,.25,1) both}
+::view-transition-new(project-photo){animation:pi-project-photo-arrive 480ms 20ms cubic-bezier(.2,.7,.25,1) both}
+@keyframes pi-project-intro-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pi-project-photo-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce),print{
+  html .project-title-row,html .project-hero-gallery{opacity:1!important}
+  ::view-transition-group(*),::view-transition-new(*){animation:none!important}
+}
+html:not([data-motion='full'])::view-transition-new(project-photo),
+html:not([data-motion='full'])::view-transition-new(project-intro){animation:none}

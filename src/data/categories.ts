@@ -1,10 +1,12 @@
-// One set of project types for the archive, menus and the About page.
-// Archive ids stay as they are so existing ?category= links keep working.
+// Stable keys preserve the original category links.
 export const archiveCategories = [
   { id: 'multifamily', label: 'Multifamily' },
   { id: 'commercial', label: 'Commercial' },
-  { id: 'single-homes', label: 'Residential' },
+  { id: 'industrial', label: 'Industrial' },
+  { id: 'hospitality', label: 'Hospitality' },
+  { id: 'single-homes', label: 'Private Homes' },
+  { id: 'infrastructure', label: 'Infrastructure' },
 ] as const;
 
-// The About page's project record also covers work outside the archive.
-export const experienceCategories = ['Multifamily', 'Commercial', 'Residential', 'Institutional', 'Other'] as const;
+export type ProjectCategory = (typeof archiveCategories)[number]['id'];
+export const experienceCategories = ['Multifamily', 'Commercial', 'Hospitality', 'Industrial', 'Infrastructure', 'Institutional'] as const;

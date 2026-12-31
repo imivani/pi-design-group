@@ -1,6 +1,7 @@
-import { renderingCredit } from './image-credit';
-import rawGalleries from './galleries.json';
-import additionalGalleries from './additional-galleries.json';
+import { renderingCredit } from './image-credit.ts';
+import rawGalleries from './galleries.json' with { type: 'json' };
+import archive2026 from './portfolio-2026.json' with { type: 'json' };
+import additionalGalleries from './additional-galleries.json' with { type: 'json' };
 import type { Project } from './projects';
 
 export type ProjectImage = { src: string; width: number; height: number; source: string; medium: 'photograph' | 'rendering' | 'drawing'; caption: string; attribution?: string };
@@ -65,89 +66,53 @@ const captions: Record<string, Record<number,string>> = {
   'misc-residential':{1:'A row of homes from the residential collection.',2:'A corner home and its street frontage.',3:'Landscape drawing from the residential collection.',4:'Homes at the corner of two residential streets.',5:'A home, driveway and front entrance.',6:'The street frontage of an individual home.',7:'Front entrances and sidewalks along the street.',8:'A wider street view from the residential collection.'},
   'single-homes':{1:'Homes at a residential street corner.',2:'A corner home and its street frontage.',4:'Landscape elevations and planting information from the collection.',6:'Landscape site plan from an individual home project.',7:'Landscape plan for a corner site.',8:'Landscape layout and details from the home collection.'},
 };
-const descriptions: Record<string,string> = {
-  'crestmont-west':'At Crestmont West, shared paths weave between the homes and outdoor play spaces. Timber seating, natural stone edges and layers of planting bring detail to the spaces residents pass through every day.',
-  'darcy':'Front gardens, planted verges and a continuous sidewalk shape the street at D’Arcy. The landscape connects individual entrances with the wider residential setting.',
-  'seton-crossing':'A sheltered gathering area sits within the commercial plaza. Trees, planted edges and pedestrian routes connect the seating spaces with shops and the surrounding sidewalk.',
-  'evanston':'Shared paths connect front entrances, planted spaces and a covered gathering place. The photographs follow these connections through Evanston’s residential landscape.',
-  'rona':'Landscape drawings bring together site layout, existing and proposed planted areas, plant schedules and construction details.',
-};
 
-// Editorial indexes are zero-based positions in the curated gallery returned
-// below, not the one-based source image numbers used by selections/captions.
-// Keep each image in one page position; the viewer preserves the stable order.
-const editorial: Record<string, ProjectEditorial> = {
-  'homestead-townhomes': { openingNote: 'Front gardens and individual entrances along a residential street.', introduction: 'The landscape at Homestead Townhomes brings lawn, planting beds and entrance paths together along the street.' },
-  'pickel-residence': { openingNote: 'A paved outdoor room with a contrasting stone border.', introduction: 'Large paving slabs and darker border stones define a compact patio enclosed by timber fencing.' },
-  'ryan-residence': { openingNote: 'A garden arranged around lawn, planting and a paved terrace.', introduction: 'Stepping stones connect the lawn to the terrace, with planting along the timber-fenced boundary.' },
+// Layout slots refer to the curated order below. A new lead exchanges places
+// with its previous slot, keeping detail pairs and drawing numbers stable.
+const layouts: Record<string, ProjectEditorial> = {
   'crestmont-west': {
-    openingNote: 'Landscape design linking homes, shared play space and the commercial frontage.',
-    introduction: 'The site plan brings individual front entrances, common green space and a small commercial cluster into one connected layout. Within the residential areas, paths bend around planting and open into places to sit and play. Stone edging separates the gravel play surface from planted beds; closer to the shops, grasses and trees form a continuous edge along the sidewalk.',
-    overallIndex: 1,
-    pairIndices: [2,3],
-    closingIndex: 4,
-    detail: {
-      drawingIndex: 6,
-      photoIndex: 5,
-      title: 'Shared space, from plan to ground',
-      copy: 'The overall plan places paths, planting and play areas between the homes and commercial frontage. At ground level, a low stone edge separates the planted bed from the gravel play space. The drawing describes the wider arrangement; the photograph brings one of its shared spaces into view.',
-    },
+    overallIndex: 2, pairIndices: [3,1], closingIndex: 4,
+    detail: { drawingIndex: 13, photoIndex: 5, title: 'Where the gravel meets the garden',
+      copy: 'A low edge of natural stone holds the gravel surface apart from the planting. Several of the stones are wide enough to sit on.' }
   },
-  'evanston': {
-    openingNote: 'Shared outdoor space and pedestrian connections between the homes.',
-    introduction: 'A central play area and covered shelter sit within the residential blocks. Paths curve around this common space, then continue toward the homes as smaller walks between front gardens. The landscape plan shows how the shared area sits within the wider network of entrances, streets and planting. The photographs move from this overall arrangement to the paths and shelter at ground level.',
-    overallIndex: 1,
-    pairIndices: [2,4],
-    quietIndex: 5,
-    closingIndex: 6,
-    detail: {
-      drawingIndex: 7,
-      photoIndex: 3,
-      title: 'A common space at the centre',
-      copy: 'The plan locates the shared outdoor area among the residential blocks, with paths reaching it from several directions. Beneath the shelter, the photograph shows its relationship to the play equipment, surrounding planting and nearby homes.',
-    },
+  evanston: {
+    overallIndex: 1, pairIndices: [2,4], quietIndex: 5, closingIndex: 6,
+    detail: { drawingIndex: 7, photoIndex: 3, title: 'The shared shelter',
+      copy: 'Walks from several rows of homes converge at the shelter. Its open sides keep the play space in view.' }
   },
-  'darcy': {
-    openingNote: 'Front gardens and street planting connect individual homes to the neighbourhood.',
-    introduction: 'The landscape is experienced along the street: through the front gardens, beside the curb and on the walk to each entrance. Taller grasses and trees rise above lower planting, while short paths cross these planted edges to reach the homes. The site plan records the repeated garden plots and pedestrian routes that give the residential frontage its continuity.',
-    overallIndex: 1,
-    quietIndex: 2,
-    closingIndex: 4,
-    detail: {
-      drawingIndex: 5,
-      photoIndex: 3,
-      title: 'The planted street edge',
-      copy: 'The landscape plan sets out garden plots and planting along the rows of homes. The street photograph shows this repeated edge at ground level, with trees, tall grasses and lower planting beside the sidewalk.',
-    },
+  darcy: {
+    overallIndex: 1, quietIndex: 2, closingIndex: 4,
+    detail: { drawingIndex: 5, photoIndex: 3, title: 'The planted street edge',
+      copy: 'Small gardens repeat along the block. The taller grasses stand behind a low band of perennials beside the sidewalk.' }
   },
   'seton-crossing': {
-    openingNote: 'A planted pedestrian setting for shops, seating and everyday visits.',
-    introduction: 'At the plaza entrance, a pergola, benches and trees form a gathering space beside the shops. Curving pedestrian routes connect this space with the public sidewalk. Beyond the entrance, planted strips continue around the buildings. The overall plan shows these smaller pedestrian areas within the larger arrangement of shops, parking and street edges.',
-    pairIndices: [1,4],
-    closingIndex: 3,
-    detail: {
-      drawingIndex: 5,
-      photoIndex: 2,
-      title: 'A continuous planted perimeter',
-      copy: 'The plan carries planting around the commercial buildings and along the site boundary. The photograph shows one of these edges: trees and shrubs between the building and the public sidewalk, with a strip of lawn alongside the route.',
-    },
-  },
+    pairIndices: [1,4], closingIndex: 3,
+    detail: { drawingIndex: 5, photoIndex: 2, title: 'A continuous planted perimeter',
+      copy: 'Trees and shrubs follow the boundary of the plaza. At the entrances, openings between the beds carry the walking route through to the shops.' }
+  }
 };
 
 export function projectDetails(project: Project) {
   const source = (rawGalleries as Record<string, Array<Omit<ProjectImage,'medium'> & {medium:string}>>)[project.id];
   const gallery = (selections[project.id] || []).map(number => {
     const item = source[number - 1];
-    const medium = overrides[project.id]?.[number] || (number === 3 || project.id === 'rona' ? 'drawing' : project.imageKind);
-    return { ...item, medium, attribution: medium === 'rendering' ? renderingCredit(project) : undefined, caption: captions[project.id]?.[number] || (medium === 'drawing' ? `${project.name}. Landscape drawing.` : medium === 'rendering' ? `${project.name}. Architectural rendering.` : `${project.name}. ${project.type === 'Residential collection' ? 'Residential view' : 'Landscape and building context'}.`) } as ProjectImage;
+    const medium = overrides[project.id]?.[number] || (number === 3 || project.id === 'rona' ? 'drawing' : project.originalKind || project.imageKind);
+    return { ...item, medium, caption: captions[project.id]?.[number] || project.name } as ProjectImage;
   });
-  const additional = (additionalGalleries as Record<string, ProjectImage[]>)[project.id] || [];
-  gallery.push(...additional.map(image => ({ ...image, attribution: image.medium === 'rendering' ? renderingCredit(project) : undefined })));
-  // Lead Summit's updated gallery with its selected built-work aerial; keep renderings credited.
-  if (project.id === 'summit-77-apartments') {
-    const opening = gallery.findIndex(image => image.src === project.image);
-    if (opening > 0) gallery.unshift(...gallery.splice(opening, 1));
+  for (const set of [additionalGalleries, archive2026]) {
+    gallery.push(...((set as Record<string, ProjectImage[]>)[project.id] || []).map(item => ({...item})));
   }
+  for (const image of gallery) {
+    if (image.medium === 'rendering') image.attribution ||= renderingCredit(project);
+  }
+  const lead = gallery.findIndex(image => image.src === project.image);
+  if (lead < 0) throw new Error('Cover missing from ' + project.name);
+  if (lead > 0) [gallery[0], gallery[lead]] = [gallery[lead], gallery[0]];
   const collection = project.type === 'Residential collection';
-  return { gallery, collection, editorial: editorial[project.id], description: descriptions[project.id] || (collection ? 'A collection of residential work, with photographs and drawings from individual home projects.' : undefined) };
+  const editorial: ProjectEditorial = {
+    ...layouts[project.id],
+    openingNote: project.openingNote,
+    introduction: project.introduction,
+  };
+  return {gallery, collection, editorial, description:project.introduction};
 }

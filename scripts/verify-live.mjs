@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { projects } from '../src/data/projects.ts';
 import { chromium, expect as playwrightExpect } from '@playwright/test';
 
 const expect = playwrightExpect.configure({ timeout: 20000 });
@@ -57,57 +58,70 @@ try{
   await page.screenshot({path:`${output}/live-desktop-hero.png`});
   progress('Homepage and video passed');
 
-  const links=await page.locator('#project-collection .project-link').evaluateAll(elements=>elements.map(element=>({href:element.href,id:element.dataset.projectCard})));
-  assert.equal(links.length,30);
-  assert.equal(new Set(links.map(link=>link.href)).size,30);
+  const links=await page.locator('#project-collection .archive-link').evaluateAll(elements=>elements.map(element=>({href:element.href,id:element.dataset.projectCard})));
+  assert.equal(links.length,projects.length);
+  assert.deepEqual(links.map(link=>link.id).sort(),projects.map(project=>project.id).sort());
+  const projectById=new Map(projects.map(project=>[project.id,project]));
+  assert.equal(new Set(links.map(link=>link.href)).size,projects.length);
   for(let offset=0;offset<links.length;offset+=4){
     await Promise.all(links.slice(offset,offset+4).map(async link=>{
       assert.equal(new URL(link.href).origin,target.origin);
-      assert(new URL(link.href).pathname.startsWith(base));
+      assert.equal(new URL(link.href).pathname,base+projectById.get(link.id).path+'/');
       const result=await page.request.get(link.href);
       assert.equal(result.status(),200,`Project route ${link.id} is unavailable.`);
       assert((await result.text()).includes(`data-project-id="${link.id}"`),`Project route ${link.id} returned the wrong page.`);
     }));
   }
-  report.checks.projectRoutes=30;
-  progress('All 30 direct project routes passed');
+  report.checks.projectRoutes=links.length;
+  progress('All '+links.length+' project addresses passed');
 
-  await page.locator('.featured-media').evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
-  await page.mouse.move(1,1);
-  await expect(page.locator('#featured')).toHaveCSS('background-color','rgb(27, 28, 29)');
-  await expect(page.locator('#featured')).toHaveAttribute('data-featured-autoplay','running');
-  await expect(page.locator('[data-featured-image]')).toHaveAttribute('src',base+'media/gallery/darcy/usb-img_2484.webp',{timeout:16000});
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src',base+'media/gallery/darcy/usb-img_2490.webp');
-  await readyImage(page.locator('[data-featured-image]'));
-  await readyImage(page.locator('[data-featured-detail]'));
-  await expect(page.locator('.featured-outgoing')).toHaveCount(0);
-  await page.locator('[data-featured-view="seton-crossing"]').click();
-  await expect(page.locator('[data-featured-image]')).toHaveAttribute('src',base+'media/gallery/seton-crossing/2.webp');
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src',base+'media/gallery/seton-crossing/usb-img_2443.webp');
-  await readyImage(page.locator('[data-featured-detail]'));
-  await page.locator('[data-featured-autoplay-toggle]').click();
-  await expect(page.locator('[data-featured-autoplay-toggle]')).toHaveAttribute('aria-label','Resume automatic featured projects');
+  const charcoal='rgb(43, 43, 45)';
+  const stage=page.locator('#selected-stage');
+  const current=stage.locator('[data-feature-scene][data-active="true"]');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(page.locator('#featured')).toHaveCSS('background-color',charcoal);
+  await expect(current).toHaveAttribute('href',base+'crestmontwest/');
+  await readyImage(current.locator('img'));
+  await stage.locator('[data-feature-step="1"]').click();
+  await expect(current).toHaveAttribute('href',base+'seton/');
+  await readyImage(current.locator('img'));
+  await stage.locator('[data-feature-step="-1"]').click();
+  await expect(current).toHaveAttribute('href',base+'crestmontwest/');
+  await expect(current).toHaveCSS('opacity','1');
   await page.locator('#featured').screenshot({path:`${output}/live-desktop-featured.png`});
-  report.checks.featured={autoplay:true,manualPairedPhotographs:true,pause:true};
+  report.checks.featured={manualNavigation:true,neutralCharcoal:true};
+
+  await page.locator('[data-menu-trigger=projects]').hover();
+  const menu=page.locator('#project-menu-overview');
+  await expect(page.locator('#desktop-navigation')).toHaveCSS('opacity','1');
+  await menu.locator('[data-project-category=commercial]').hover();
+  const preview=menu.locator('[data-project-card="seton-mixed-use"]:visible');
+  await preview.hover();
+  await readyImage(preview.locator('img'));
+  await expect(preview.locator('.menu-preview-action')).toHaveCSS('opacity','1');
+  await preview.click();
+  await expect(page.locator('h1')).toHaveText('Seton Mixed Use');
+  await expect(page.locator('[data-primary-project]')).toHaveAttribute('data-primary-project','seton-mixed-use');
+  await readyImage(page.locator('#project-opening-image'));
+  report.checks.projectMenu=true;
 
   await page.locator('#site-header [data-project-search]').click();
   await expect(page.locator('#site-search-dialog')).toBeVisible();
   await page.locator('#site-search-input').fill('D’Arcy');
-  await expect(page.locator('[data-search-project]:visible')).toHaveCount(2);
+  await expect(page.locator('[data-search-project="darcy"]')).toBeVisible();
   await page.locator('[data-search-project="darcy"]').click();
   await expect(page).toHaveURL(url=>normalPath(url.pathname)===normalPath(base+'darcy'));
   await expect(page.locator('#project-title')).toHaveText('D’Arcy');
   await expect(page.locator('html')).toHaveAttribute('data-project-arrival',/^(done|skipped)$/);
   await readyImage(page.locator('#project-opening-image'));
   await expect(page.locator('.project-specification')).toHaveCount(1);
-  await expect(page.locator('.next-project')).toHaveCSS('background-color','rgb(27, 28, 29)');
+  await expect(page.locator('.next-project')).toHaveCSS('background-color',charcoal);
   await page.locator('.next-project').scrollIntoViewIfNeeded();
   await page.locator('.next-project').screenshot({path:`${output}/live-desktop-next-project.png`});
   await page.locator('.next-project [data-back-projects]').click();
-  await expect(page).toHaveURL(url=>normalPath(url.pathname)===normalPath(base)&&url.hash==='#projects');
-  await homeReady(page);
-  await expect(page.locator('#project-collection .project-link')).toHaveCount(30);
-  await page.goto(new URL(base+'darcy',target.origin).href,{waitUntil:'domcontentloaded'});
+  await expect(page).toHaveURL(url=>normalPath(url.pathname)===normalPath(base+'projects/'));
+  await expect(page.locator('#project-collection .archive-link')).toHaveCount(projects.length);
+  await page.goto(new URL(base+'darcy/',target.origin).href,{waitUntil:'domcontentloaded'});
   await page.locator('#site-header .site-wordmark').click();
   await expect(page).toHaveURL(url=>normalPath(url.pathname)===normalPath(base)&&url.hash==='#hero');
   await expect(page.locator('html')).toHaveAttribute('data-home-return','done');
@@ -116,8 +130,20 @@ try{
   assert(['native','fallback'].includes(entrances[0]));
   await expect(page.locator('.hero-copy')).toHaveCSS('opacity','1');
   report.checks.navigation={search:true,projectOpening:true,backToArchive:true,earlyLogoReturn:true,darkNextProject:true};
+  await page.goto(new URL('approach/',target).href,{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#approach-title')).toHaveText('Our Approach');
+  await page.locator('[data-compare-tab="3"]').click();
+  const comparison=page.locator('#compare-images');
+  await expect(page.locator('[data-compare-note]:visible a')).toHaveAttribute('href',base+'seton/');
+  await page.locator('[data-show=plan]').click();
+  await expect(comparison).toHaveAttribute('data-view','plan');
+  await page.locator('[data-show=built]').click();
+  await expect(comparison).toHaveAttribute('data-view','built');
+  await expect(comparison).not.toHaveAttribute('data-moving','');
+  await comparison.screenshot({path:`${output}/live-approach.png`});
+  report.checks.approach=true;
   await context.close();
-  progress('Featured slideshow, search, project and return navigation passed');
+  progress('Featured projects, hover, search, project navigation and comparison passed');
 
   for(const width of [390,320]){
     const mobile=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
@@ -129,8 +155,9 @@ try{
     await readyImage(phone.locator('.hero-poster'));
     assert(await noOverflow(phone),`Homepage overflows at ${width}px.`);
     await phone.screenshot({path:`${output}/live-mobile-${width}-hero.png`});
+    await expect(phone.locator('#project-collection .archive-link')).toHaveCount(projects.length);
     await phone.locator('#featured').scrollIntoViewIfNeeded();
-    await readyImage(phone.locator('[data-featured-image]'));
+    await readyImage(phone.locator('[data-feature-scene][data-active=true] img'));
     await phone.locator('#featured').screenshot({path:`${output}/live-mobile-${width}-featured.png`});
     await phone.locator('.mobile-menu-button').click();
     await expect(phone.locator('#mobile-navigation')).toBeVisible();

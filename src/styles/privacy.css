@@ -1,0 +1,5 @@
+.privacy-body{padding-block:16px 104px;max-width:980px;margin-left:max(var(--gutter),calc((100% - var(--frame-width))/2))}
+.privacy-section{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:40px;padding-block:30px;border-top:1px solid var(--line)}
+.privacy-section h2{font-size:22px;line-height:1.25;letter-spacing:-.015em}
+.privacy-section p{font-size:16px;line-height:1.65;color:#454c4e}.privacy-section p+p{margin-top:14px}
+@media(max-width:767px){.privacy-section{grid-template-columns:1fr;gap:12px;padding-block:24px}.privacy-body{padding-bottom:72px}}

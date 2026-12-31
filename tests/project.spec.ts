@@ -8,10 +8,10 @@ test('project opens locally, gallery responds to rapid input, zoom and Escape re
   await expect(page.locator('[data-primary-project]')).toBeVisible();
   await page.locator('[data-gallery-index="0"]').click();
   const dialog=page.getByRole('dialog',{name:'Project image gallery'});
-  await expect(dialog).toBeVisible();await expect(page.locator('#viewer-count')).toHaveText('1 / 13');
-  await page.keyboard.press('ArrowRight');await expect(page.locator('#viewer-count')).toHaveText('2 / 13');
+  await expect(dialog).toBeVisible();await expect(page.locator('#viewer-count')).toHaveText('1 / 14');
+  await page.keyboard.press('ArrowRight');await expect(page.locator('#viewer-count')).toHaveText('2 / 14');
   await page.locator('#viewer-next').dispatchEvent('click');await page.locator('#viewer-next').dispatchEvent('click');await page.locator('#viewer-next').dispatchEvent('click');
-  await expect(page.locator('#viewer-count')).toHaveText('5 / 13');
+  await expect(page.locator('#viewer-count')).toHaveText('5 / 14');
   await expect(page.locator('#viewer-image')).toHaveAttribute('src','/media/gallery/crestmont-west/8.webp');
   await page.getByRole('button',{name:'Zoom in',exact:true}).click();
   await expect(dialog).toHaveAttribute('data-zoomed','');
@@ -27,13 +27,13 @@ test('project opens locally, gallery responds to rapid input, zoom and Escape re
 });
 
 test('image failure remains recoverable and full-screen viewer traps keyboard focus',async({page})=>{
-  await page.route('**/gallery/crestmont-west/2.webp',route=>route.abort());
+  await page.route('**/gallery/crestmont-west/1.webp',route=>route.abort());
   await page.goto('/crestmontwest');
-  await page.locator('[data-gallery-index="0"]').click();await expect(page.locator('#viewer-count')).toHaveText('1 / 13');
+  await page.locator('[data-gallery-index="0"]').click();await expect(page.locator('#viewer-count')).toHaveText('1 / 14');
   await page.keyboard.press('ArrowRight');await expect(page.locator('#viewer-status')).toContainText('could not be loaded');
-  await expect(page.locator('#viewer-count')).toHaveText('1 / 13');
+  await expect(page.locator('#viewer-count')).toHaveText('1 / 14');
   for(let i=0;i<9;i++){await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.activeElement?.closest('dialog')?.id)).toBe('image-viewer');}
-  await page.keyboard.press('ArrowLeft');await expect(page.locator('#viewer-count')).toHaveText('13 / 13');
+  await page.keyboard.press('ArrowLeft');await expect(page.locator('#viewer-count')).toHaveText('14 / 14');
   await page.keyboard.press('Escape');await expect(page.locator('html')).not.toHaveCSS('overflow','hidden');
 });
 
@@ -42,7 +42,7 @@ test('back to projects retains search, view and selected project position',async
   await page.locator('[data-project="seton-crossing"] a').click();await expect(page).toHaveURL(/\/seton\/?$/);
   await page.locator('[data-back-projects]').last().click();
   await expect(page.locator('#project-search')).toHaveValue('seton');await expect(page.locator('#project-collection')).toHaveAttribute('data-view','index');
-  await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(3);
   await expect(page.locator('[data-project="seton-crossing"] a')).toBeFocused();
   expect(await page.locator('[data-project="seton-crossing"] a').evaluate(el=>{const b=el.getBoundingClientRect();return b.top>=0&&b.bottom<innerHeight;})).toBe(true);
 });
@@ -66,7 +66,7 @@ test('back to projects keeps archive state before the project enhancement finish
     releaseProject();
     await expect(page.locator('#project-search')).toHaveValue('seton');
     await expect(page.locator('#project-collection')).toHaveAttribute('data-view','index');
-    await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+    await expect(page.locator('.archive-item:visible')).toHaveCount(3);
     await expect(page.locator('[data-project="seton-crossing"] a')).toBeFocused();
   } finally { releaseProject(); }
 });
@@ -75,8 +75,8 @@ test('direct project entry supports home navigation, next project and static fal
   await page.goto('/crestmontwest');await page.locator('.next-project-link').click();await expect(page.locator('h1')).toHaveText('Arbour Lake');
   await page.locator('[data-back-projects]').first().click();await expect(page.locator('#project-collection')).toBeVisible();
   const context=await browser.newContext({javaScriptEnabled:false});const plain=await context.newPage();
-  await plain.goto('http://127.0.0.1:4321/crestmontwest');await expect(plain.locator('h1')).toBeVisible();
-  await expect(plain.locator('.gallery-link')).toHaveCount(13);await expect(plain.locator('.gallery-link').first()).toHaveAttribute('href','/media/gallery/crestmont-west/1.webp');
+  await plain.goto(new URL('/crestmontwest/',page.url()).href);await expect(plain.locator('h1')).toBeVisible();
+  await expect(plain.locator('.gallery-link')).toHaveCount(14);await expect(plain.locator('.gallery-link').first()).toHaveAttribute('href','/media/gallery/crestmont-west/2.webp');
   await context.close();
 });
 
@@ -94,7 +94,7 @@ test('project and full-screen gallery pass accessibility checks',async({page})=>
   await page.goto('/crestmontwest');
   await page.locator('#motion-choice').selectOption('off');await page.evaluate(()=>scrollTo(0,0));
   for(let i=0;i<2;i++){
-    if(i) {await page.locator('[data-gallery-index="0"]').click();await expect(page.locator('#viewer-count')).toHaveText('1 / 13');}
+    if(i) {await page.locator('[data-gallery-index="0"]').click();await expect(page.locator('#viewer-count')).toHaveText('1 / 14');}
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     expect(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
   }
@@ -108,9 +108,14 @@ test('home sections visibly fade, finish once, and all project results stay usab
   await expect(page.locator('#services-title')).toHaveAttribute('data-reveal-state','done');
   await page.locator('#hero').evaluate(el=>el.scrollIntoView());await page.locator('#services').evaluate(el=>el.scrollIntoView());
   await expect(page.locator('#services-title')).toHaveAttribute('data-reveal-state','done');
-  await page.locator('[data-filter="commercial"]').click();await page.locator('button[data-view="index"]').click();
-  await expect(page.locator('.project-entry:visible')).toHaveCount(3);
-  await expect.poll(()=>page.locator('.project-entry:visible').evaluateAll(els=>els.every(el=>getComputedStyle(el).opacity==='1'))).toBe(true);
+  await page.goto('/projects/');await page.locator('[data-filter="commercial"]').click();await page.locator('button[data-view="index"]').click();
+  await expect(page.locator('.archive-item:visible')).toHaveCount(10);
+  // Rows below the fold fade only as they enter view.
+  for (const row of await page.locator('.archive-item:visible').all()) {
+    await row.scrollIntoViewIfNeeded();
+    await expect(row).toHaveCSS('opacity','1');
+    await expect(row.locator('a')).toBeVisible();
+  }
 });
 
 test('mobile service photographs expand on touch and a collapsed choice restores on desktop',async({page})=>{
@@ -128,5 +133,5 @@ test('project search opens over the current project and finds another project di
   await expect(page).toHaveURL(/\/crestmontwest$/);
   await expect(page.locator('#site-search-input')).toBeFocused();await page.locator('#site-search-input').fill('Evanston');
   await expect(page.locator('[data-search-project]:visible')).toHaveCount(1);
-  await page.locator('[data-search-project="evanston"]').click();await expect(page).toHaveURL(/\/evanston$/);
+  await page.locator('[data-search-project="evanston"]').click();await expect(page).toHaveURL(/\/evanston\/$/);
 });

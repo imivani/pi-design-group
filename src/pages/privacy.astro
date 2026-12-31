@@ -6,17 +6,25 @@ import SeoMeta from '../components/SeoMeta.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import '../styles/global.css';
 import '../styles/services.css';
-import '../styles/approach.css';
+import '../styles/privacy.css';
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => base + path.replace(/^\//, '');
 // Describes what this site actually does. Update it whenever the contact form,
 // hosting or visitor statistics change.
-const updated = 'October 19, 2026';
+import {directDelivery} from '../data/inquiry';
+const updated = 'December 30, 2026';
 const sections: [string, string[]][] = [
-  ['What the contact form collects', ['When you send an inquiry, the form collects the details you enter: your name, organization (optional), email address, project location, project type, project stage and timeline (optional), and your message.', 'These details are used only to reply to you and discuss your project. They are delivered to Peter by email through Resend, an email delivery service. If the form cannot send directly, it prepares an email in your own email app instead, and nothing is sent until you send it.']],
-  ['Visitor statistics', ['The site may count page visits using Vercel Web Analytics. It records which pages are viewed, the referring site, and general device and country information. It does not use cookies and does not identify individual visitors.']],
-  ['Hosting', ['The site is hosted by Vercel. Like most web hosts, Vercel processes basic technical information, such as IP addresses, to deliver pages and keep the service secure.']],
-  ['Settings stored on your device', ['If you change the Motion setting at the bottom of a page, your choice is saved in your browser so the site remembers it. A few short-lived values also help the project archive return to where you left it. None of this is sent to us.']],
+  ['Contacting us', [
+    'You can provide your name, email address, project type, location and a message. Organization, project stage and timing are optional.',
+    directDelivery
+      ? 'Sending an inquiry delivers these details to Pi Design Group through Resend. If we cannot confirm delivery, you can open your own email app or copy the message.'
+      : 'The form prepares an email on your device. The website does not submit your form to Pi Design Group. To contact us, send the draft in your email app or copy the message into your own email.',
+    'We use inquiries to reply and discuss the project. Copy Message puts the text on your clipboard.'
+  ]],
+  ['Hosting', [import.meta.env.SITE?.includes('github.io')
+    ? 'This site is hosted on GitHub Pages. The hosting provider receives technical information, such as your IP address, when your browser requests pages and images.'
+    : 'The hosting provider receives technical information, such as your IP address, when your browser requests pages and images. The Vercel version may also use Vercel Web Analytics to count visits.']],
+  ['Settings stored on your device', ['Your browser remembers your motion preference. Within a tab it can remember the last project you opened and your place in the list. Project search terms and filters appear in the page address, so anyone you share the link with can see them.']],
   ['Your choices', ['You can ask to see, correct or delete the information you sent us, or ask any privacy question, by emailing peter@pidesigngroup.ca.']],
 ];
 ---
@@ -28,7 +36,7 @@ const sections: [string, string[]][] = [
     <SeoMeta title="Privacy | Pi Design Group" description="How the Pi Design Group website handles contact form details, visitor statistics and settings saved in your browser." />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
-    <MotionSetup />
+    <MotionSetup readyAt="privacy-title" />
   </head>
   <body class="service-page privacy-page">
     <a class="skip-link" href="#main">Skip to content</a>

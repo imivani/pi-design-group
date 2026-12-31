@@ -11,7 +11,7 @@ declare const process: { env: Record<string, string | undefined> };
 const limits = { projectType: 80, name: 120, organization: 160, email: 254, location: 160, stage: 80, timeline: 80, message: 4000 } as const;
 type Field = keyof typeof limits;
 const required: Field[] = ['projectType', 'name', 'email', 'location', 'message'];
-const projectTypes = ['Multifamily Communities', 'Commercial Plazas', 'Play & Open Spaces', 'Something Else'];
+const projectTypes = ['Multifamily Communities', 'Commercial Plazas', 'Commercial', 'Industrial', 'Hospitality', 'Private Homes', 'Infrastructure', 'Play & Open Spaces', 'Something Else'];
 // Optional choices, kept in step with src/data/inquiry.ts (the function stays self-contained).
 const stages = ['Early planning', 'Concept design', 'Development permit', 'Construction drawings', 'Under construction'];
 const timelines = ['As soon as possible', 'Within 3 months', '3 to 6 months', '6 to 12 months', 'Not sure yet'];

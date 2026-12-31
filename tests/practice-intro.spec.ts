@@ -5,8 +5,8 @@ test('practice introduction comes before the three areas of expertise and stays 
     await page.setViewportSize({width,height:900});
     await page.goto('/');
     await page.locator('#about').scrollIntoViewIfNeeded();
-    await expect(page.locator('#practice-title')).toHaveText('A Calgary-BasedLandscape Practice.');
-    await expect(page.locator('#services-title')).toHaveText('Our Expertise in Three Areas.');
+    await expect(page.locator('#practice-title')).toHaveText('The Practice');
+    await expect(page.locator('#services-title')).toHaveText('Services');
     expect(await page.evaluate(()=>{
       const about=document.querySelector('#about')!,services=document.querySelector('#services')!;
       return !!(about.compareDocumentPosition(services)&Node.DOCUMENT_POSITION_FOLLOWING);

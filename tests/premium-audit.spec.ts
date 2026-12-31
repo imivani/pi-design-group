@@ -1,37 +1,29 @@
-import {test,expect} from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
-test('featured projects keep the chosen photographs and copy together after rapid input',async({page})=>{
+test('rapid choices settle on the intended image, name and link with one active layer',async ({page})=>{
   await page.goto('/');
-  const image=page.locator('[data-featured-image]');
-  await page.locator('[data-featured-view="darcy"]').click();
-  await expect(image).toHaveAttribute('src','/media/gallery/darcy/usb-img_2484.webp');
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src','/media/gallery/darcy/usb-img_2490.webp');
-  await expect(page.locator('[data-featured-copy]')).toContainText('Front gardens, flowering planting');
-  await page.locator('[data-featured-view="seton-crossing"]').dispatchEvent('click');
-  await page.locator('[data-featured-view="crestmont-west"]').dispatchEvent('click');
-  await expect(page.locator('[data-featured-view="crestmont-west"]')).toHaveAttribute('aria-selected','true');
-  await expect(image).toHaveAttribute('src','/media/featured-crestmont.webp');
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src','/media/img_2304.webp');
-  await expect(page.locator('[data-featured-copy]')).toContainText('A planted courtyard connects the homes');
-  await expect(page.locator('.featured-outgoing')).toHaveCount(0);
-  await page.locator('[data-featured-view="crestmont-west"]').focus();await page.keyboard.press('End');
-  await expect(page.locator('[data-featured-view="seton-crossing"]')).toBeFocused();
-  await expect(image).toHaveAttribute('src','/media/gallery/seton-crossing/2.webp');
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src','/media/gallery/seton-crossing/usb-img_2443.webp');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('.featured-outgoing')).toHaveCount(0);
-  await expect.poll(()=>page.locator('#featured').evaluate(element=>element.getAnimations({subtree:true}).filter(animation=>animation.playState==='running').length)).toBe(0);
+  const stage = page.locator('#selected-stage');
+  await stage.scrollIntoViewIfNeeded();
+  await stage.evaluate(target => {
+    for (const step of [1,1,-1,-1,1,-1,1,1]) target.querySelector<HTMLButtonElement>('[data-feature-step="'+step+'"]')!.click();
+  });
+  const scene = stage.locator('[data-active=true]');
+  await expect(scene).toHaveAttribute('href','/darcy/');
+  await expect(scene.locator('h3')).toHaveText('D’Arcy');
+  await expect(scene.locator('img')).toHaveAttribute('src',/gallery\/darcy\//);
+  await expect.poll(()=>stage.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
+  await expect(stage.locator('.selected-scene')).toHaveCount(3);
 });
 
-test('featured photo failure leaves the last complete view available',async({page})=>{
-  await page.route('**/gallery/darcy/usb-img_2484.webp',route=>route.abort());
-  await page.goto('/');await page.locator('[data-featured-view="darcy"]').click();
-  await expect(page.locator('.featured-status')).toContainText('could not be loaded');
-  await expect(page.locator('[data-featured-image]')).toHaveAttribute('src','/media/featured-crestmont.webp');
-  await expect(page.locator('[data-featured-view="crestmont-west"]')).toHaveAttribute('aria-selected','true');
-  await page.locator('[data-featured-view="seton-crossing"]').click();
-  await expect(page.locator('[data-featured-image]')).toHaveAttribute('src','/media/gallery/seton-crossing/2.webp');
-  await expect(page.locator('.featured-status')).toBeEmpty();
+test('a mouse click that follows an intentional hover keeps a menu usable', async ({page})=>{
+  await page.goto('/');
+  const trigger = page.locator('[data-menu-trigger=projects]');
+  await trigger.hover();
+  await expect(trigger).toHaveAttribute('aria-expanded','true');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded','true');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
 });
 
 test('continuous borders align with the content frame and headings never use all-caps styling',async({page})=>{

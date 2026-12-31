@@ -1,32 +1,33 @@
 ---
-import { ArrowRight, Mail, Phone, MapPin, Copy, ArrowUpRight, LoaderCircle, ChevronDown } from '@lucide/astro';
-import { stages, timelines } from '../data/inquiry';
+import { ArrowRight, Mail, Phone, Copy, ArrowUpRight, LoaderCircle, ChevronDown } from '@lucide/astro';
+import { directDelivery, inquiryTypes, stages, timelines } from '../data/inquiry';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MotionSetup from '../components/MotionSetup.astro';
 import SeoMeta from '../components/SeoMeta.astro';
-import { media } from '../data/projects';
+import { projects, projectPath } from '../data/projects';
+import { renderingCredit } from '../data/image-credit';
+import { preview } from '../data/previews';
 import '../styles/global.css';
 import '../styles/contact-page.css';
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => base + path.replace(/^\//, '');
-const choices = [
-  { id: 'multifamily', label: 'Multifamily Communities', src: media.featured, alt: 'Planting, seating and shared paths at Crestmont West', caption: 'Shared spaces at Crestmont West', href: base + 'crestmontwest' },
-  { id: 'commercial', label: 'Commercial Plazas', src: media.services.commercial, alt: 'Outdoor seating and a pergola at Seton Crossing', caption: 'A place to pause at Seton Crossing', href: base + 'seton' },
-  { id: 'parks', label: 'Play & Open Spaces', src: media.services.parks, alt: 'A play space with planting at Crestmont West', caption: 'Play space detail at Crestmont West', href: base + 'crestmontwest' },
-  { id: 'other', label: 'Something Else', src: '/media/gallery/darcy/usb-img_2484.webp', alt: 'Gardens and planted sidewalks at D’Arcy', caption: 'Neighbourhood planting at D’Arcy', href: base + 'darcy' },
-].map(choice => ({ ...choice, src: asset(choice.src) }));
+const choices = inquiryTypes.map(choice => {
+  const project = projects.find(item => item.id === choice.project)!;
+  const credit = project.imageKind === 'rendering' ? renderingCredit(project) : project.imageKind === 'drawing' ? 'Landscape drawing' : project.location?.split(',')[0];
+  return { ...choice, src:preview(project,1280), alt:project.alt, caption:[project.name,credit].filter(Boolean).join(' · '), href:projectPath(project,base), kind:project.imageKind };
+});
 ---
 <!doctype html>
 <html lang="en" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoMeta title="Contact | Pi Design Group" description="Start a conversation with Pi Design Group about your landscape project. Based in Calgary, Alberta." image="/media/share/contact.jpg" imageAlt="Planting, seating and shared paths at Crestmont West" />
+    <SeoMeta title="Contact | Pi Design Group" description="Start a conversation with Pi Design Group about your landscape project. Based in Calgary, Alberta." image="/media/share/contact.jpg" imageAlt="Landscaped path between the homes at Crestmont West" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" as="image" href={choices[0].src} fetchpriority="high" />
-    <MotionSetup />
+    <MotionSetup readyAt="inquiry-form" />
   </head>
   <body class="contact-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -34,71 +35,65 @@ const choices = [
     <main id="main">
       <section class="inquiry-hero frame" aria-labelledby="inquiry-title">
         <div class="inquiry-content" data-contact-arrival>
-          <h1 id="inquiry-title">Start a<br />conversation.</h1>
-          <p class="inquiry-intro">Tell us what you’re working on.</p>
-          <form id="inquiry-form" action="mailto:peter@pidesigngroup.ca" method="post" enctype="text/plain">
-            <fieldset class="inquiry-choices">
-              <legend class="sr-only">Project type</legend>
-              {choices.map(choice => <label class="inquiry-choice">
-                <input type="radio" name="projectType" value={choice.label} data-inquiry-type={choice.id} required />
-                <span class="inquiry-radio" aria-hidden="true"></span><span>{choice.label}</span><ArrowRight size={21} stroke-width={1.4} aria-hidden="true" />
-              </label>)}
-            </fieldset>
-            <div id="inquiry-fields" class="inquiry-fields" data-open="false">
-              <div class="inquiry-fields-inner">
-                <div class="inquiry-fields-content">
-                  <div class="inquiry-inputs">
-                    <label class="inquiry-field">Name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120" /></label>
-                    <label class="inquiry-field">Organization <span class="field-optional">(optional)</span><input name="organization" autocomplete="organization" placeholder="Your organization" maxlength="160" /></label>
-                    <label class="inquiry-field">Email<input type="email" name="email" autocomplete="email" placeholder="you@organization.ca" required maxlength="254" /></label>
-                    <label class="inquiry-field">Project location<input name="location" placeholder="City, province or region" required maxlength="160" /></label>
-                    <label class="inquiry-field inquiry-select">Project stage <span class="field-optional">(optional)</span><select name="stage"><option value="">Choose a stage</option>{stages.map(option => <option>{option}</option>)}</select><ChevronDown size={18} stroke-width={1.4} aria-hidden="true" /></label>
-                    <label class="inquiry-field inquiry-select">Timeline <span class="field-optional">(optional)</span><select name="timeline"><option value="">Choose a timeline</option>{timelines.map(option => <option>{option}</option>)}</select><ChevronDown size={18} stroke-width={1.4} aria-hidden="true" /></label>
-                    <label class="inquiry-field inquiry-field-wide">Tell us about the project<textarea name="message" rows="3" placeholder="A few details about your goals, site or ideas…" required maxlength="4000"></textarea></label>
-                  </div>
-                  <label class="inquiry-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-                  <div class="inquiry-submit-row"><button class="inquiry-submit" type="submit"><span id="inquiry-submit-label">Send Inquiry</span><ArrowUpRight class="inquiry-submit-icon" size={21} stroke-width={1.4} aria-hidden="true" /><LoaderCircle class="inquiry-spinner" size={21} stroke-width={1.4} aria-hidden="true" /></button><p>Goes straight to Peter. <br />He’ll reply to the email you give.</p></div>
-                  <p id="inquiry-error" class="inquiry-error" role="alert" hidden></p>
-                  <div id="inquiry-prepared" class="inquiry-prepared" hidden>
-                    <p id="inquiry-feedback" role="status">Your email draft is ready. If your email app didn’t open, copy the details and email Peter directly.</p>
-                    <div><a id="inquiry-email-link" href="mailto:peter@pidesigngroup.ca">Open Email <ArrowUpRight size={17} aria-hidden="true" /></a><button id="inquiry-copy" type="button">Copy Details <Copy size={16} aria-hidden="true" /></button></div>
-                    <textarea id="inquiry-copy-text" aria-label="Your inquiry details, ready to copy" readonly hidden></textarea>
-                  </div>
+          <h1 id="inquiry-title">Contact</h1>
+          <div class="inquiry-address">
+            <a href="mailto:peter@pidesigngroup.ca"><Mail size={18} stroke-width={1.5} aria-hidden="true" />peter@pidesigngroup.ca</a>
+            <a href="tel:+14035104071"><Phone size={17} stroke-width={1.5} aria-hidden="true" />403-510-4071</a>
+          </div>
+          <form id="inquiry-form" action="mailto:peter@pidesigngroup.ca" method="post" enctype="text/plain" data-delivery={directDelivery ? 'direct' : 'draft'}>
+            <div id="inquiry-fields" class="inquiry-fields">
+              <h2>Project Inquiry</h2>
+              <p class="inquiry-intro">{directDelivery ? 'Tell Peter about the site and what you have in mind.' : 'Prepare a message for Peter here, then send it from your email app.'}</p>
+              <div class="inquiry-inputs">
+                <label class="inquiry-field">Name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120" /></label>
+                <label class="inquiry-field">Email<input type="email" name="email" autocomplete="email" placeholder="you@example.ca" required maxlength="254" /></label>
+                <label class="inquiry-field inquiry-select">Project type
+                  <select required name="projectType" id="inquiry-type">
+                    <option value="" disabled selected>Choose a type</option>
+                    {choices.map(choice => <option value={choice.label} data-inquiry-type={choice.id}>{choice.label}</option>)}
+                  </select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" />
+                </label>
+                <label class="inquiry-field">Project location<input name="location" placeholder="City or region" required maxlength="160" /></label>
+                <label class="inquiry-field inquiry-field-wide">Message<textarea name="message" rows="3" placeholder="What would you like to discuss?" required maxlength="4000"></textarea></label>
+              </div>
+              <details class="inquiry-more">
+                <summary>Organization and timing <span>(optional)</span><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></summary>
+                <div class="inquiry-inputs">
+                  <label class="inquiry-field inquiry-field-wide">Organization<input name="organization" autocomplete="organization" placeholder="Your organization" maxlength="160" /></label>
+                  <label class="inquiry-field inquiry-select">Project stage<select name="stage"><option value="">Choose a stage</option>{stages.map(option => <option>{option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
+                  <label class="inquiry-field inquiry-select">Timeline<select name="timeline"><option value="">Choose a timeline</option>{timelines.map(option => <option>{option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
                 </div>
+              </details>
+              <label class="inquiry-trap" hidden>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+              <div class="inquiry-submit-row">
+                <button class="inquiry-submit" type="submit"><span id="inquiry-submit-label">{directDelivery ? 'Send Inquiry' : 'Open Email Draft'}</span><ArrowUpRight class="inquiry-submit-icon" size={20} stroke-width={1.4} aria-hidden="true" /><LoaderCircle class="inquiry-spinner" size={21} stroke-width={1.4} aria-hidden="true" /></button>
+                <button class="inquiry-copy-button js-only" id="inquiry-copy" type="button">Copy Message <Copy size={16} aria-hidden="true" /></button>
+              </div>
+              <p id="inquiry-error" class="inquiry-error" role="alert" hidden></p>
+              <div id="inquiry-prepared" class="inquiry-prepared" hidden>
+                <p id="inquiry-feedback" role="status" aria-atomic="true"></p>
+                <a id="inquiry-email-link" href="mailto:peter@pidesigngroup.ca">Open Email App <ArrowUpRight size={17} aria-hidden="true" /></a>
+                <textarea id="inquiry-copy-text" aria-label="Your inquiry details, ready to copy" readonly hidden></textarea>
               </div>
             </div>
-            <p class="inquiry-prompt" hidden>Choose a project type to get started.</p>
             <div id="inquiry-sent" class="inquiry-sent" hidden>
               <svg class="inquiry-sent-mark" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" pathLength="1" /><path d="M17 29.5l7.5 7.5L39.5 21" pathLength="1" /></svg>
               <h2 id="inquiry-sent-title" tabindex="-1">Thank you, <span id="inquiry-sent-name"></span>.</h2>
-              <p class="inquiry-sent-copy">Your message is on its way to Peter. He’ll reply to <span id="inquiry-sent-email"></span>.</p>
+              <p class="inquiry-sent-copy">Your inquiry was sent to Peter. Replies will go to <span id="inquiry-sent-email"></span>.</p>
               <dl class="inquiry-sent-summary"><div><dt>Project type</dt><dd id="inquiry-sent-type"></dd></div><div><dt>Location</dt><dd id="inquiry-sent-location"></dd></div></dl>
-              <div class="inquiry-sent-actions"><a class="inquiry-sent-explore" href={base + '#projects'}><span>Explore Our Work</span><ArrowRight size={21} stroke-width={1.4} aria-hidden="true" /></a><button id="inquiry-again" class="text-link" type="button">Send another message</button></div>
+              <div class="inquiry-sent-actions"><a class="inquiry-sent-explore" href={base + 'projects/'}><span>Explore Our Work</span><ArrowRight size={21} stroke-width={1.4} aria-hidden="true" /></a><button id="inquiry-again" class="text-link" type="button">Send Another Message</button></div>
             </div>
           </form>
         </div>
         <figure class="inquiry-media" data-contact-arrival>
-          <div class="inquiry-photo-frame"><img id="inquiry-photo" src={choices[0].src} alt={choices[0].alt} width="1920" height="1280" fetchpriority="high" decoding="async" /></div>
-          <figcaption><a id="inquiry-photo-link" href={choices[0].href}><span id="inquiry-photo-caption">{choices[0].caption}</span><ArrowUpRight size={20} stroke-width={1.4} aria-hidden="true" /></a></figcaption>
+          <div class="inquiry-photo-frame"><img id="inquiry-photo" src={choices[0].src} alt={choices[0].alt} data-kind={choices[0].kind} width="1280" height="853" fetchpriority="high" decoding="async" /></div>
+          <figcaption><a id="inquiry-photo-link" href={choices[0].href} data-project-card={choices[0].project}><span id="inquiry-photo-caption">{choices[0].caption}</span><ArrowUpRight size={19} stroke-width={1.4} aria-hidden="true" /></a></figcaption>
           <p id="inquiry-image-status" class="sr-only" role="status"></p>
         </figure>
       </section>
-      <section class="contact-direct-section" aria-labelledby="direct-title">
-        <div class="frame contact-direct-layout" data-reveal>
-          <div><h2 id="direct-title">Prefer to talk<br />directly?</h2><p>Not sure where to start?<br />Send us a note anyway.</p></div>
-          <a href="mailto:peter@pidesigngroup.ca"><Mail size={27} stroke-width={1.3} aria-hidden="true" /><span>Email Peter<span>peter@pidesigngroup.ca</span></span><ArrowUpRight size={20} stroke-width={1.4} aria-hidden="true" /></a>
-          <a href="tel:+14035104071"><Phone size={26} stroke-width={1.3} aria-hidden="true" /><span>Call Us<span>403-510-4071</span></span><ArrowUpRight size={20} stroke-width={1.4} aria-hidden="true" /></a>
-          <div class="contact-location"><MapPin size={27} stroke-width={1.3} aria-hidden="true" /><p>Based in<span>Calgary, Alberta</span></p></div>
-        </div>
-      </section>
-      <section class="contact-page-closing contact-panel" aria-labelledby="closing-title">
-        <img class="contact-panel-image" src={asset('/media/gallery/darcy/usb-img_2490.webp')} alt="" width="1600" height="1067" loading="lazy" decoding="async" />
-        <div class="contact-closing-scrim" aria-hidden="true"></div>
-        <div class="frame contact-closing-content" data-reveal><h2 id="closing-title">Great places start<br />with a conversation.</h2><a class="outline-button" href={base + '#projects'}>Explore Our Work <ArrowRight size={22} stroke-width={1.4} aria-hidden="true" /></a></div>
-      </section>
     </main>
     <Footer />
-    <script type="application/json" id="inquiry-media-data" is:inline set:html={JSON.stringify(choices).replace(/</g, '\u003c')} />
-    <script>import '../scripts/contact-page'; import '../scripts/contact-motion';</script>
+    <script type="application/json" id="inquiry-media-data" is:inline set:html={JSON.stringify(choices).replace(/</g, '\\u003c')} />
+    <script>import '../scripts/contact-page';</script>
   </body>
 </html>

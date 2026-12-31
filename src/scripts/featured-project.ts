@@ -1,162 +1,112 @@
-import { animate, mode } from './motion';
+import { animate, mode, prepareImage } from './motion';
 
-type View = { id: string; label: string; location: string; href: string; image: string; background: string; alt: string; detail: string; detailAlt: string; copy: string };
-const section = document.querySelector<HTMLElement>('#featured');
-if (section) {
-  const views = JSON.parse(section.querySelector('#featured-view-data')!.textContent!) as View[];
-  const tabs = [...section.querySelectorAll<HTMLButtonElement>('[data-featured-view]')];
-  const panel = section.querySelector<HTMLElement>('#featured-perspective')!;
-  const main = section.querySelector<HTMLImageElement>('[data-featured-image]')!;
-  const background = section.querySelector<HTMLImageElement>('[data-featured-background]')!;
-  const secondary = section.querySelector<HTMLImageElement>('[data-featured-detail]')!;
-  const copy = section.querySelector<HTMLElement>('[data-featured-copy]')!;
-  const name = section.querySelector<HTMLElement>('.featured-project-name')!;
-  const location = section.querySelector<HTMLElement>('.featured-location')!;
-  const destination = section.querySelector<HTMLAnchorElement>('.featured-project-link')!;
-  const photos = [...section.querySelectorAll<HTMLAnchorElement>('.featured-photo,.featured-detail-photo')];
-  const status = section.querySelector<HTMLElement>('.featured-status')!;
-  const toggle = section.querySelector<HTMLButtonElement>('[data-featured-autoplay-toggle]')!;
-  const cache = new Map<string, Promise<void>>(), animations = new Set<Animation>();
-  const dwell = 5000;
-  let request = 0, selected = 0, intended = 0;
-  let hoverTimer: number | undefined, autoplayTimer: number | undefined, loadingTimer: number | undefined;
-  const keyboardFocused = () => section.contains(document.activeElement) && document.activeElement?.matches(':focus-visible') === true;
-  let visible = false, focused = keyboardFocused(), paused = false, away = false;
-  let pending: 'automatic' | 'manual' | null = null;
+const stage = document.querySelector<HTMLElement>('#selected-stage')!;
+const scenes = [...stage.querySelectorAll<HTMLAnchorElement>('[data-feature-scene]')];
+const status = document.querySelector<HTMLElement>('[data-feature-status]')!;
+const note = stage.querySelector<HTMLElement>('[data-feature-error]')!;
+const counter = stage.querySelector<HTMLElement>('[data-feature-index]')!;
+let current = 0;
+let requested = 0;
+let revision = 0;
+let active: (Animation | null)[] = [];
 
-  const load = (src: string) => {
-    if (!cache.has(src)) {
-      const image = new Image(); image.src = src;
-      cache.set(src, image.decode().catch(error => { cache.delete(src); throw error; }));
-    }
-    return cache.get(src)!;
-  };
-  const clearAutoplay = () => { clearTimeout(autoplayTimer); autoplayTimer = undefined; };
-  const canRotate = () => mode() === 'full' && visible && !document.hidden && !focused && !paused && !away;
-  const settle = () => {
-    animations.forEach(animation => animation.cancel()); animations.clear();
-    section.querySelectorAll('.featured-outgoing').forEach(image => image.remove());
-  };
-  const sync = () => {
-    const enabled = mode() === 'full';
-    toggle.disabled = !enabled;
-    toggle.toggleAttribute('data-autoplay-paused', paused || !enabled);
-    toggle.setAttribute('aria-label', !enabled ? 'Automatic featured projects are off with this motion setting' : paused ? 'Resume automatic featured projects' : 'Pause automatic featured projects');
-    if (!canRotate()) {
-      clearAutoplay();
-      // An image still being decoded must not arrive after someone has paused,
-      // focused the section, changed motion settings, or left the page.
-      if (pending === 'automatic') {
-        ++request; pending = null; intended = selected; clearTimeout(loadingTimer);
-        panel.removeAttribute('aria-busy'); status.textContent = '';
-      }
-      section.dataset.featuredAutoplay = enabled ? 'paused' : 'off';
-      return;
-    }
-    if (pending) { section.dataset.featuredAutoplay = 'changing'; return; }
-    section.dataset.featuredAutoplay = 'running';
-    if (autoplayTimer === undefined) autoplayTimer = window.setTimeout(() => {
-      autoplayTimer = undefined;
-      if (canRotate()) void select((selected + 1) % views.length, true, 1);
-    }, dwell);
-  };
-  const track = (animation: Animation | null) => {
-    if (!animation) return;
-    animations.add(animation);
-    void animation.finished.finally(() => { animations.delete(animation); sync(); }).catch(() => {});
-  };
-  const swap = (image: HTMLImageElement, src: string, alt: string, direction: number) => {
-    const previous = mode() === 'off' || !image.complete || !image.naturalWidth ? null : image.cloneNode() as HTMLImageElement;
-    if (previous) {
-      previous.removeAttribute('data-featured-image'); previous.removeAttribute('data-featured-detail');
-      previous.removeAttribute('data-featured-background');
-      previous.alt = ''; previous.className = 'featured-outgoing'; previous.setAttribute('aria-hidden', 'true');
-      previous.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
-      image.parentElement!.append(previous);
-    }
-    image.src = src; image.alt = alt; image.style.removeProperty('opacity');
-    image.parentElement?.classList.remove('media-unavailable');
-    // The decoded photograph stays opaque below the outgoing view: no dark
-    // midpoint, blank frame, or moving layout. Only a restrained camera settle.
-    if (mode() === 'full') track(animate(image, [
-      { transform: `translateX(${direction * 36}px) scale(1.08)` },
-      { transform: 'translateX(0px) scale(1)' },
-    ], 850));
-    if (previous) {
-      const fading = animate(previous, [{ opacity: 1, transform: 'translateX(0px) scale(1)' }, { opacity: 0, transform: `translateX(${-direction * 24}px) scale(1.04)` }], 780); track(fading);
-      if (fading) void fading.finished.finally(() => previous.remove()).catch(() => {});
-      else previous.remove();
-    }
-  };
-  const select = async (index: number, automatic = false, direction = index >= selected ? 1 : -1) => {
-    clearTimeout(hoverTimer); clearTimeout(loadingTimer); clearAutoplay();
-    const ticket = ++request, view = views[index]; intended = index; status.textContent = '';
-    pending = automatic ? 'automatic' : 'manual';
-    if (index === selected) { pending = null; panel.removeAttribute('aria-busy'); sync(); return; }
-    panel.setAttribute('aria-busy', 'true');
-    if (!automatic) loadingTimer = window.setTimeout(() => { if (ticket === request) status.textContent = 'Loading project photographs…'; }, 300);
-    try {
-      await Promise.all([load(view.image), load(view.detail)]);
-      if (ticket !== request || (automatic && !canRotate())) return;
-      settle(); selected = index;
-      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
-      panel.setAttribute('aria-labelledby', tabs[index].id);
-      swap(main, view.image, view.alt, direction);
-      swap(background, view.background, '', direction);
-      swap(secondary, view.detail, view.detailAlt, -direction);
-      name.textContent = view.label; location.textContent = view.location;
-      destination.href = view.href;
-      photos.forEach(link => { link.href = view.href + '#gallery'; link.setAttribute('aria-label', `View the ${view.label} gallery`); });
-      panel.dataset.featuredProject = view.id;
-      copy.textContent = view.copy;
-      for (const text of [name, location]) track(animate(text, [{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], 460));
-      track(animate(copy, [{ opacity: .3 }, { opacity: 1 }], 520));
-      status.textContent = '';
-    } catch {
-      if (ticket === request) {
-        intended = selected;
-        if (automatic) paused = true;
-        status.textContent = automatic ? 'Automatic projects paused. These photographs could not be loaded.' : 'These photographs could not be loaded. Choose another project or open the project.';
-      }
-    } finally {
-      if (ticket === request) {
-        clearTimeout(loadingTimer); pending = null; panel.removeAttribute('aria-busy'); sync();
-      }
-    }
-  };
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-      clearTimeout(hoverTimer); hoverTimer = window.setTimeout(() => void select(index), 120);
-    });
-    tab.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    tab.addEventListener('focus', () => void select(index));
-    tab.addEventListener('click', () => void select(index));
-    tab.addEventListener('keydown', event => {
-      let next: number | undefined;
-      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-      if (event.key === 'Home') next = 0; if (event.key === 'End') next = tabs.length - 1;
-      if (next !== undefined) { event.preventDefault(); tabs[next].focus({ preventScroll: true }); }
-    });
-  });
-  section.querySelector('[data-featured-previous]')!.addEventListener('click', () => void select((intended + views.length - 1) % views.length, false, -1));
-  section.querySelector('[data-featured-next]')!.addEventListener('click', () => void select((intended + 1) % views.length, false, 1));
-  toggle.addEventListener('click', () => { paused = !paused; sync(); });
-  section.addEventListener('focusin', () => { focused = keyboardFocused(); sync(); });
-  section.addEventListener('focusout', () => queueMicrotask(() => { focused = keyboardFocused(); sync(); }));
-  const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting && entry.intersectionRatio >= .35; sync(); }, { threshold: [0, .35] });
-  visibility.observe(section.querySelector('.featured-media')!);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); sync(); });
-  document.addEventListener('pi:motion', () => { settle(); sync(); });
-  window.addEventListener('pagehide', () => {
-    away = true; ++request; pending = null; intended = selected;
-    clearTimeout(hoverTimer); clearTimeout(loadingTimer); clearAutoplay();
-    panel.removeAttribute('aria-busy'); status.textContent = ''; settle(); sync();
-  });
-  window.addEventListener('pageshow', () => {
-    away = false; focused = keyboardFocused();
-    sync();
-  });
-  sync();
+// A selected title, photograph and destination always come from one record.
+// Keep the old scene usable while the next image is decoding, even on 3G.
+async function change(step: number) {
+  const token = ++revision;
+  note.hidden = true;
+  requested = (requested + step + scenes.length) % scenes.length;
+  if (current === requested) { stage.removeAttribute('aria-busy'); return; }
+  const target = scenes[requested];
+  const picture = target.querySelector('img')!;
+  if (!picture.complete || !picture.naturalWidth) {
+    stage.setAttribute('aria-busy','true');
+    await prepareImage(picture);
+  }
+  if (token !== revision) return;
+  stage.removeAttribute('aria-busy');
+  if (!picture.naturalWidth) {
+    requested = current;
+    note.hidden = false;
+    status.textContent = note.textContent;
+    return;
+  }
+  const previous = scenes[current];
+  const transferFocus = document.activeElement === previous;
+  current = requested;
+  for (const animation of active) animation?.cancel();
+  previous.dataset.active = 'false';
+  previous.inert = true;
+  previous.setAttribute('aria-hidden','true');
+  target.dataset.active = 'true';
+  target.inert = false;
+  target.removeAttribute('aria-hidden');
+  counter.textContent = String(current + 1);
+  if (transferFocus) target.focus({preventScroll: true});
+  if (mode() === 'full') {
+    active = [
+      animate(target.querySelector('.selected-caption')!, [
+        {opacity: .28, transform: `translateX(${step * 12}px)`}, {opacity: 1, transform: 'none'}
+      ], 245),
+      animate(picture, [{transform: `translateX(${step * .8}%) scale(1.025)`},{transform:'none'}],360)
+    ];
+  }
+  status.textContent = target.querySelector('h3')!.textContent!.trim() + ', project ' + (current + 1) + ' of ' + scenes.length;
 }
+for (const button of stage.querySelectorAll<HTMLButtonElement>('[data-feature-step]')) {
+  button.addEventListener('click', () => void change(Number(button.dataset.featureStep)));
+}
+stage.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  void change(event.key === 'ArrowRight' ? 1 : -1);
+});
+
+// Native vertical scrolling and pinch zoom win. A horizontal motion previews
+// the direction of travel and never follows the underlying project link.
+let drag: {id:number; x:number; y:number; image:HTMLElement; horizontal:boolean} | undefined;
+let suppressClickUntil = 0;
+function release() {
+  if (!drag) return;
+  drag.image.style.translate = '';
+  drag = undefined;
+}
+stage.addEventListener('pointerdown', event => {
+  if (!event.isPrimary) { release(); return; }
+  if (event.pointerType === 'mouse' || !(event.target as HTMLElement).closest('.selected-photo')) return;
+  suppressClickUntil = 0;
+  drag = {id:event.pointerId,x:event.clientX,y:event.clientY,image:scenes[current].querySelector('img')!,horizontal:false};
+});
+stage.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX-drag.x;
+  if (!drag.horizontal) {
+    if (Math.abs(dx)<8) return;
+    if (Math.abs(event.clientY-drag.y) > Math.abs(dx)) { release(); return; }
+    drag.horizontal = true;
+  }
+  if (mode() === 'full') drag.image.style.translate = `${Math.max(-22,Math.min(22,dx*.18))}px 0`;
+});
+// Do not let a horizontal drag start browser momentum or consume the next tap.
+stage.addEventListener('touchmove', event => {
+  if (drag?.horizontal && event.touches.length === 1 && event.cancelable) event.preventDefault();
+}, {passive:false});
+stage.addEventListener('pointercancel',release);
+stage.addEventListener('lostpointercapture',release);
+document.addEventListener('pi:motion',release);
+stage.addEventListener('pointerup', event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const dx = event.clientX - drag.x;
+  if (drag.horizontal) {
+    suppressClickUntil = performance.now()+450;
+    if (Math.abs(dx) > 38) void change(dx < 0 ? 1 : -1);
+    else if (mode() === 'full') animate(drag.image,[{transform:`translateX(${dx*.18}px)`},{transform:'none'}],180);
+  }
+  release();
+});
+stage.addEventListener('click', event => {
+  if (event.detail && performance.now() < suppressClickUntil && (event.target as HTMLElement).closest('a')) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+},true);

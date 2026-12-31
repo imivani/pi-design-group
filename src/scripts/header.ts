@@ -1,3 +1,5 @@
+import { setupMenuPreviews } from './menu-previews';
+
 type MenuName = 'projects' | 'services';
 
 const header = document.querySelector<HTMLElement>('#site-header');
@@ -11,12 +13,12 @@ if (header && surface && mobile) {
   const desktop = matchMedia('(min-width: 1100px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let openMenu: MenuName | null = null;
+  let hoverOpened: MenuName | null = null;
   let desktopOwnsFocus = false;
   let openingTimer: ReturnType<typeof setTimeout> | undefined;
   let closingTimer: ReturnType<typeof setTimeout> | undefined;
   let incomingPane: Animation | undefined;
   let serviceRequest = 0;
-  let catalogueTimer: ReturnType<typeof setTimeout> | undefined;
   let catalogueAnimation: Animation | undefined;
   let previewAnimation: Animation | undefined;
   let previewRequest = 0;
@@ -29,19 +31,24 @@ if (header && surface && mobile) {
   const catalogueButton = surface.querySelector<HTMLButtonElement>('button[data-catalogue-open]')!;
   const catalogueBack = surface.querySelector<HTMLButtonElement>('[data-catalogue-back]')!;
 
+  const resetPreviews = setupMenuPreviews(overview, catalogue);
+  let indexTimer: ReturnType<typeof setTimeout> | undefined;
+  const cancelIndex = () => clearTimeout(indexTimer);
   const motionMode = () => {
     const mode = document.documentElement.dataset.motion;
     return mode === 'off' ? 'off' : mode === 'reduced' || reduced.matches ? 'reduced' : 'full';
   };
-  const clearTimers = () => { clearTimeout(openingTimer); clearTimeout(closingTimer); clearTimeout(catalogueTimer); };
+  const clearTimers = () => { clearTimeout(openingTimer); clearTimeout(closingTimer); };
   const activePane = () => panes.find((pane) => pane.dataset.menuPane === openMenu);
   const paneControls = () => Array.from(activePane()?.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>('a,button') || []).filter((element) => !element.closest('[inert]') && element.getClientRects().length > 0);
   const setMenu = (menu: MenuName | null, returnFocus = false) => {
     clearTimers();
+    cancelIndex();
     if (!desktop.matches) menu = null;
     const previous = openMenu;
     const changing = previous !== null && menu !== null && previous !== menu;
     openMenu = menu;
+    hoverOpened = null;
     incomingPane?.cancel();
     for (const trigger of triggers) trigger.setAttribute('aria-expanded', String(trigger.dataset.menuTrigger === menu));
     surface.dataset.open = String(menu !== null);
@@ -49,7 +56,7 @@ if (header && surface && mobile) {
     surface.inert = menu === null;
     // Keep the departing pane painted until the surface fades; inert takes effect immediately.
     if (menu) {
-      if (menu === 'projects' && previous !== 'projects') setCatalogue(false);
+      if (menu === 'projects' && previous !== 'projects') { resetPreviews(); setCatalogue(false); }
       surface.dataset.menu = menu;
       for (const pane of panes) {
         const selected = pane.dataset.menuPane === menu;
@@ -63,7 +70,7 @@ if (header && surface && mobile) {
     if (returnFocus && previous) triggers.find((trigger) => trigger.dataset.menuTrigger === previous)?.focus({ preventScroll: true });
   };
   const setCatalogue = (opening: boolean, moveFocus = false) => {
-    clearTimeout(catalogueTimer);
+    cancelIndex();
     const changed = projectsPane.dataset.catalogueOpen !== String(opening);
     catalogueAnimation?.cancel();
     projectsPane.dataset.catalogueOpen = String(opening);
@@ -73,17 +80,21 @@ if (header && surface && mobile) {
     overview.setAttribute('aria-hidden', String(opening));
     catalogue.inert = !opening;
     catalogue.setAttribute('aria-hidden', String(!opening));
+    if (changed) { surface.scrollTop = 0; catalogue.querySelector('nav')!.scrollTop = 0; }
     if (moveFocus) (opening ? catalogueBack : catalogueButton).focus({ preventScroll: true });
     if (changed && motionMode() !== 'off') catalogueAnimation = (opening ? catalogue : overview).animate(
       [{ opacity: .2 }, { opacity: 1 }], { duration: motionMode() === 'full' ? 200 : 100, easing: 'ease-out' },
     );
   };
   catalogueButton.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(catalogueTimer);
-    catalogueTimer = setTimeout(() => setCatalogue(true, overview.contains(document.activeElement)), 140);
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    cancelIndex();
+    indexTimer = setTimeout(() => {
+      if (openMenu === 'projects' && catalogueButton.matches(':hover') && !overview.matches(':has(:focus-visible)')) setCatalogue(true);
+    }, 280);
   });
-  catalogueButton.addEventListener('pointerleave', () => clearTimeout(catalogueTimer));
+  catalogueButton.addEventListener('pointerleave', cancelIndex);
+  catalogueButton.addEventListener('pointerdown', cancelIndex);
   catalogueButton.addEventListener('click', () => setCatalogue(true, true));
   catalogueBack.addEventListener('click', () => setCatalogue(false, true));
   const scheduleClose = () => {
@@ -100,10 +111,18 @@ if (header && surface && mobile) {
     trigger.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'mouse') return;
       clearTimers();
-      openingTimer = setTimeout(() => setMenu(menu), 120);
+      if (openMenu !== menu) openingTimer = setTimeout(() => {
+        setMenu(menu);
+        hoverOpened = menu;
+      }, 120);
     });
     trigger.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') scheduleClose(); });
-    trigger.addEventListener('click', () => { clearTimers(); setMenu(openMenu === menu ? null : menu); });
+    trigger.addEventListener('click', event => {
+      clearTimers();
+      // The first actual click confirms a hover-opened menu, even after a slow approach.
+      if (event.detail > 0 && hoverOpened === menu) { hoverOpened = null; return; }
+      setMenu(openMenu === menu ? null : menu);
+    });
     trigger.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -112,6 +131,9 @@ if (header && surface && mobile) {
       }
     });
   }
+  const bridge = document.querySelector('.nav-bridge')!;
+  bridge.addEventListener('pointerenter', clearTimers);
+  bridge.addEventListener('pointerleave', scheduleClose);
   surface.addEventListener('pointerenter', clearTimers);
   surface.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') scheduleClose(); });
   document.addEventListener('pointerdown', (event) => {
@@ -141,7 +163,7 @@ if (header && surface && mobile) {
         event.preventDefault(); trigger?.focus();
       } else if (!event.shiftKey && links?.length && document.activeElement === links[links.length - 1]) {
         event.preventDefault();
-        const next = openMenu === 'projects' ? triggers.find((item) => item.dataset.menuTrigger === 'services') : header.querySelector<HTMLAnchorElement>('.desktop-nav [data-contact-link]');
+        const next = openMenu === 'projects' ? triggers.find((item) => item.dataset.menuTrigger === 'services') : header.querySelector<HTMLAnchorElement>('.desktop-nav a');
         setMenu(null); next?.focus();
       }
     }
@@ -193,18 +215,37 @@ if (header && surface && mobile) {
     surface.querySelector('[data-catalogue-preview-name]')!.textContent = name;
     surface.querySelector('[data-catalogue-preview-place]')!.textContent = link.dataset.previewPlace!;
     kind.hidden = link.dataset.previewKind === 'photograph';
-    kind.textContent = link.dataset.previewKind === 'drawing' ? 'Drawing' : link.dataset.previewCredit || 'Rendering by project architect';
+    kind.textContent = link.dataset.previewKind === 'drawing' ? 'Drawing' : link.dataset.previewCredit || 'Rendering';
     catalogue.querySelectorAll<HTMLElement>('[data-catalogue-project]').forEach((item) => { item.dataset.active = String(item === link); });
     if (motionMode() !== 'off') {
       previewAnimation = current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionMode() === 'full' ? 240 : 100, easing: 'ease-out' });
       previewAnimation.finished.then(() => outgoing.remove()).catch(() => outgoing.remove());
     }
   };
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  let hovered: HTMLAnchorElement | undefined;
+  const keepPreview = () => {
+    clearTimeout(hoverTimer);
+    hovered = undefined;
+  };
+  const cataloguePhoto = catalogue.querySelector<HTMLAnchorElement>('[data-catalogue-preview-link]')!;
+  cataloguePhoto.addEventListener('pointerenter', () => {
+    keepPreview();
+    ++previewRequest;
+    previewTarget = cataloguePhoto.dataset.projectCard;
+  });
   catalogue.querySelectorAll<HTMLAnchorElement>('[data-catalogue-project]').forEach((link) => {
     // A layout change can move a link under a stationary pointer. Only real pointer
     // movement may replace a preview that the keyboard has deliberately selected.
-    link.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') void selectProjectPreview(link); });
-    link.addEventListener('focus', () => void selectProjectPreview(link));
+    link.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || hovered === link) return;
+      keepPreview();
+      hovered = link;
+      // Pass through neighbouring names on the way to the image.
+      hoverTimer = setTimeout(() => { if (link.matches(':hover')) void selectProjectPreview(link); }, 85);
+    });
+    link.addEventListener('pointerleave', keepPreview);
+    link.addEventListener('focus', () => { keepPreview(); void selectProjectPreview(link); });
   });
 
   let mobileClosing = false;
@@ -222,7 +263,7 @@ if (header && surface && mobile) {
     mobileAnimation?.cancel();
     if (!returnFocus || motionMode() === 'off') { finishMobileClose(returnFocus); return; }
     mobileClosing = true;
-    const closing = mobile.animate(motionMode() === 'full' ? [{ opacity, transform }, { opacity: 0, transform: 'translateY(-16px)' }] : [{ opacity }, { opacity: 0 }], {duration: motionMode() === 'full' ? 220 : 100, easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    const closing = mobile.animate(motionMode() === 'full' ? [{ opacity, transform }, { opacity: 0, transform: 'translateY(-16px)' }] : [{ opacity }, { opacity: 0 }], {duration: motionMode() === 'full' ? 155 : 100, easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
     mobileAnimation = closing;
     void closing.finished.then(() => { if (mobileAnimation === closing) { finishMobileClose(returnFocus); closing.cancel(); } }).catch(() => {});
   };
@@ -234,8 +275,8 @@ if (header && surface && mobile) {
     document.documentElement.style.overflow = 'hidden';
     mobile.querySelector<HTMLButtonElement>('[data-mobile-close]')?.focus({ preventScroll: true });
     if (motionMode() !== 'off') mobileAnimation = mobile.animate(
-      motionMode() === 'full' ? [{ opacity: 0, transform: 'translateY(-24px)' }, { opacity: 1, transform: 'translateY(0)' }] : [{ opacity: 0 }, { opacity: 1 }],
-      { duration: motionMode() === 'full' ? 420 : 100, easing: 'cubic-bezier(.22,1,.36,1)' },
+      motionMode() === 'full' ? [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'translateY(0)' }] : [{ opacity: 0 }, { opacity: 1 }],
+      { duration: motionMode() === 'full' ? 235 : 100, easing: 'cubic-bezier(.22,1,.36,1)' },
     );
   });
   mobile.querySelector('[data-mobile-close]')?.addEventListener('click', () => closeMobile());
@@ -257,14 +298,13 @@ if (header && surface && mobile) {
       const end = opening ? body.firstElementChild!.getBoundingClientRect().height : 0;
       body.style.height = opening ? 'auto' : '0px';
       if (motionMode() !== 'full') return;
-      const animation = body.animate([{ height: `${start}px`, opacity: opening ? .45 : 1 }, { height: `${end}px`, opacity: opening ? 1 : .45 }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+      const animation = body.animate([{ height: `${start}px`, opacity: opening ? .45 : 1 }, { height: `${end}px`, opacity: opening ? 1 : .45 }], { duration: 225, easing: 'cubic-bezier(.22,1,.36,1)' });
       disclosureAnimations.set(body, animation);
       animation.finished.then(() => { if (disclosureAnimations.get(body) === animation) disclosureAnimations.delete(body); }).catch(() => {});
     });
   });
 
   document.querySelectorAll<HTMLAnchorElement>('[data-project-category]').forEach((link) => link.addEventListener('click', () => {
-    document.dispatchEvent(new CustomEvent('pi:filter', { detail: { category: link.dataset.projectCategory } }));
     setMenu(null);
   }));
   document.querySelectorAll<HTMLAnchorElement>('[data-service-link],[data-mobile-service]').forEach((link) => link.addEventListener('click', () => {

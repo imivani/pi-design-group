@@ -19,7 +19,7 @@ const asset = (path: string) => base + path.replace(/^\//, '');
     <SeoMeta title="Services | Pi Design Group" description="Landscape architecture for multifamily communities, commercial plazas, and the play and open spaces that connect them. Based in Calgary, Alberta." image="/media/share/service-multifamily.jpg" imageAlt={services[0].alt} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
-    <MotionSetup />
+    <MotionSetup readyAt="services-title" />
   </head>
   <body class="service-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@ const asset = (path: string) => base + path.replace(/^\//, '');
         <Breadcrumbs items={[['Services']]} />
         <div class="service-title-row">
           <h1 id="services-title" data-service-arrive style="--arrive:1">Services</h1>
-          <p class="service-intro" data-service-arrive style="--arrive:2">Landscape architecture in three areas, from the first site visit to construction. Each one connects planting, paths and the places people gather.</p>
+          <p class="service-intro" data-service-arrive style="--arrive:2">Our work ranges from private gardens to industrial sites. These three services show how we plan for the people who use a site every day.</p>
         </div>
         <ul class="service-index-grid">
           {services.map((service, index) => <li data-service-arrive style={`--arrive:${index + 3}`} data-arrive-last={index === services.length - 1 ? '' : undefined}>

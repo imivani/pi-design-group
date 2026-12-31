@@ -1,0 +1,28 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProjectArchive from '../components/ProjectArchive.astro';
+import MotionSetup from '../components/MotionSetup.astro';
+import SeoMeta from '../components/SeoMeta.astro';
+import '../styles/global.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en" data-motion="full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoMeta title="Projects | Pi Design Group" description="Explore Pi Design Group’s landscape architecture through photographs, architectural renderings and planting plans across Alberta and British Columbia." image="/media/share/crestmont-west.jpg" imageAlt="The landscaped path at Crestmont West in Calgary" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
+    <MotionSetup readyAt="project-collection" />
+  </head>
+  <body class="archive-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <ProjectArchive />
+    </main>
+    <Footer />
+  </body>
+</html>

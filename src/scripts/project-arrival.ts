@@ -7,7 +7,7 @@ declare global {
 }
 
 const title = document.querySelector<HTMLElement>('.project-title-row');
-const photograph = document.querySelector<HTMLElement>('.project-hero-gallery');
+const photograph = document.querySelector<HTMLElement>('[data-primary-project]');
 const opening = document.querySelector<HTMLElement>('.project-opening');
 const state = window.__piProjectArrival;
 const animations = new Set<Animation>();
@@ -27,8 +27,8 @@ const play = () => {
   if (!state?.fresh || mode() !== 'full' || document.hidden) { settle('skipped'); return; }
   root.dataset.projectArrival = 'running';
   root.dataset.projectPhotoArrival = 'visible';
-  const titleMotion = title && animate(title,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],560);
-  const photoMotion = photograph && animate(photograph,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],620);
+  const titleMotion = title && animate(title,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],390,'cubic-bezier(.2,.7,.25,1)');
+  const photoMotion = photograph && animate(photograph,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],480,'cubic-bezier(.2,.7,.25,1)',65);
   [titleMotion,photoMotion].forEach(animation=>{if(animation)animations.add(animation);});
   announce('fallback');
   void Promise.all([...animations].map(animation=>animation.finished.catch(()=>{}))).then(()=>settle());
@@ -37,6 +37,7 @@ const start = () => {
   if (started || finished) return;
   started = true;
   if (!state?.fresh || mode() !== 'full') { settle('skipped'); return; }
+  if (root.dataset.projectArrival === 'skipped') { settle('skipped'); return; }
   const native = state.native;
   if (!native) { play(); return; }
   const completeNative = async () => {

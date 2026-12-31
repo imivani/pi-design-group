@@ -1,107 +1,219 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import http from 'node:http';
+// Validate the generated site in place. No deployment or third-party requests.
+// node scripts/verify-build.mjs /pi-design-group/ [--layouts]
 import assert from 'node:assert/strict';
-import {chromium, expect} from '@playwright/test';
-const base=process.argv[2] || '/';
-const root=path.resolve('dist');
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.json':'application/json'};
-const server=http.createServer(async(request,response)=>{
-  try{
-    const pathname=new URL(request.url,'http://localhost').pathname;
-    if(!pathname.startsWith(base))throw new Error('Outside base');
-    let file=path.resolve(root,decodeURIComponent(pathname.slice(base.length)));
-    if(file!==root&&!file.startsWith(root+path.sep))throw new Error('Outside output');
-    if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
-    response.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');response.end(await fs.readFile(file));
-  }catch{response.writeHead(404);response.end('Not found');}
+import { createServer } from 'node:http';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { chromium, expect } from '@playwright/test';
+import { projects } from '../src/data/projects.ts';
+import { projectDetails } from '../src/data/project-details.ts';
+
+const root = resolve('dist');
+const base = process.argv.slice(2).find(arg=>arg.startsWith('/')) ?? process.env.SITE_BASE ?? '/';
+const layouts = process.argv.includes('--layouts');
+const origin = process.env.SITE_URL || (base === '/pi-design-group/' ? 'https://imivani.github.io' : 'https://pi-design-group.vercel.app');
+assert.ok(base.endsWith('/') && base.startsWith('/'), 'Pass the public base path including its leading and trailing slashes');
+const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm','.xml':'application/xml','.json':'application/json','.txt':'text/plain'};
+const files = new Set();
+const pages = new Map();
+const failures = new Set();
+const localLinks = new Set();
+const gallery = projects.flatMap(p=>projectDetails(p).gallery);
+const ids = new Set(projects.map(p=>p.id));
+const expectedLinks = projects.map(p=>base+p.path+'/').sort();
+const urlFromFile = file => base+file.replace(/(^|\/)index\.html$/,'$1');
+const fileFromUrl = path => {
+  if (!path.startsWith(base)) return null;
+  const file = decodeURIComponent(path.slice(base.length));
+  return !file || file.endsWith('/') ? file+'index.html' : file;
+};
+for (const entry of await readdir(root,{recursive:true,withFileTypes:true})) {
+  if (!entry.isFile()) continue;
+  const file = resolve(entry.parentPath,entry.name).slice(root.length+1).split(sep).join('/');
+  files.add(file);
+  if (!types[extname(file)] && file!=='.nojekyll') failures.add('Unexpected public file '+file);
+  if ((await stat(resolve(root,file))).size >= 100*1024*1024) failures.add('Oversize file '+file);
+}
+assert.equal(ids.size,projects.length);
+assert.equal(new Set(expectedLinks).size, projects.length);
+for(const project of projects) assert.equal(projectDetails(project).gallery[0].src,project.image,project.id+' cover must match the opening image');
+for(const image of gallery) assert.ok(files.has(image.src.slice(1)),image.src);
+const server = createServer(async (req,res)=>{
+  try {
+    const url = new URL(req.url,'http://localhost');
+    const file = fileFromUrl(url.pathname);
+    if ((!file || !files.has(file)) && files.has(fileFromUrl(url.pathname+'/'))) {
+      res.writeHead(301,{'Location':url.pathname+'/'+url.search});res.end();return;
+    }
+    if (!file || !files.has(file)) throw Error('No page at this path');
+    res.setHeader('Content-Type',types[extname(file)] || 'application/octet-stream');
+    res.setHeader('Cache-Control','max-age=300');
+    res.end(await readFile(resolve(root,file)));
+  } catch {res.writeHead(404);res.end('Not found');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const address=`http://127.0.0.1:${server.address().port}`;
-const browser=await chromium.launch({channel:'chrome'});
-try{
-  const page=await browser.newPage();const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
-  page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url());});
-  await page.addInitScript(()=>localStorage.setItem('pi-motion','off'));
-  await page.goto(address+base);await page.waitForSelector('html[data-enhanced]');
-  await page.locator('#projects').evaluate(element=>element.scrollIntoView({block:'start'}));
-  await expect(page.locator('.site-header')).toHaveAttribute('data-theme','light');
-  await expect(page.locator('.site-header')).toHaveCSS('backdrop-filter','blur(24px) saturate(1.1)');
-  const links=await page.locator('.project-link').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  assert.equal(links.length,30);assert(links.every(href=>href.startsWith(base)));
-  for(const href of links){const response=await page.request.get(address+href);assert.equal(response.status(),200,href);}
-  await page.locator('[data-featured-view="seton-crossing"]').click();
-  await expect(page.locator('[data-featured-image]')).toHaveAttribute('src',base+'media/gallery/seton-crossing/2.webp');
-  await expect(page.locator('[data-featured-detail]')).toHaveAttribute('src',base+'media/gallery/seton-crossing/usb-img_2443.webp');
-  await page.locator('[data-detail-select="paths"]').click();
-  await expect(page.locator('#detail-plan-image')).toHaveAttribute('src',base+'media/gallery/evanston/3.webp');
-  await expect(page.locator('#detail-project-link')).toHaveAttribute('href',base+'evanston');
-  await page.locator('.detail-desk-links [data-open-drawing]').click();
-  await expect(page.locator('#detail-viewer-image')).toHaveAttribute('src',base+'media/gallery/evanston/3.webp');
-  await page.locator('#detail-viewer-zoom').click();
-  await expect(page.locator('#detail-drawing-viewer')).toHaveAttribute('data-zoom','true');
-  await page.keyboard.press('Escape');
-  await page.locator('[data-menu-trigger="projects"]').click();
-  await page.locator('button[data-catalogue-open]').click();
-  const catalogueLinks=await page.locator('[data-catalogue-project]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  assert.equal(catalogueLinks.length,30);assert(catalogueLinks.every(href=>href.startsWith(base)));
-  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
-  await page.locator('[data-project="seton-crossing"] a').click();await page.waitForSelector('[data-primary-project]');
-  await page.waitForLoadState('domcontentloaded');
-  assert.equal(new URL(page.url()).pathname,base+'seton');
-  assert.equal(await page.locator('.project-specification').evaluate(element=>element.previousElementSibling?.classList.contains('project-opening')),true);
-  await expect(page.locator('.project-specification')).toHaveCount(1);
-  await expect(page.locator('.next-project')).toHaveCSS('background-color','rgb(27, 28, 29)');
-  await page.locator('[data-project-search]').first().click();
-  await expect(page.locator('#site-search-dialog')).toBeVisible();
-  await page.locator('#site-search-input').fill('D’Arcy');
-  await expect(page.locator('[data-search-project]:visible')).toHaveCount(2);
-  await expect(page.locator('[data-search-project="darcy"]')).toHaveAttribute('href',base+'darcy');
-  const searchLinks=await page.locator('[data-search-project]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  assert.equal(searchLinks.length,30);assert(searchLinks.every(href=>href.startsWith(base)));
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#site-search-dialog')).not.toBeVisible();
-  const imageCount=await page.locator('#project-gallery-data').evaluate(el=>JSON.parse(el.textContent).length);
-  await page.locator('[data-gallery-index="0"]').click();await expect(page.locator('#viewer-count')).toHaveText(`1 / ${imageCount}`);
-  await page.keyboard.press('Escape');
-  await page.locator('[data-menu-trigger="services"]').click();await page.locator('[data-service-link="commercial"]').click();
-  await page.waitForSelector('#tab-commercial[aria-expanded="true"]');
-  assert.equal(new URL(page.url()).pathname,base);
-  await page.goto(address+base+'darcy');
-  await page.locator('#site-header .site-wordmark').click();
-  await expect(page).toHaveURL(address+base+'#hero');
-  await expect(page.locator('#hero-title')).toBeVisible();
-  const motionContext=await browser.newContext({reducedMotion:'no-preference'});
-  const motionPage=await motionContext.newPage();
-  motionPage.on('pageerror',error=>errors.push(error.message));
-  await motionPage.addInitScript(()=>{
-    localStorage.setItem('pi-motion','system');
-    window.homeEntrances=[];
-    document.addEventListener('pi:home-return',event=>window.homeEntrances.push(event.detail.phase));
-  });
-  await motionPage.goto(address+base+'darcy');
-  await motionPage.locator('#site-header .site-wordmark').click();
-  await expect(motionPage).toHaveURL(address+base+'#hero');
-  await expect(motionPage.locator('html')).toHaveAttribute('data-home-return','done');
-  const entrances=await motionPage.evaluate(()=>window.homeEntrances);
-  assert.equal(entrances.length,1);assert(['native','fallback'].includes(entrances[0]));
-  await expect(motionPage.locator('.hero-copy')).toHaveCSS('opacity','1');
-  await motionContext.close();
-  await page.goto(address+base+'contact');
-  await expect(page.locator('.desktop-nav [data-contact-link]')).toHaveAttribute('aria-current','page');
-  await page.getByRole('radio',{name:'Commercial Plazas',exact:true}).check();
-  await expect(page.locator('#inquiry-fields')).toHaveAttribute('data-open','true');
-  await expect(page.locator('#inquiry-photo-caption')).toContainText('Seton Crossing');
-  await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href',base+'seton');
-  await page.goto(address+base+'about');
-  await expect(page.locator('.desktop-nav a[aria-current="page"]')).toHaveText('About');
-  await page.locator('[data-experience-filter="Commercial"]').click();
-  await expect(page.locator('.experience-entry:visible')).toHaveCount(2);
-  await expect(page.locator('.experience-link').filter({hasText:'Seton Crossing'})).toHaveAttribute('href',base+'seton');
-  await expect(page.locator('.principal-detail').first()).toContainText('1996');
-  await page.locator('#scope-tab-1').click();
-  await expect(page.locator('#scope-panel-1')).toBeVisible();
-  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({base,pages:33,links:30,aboutPage:true,contactPage:true,pairedFeaturedViews:true,drawingViewer:true,navigationCatalogue:true,projectSearch:true,earlyProjectInformation:true,logoReturn:true,errors,passed:true}));
-}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+const local = 'http://127.0.0.1:'+server.address().port;
+const browser = await chromium.launch({channel:'chrome'});
+const inspect = async () => {
+  const tab = await browser.newPage();
+  const markup = [...files].filter(file=>file.endsWith('.html'));
+  const titles = new Set();
+  for (const file of markup) {
+    const url = urlFromFile(file);
+    const html = await readFile(resolve(root,file),'utf8');
+    if (/(file:\/\/\/|[CG]:\\\\?(?:Users|2026 Projects)|RE[S]END_API_KEY|@vite\/client)/i.test(html)) failures.add(url+' contains development data');
+    // DOMParser is deliberately inert. Inspect hidden and deferred images too.
+    const info = await tab.evaluate(source=>{
+      const d = new DOMParser().parseFromString(source,'text/html');
+      const many = selector=>[...d.querySelectorAll(selector)];
+      const ids = many('[id]').map(el=>el.id);
+      const refs = many('[src],[href],[poster],[data-preview-src],[srcset]').flatMap(el=>{
+        const links = ['href','src','poster','data-preview-src'].map(name=>el.getAttribute(name)).filter(Boolean);
+        if(el.hasAttribute('srcset')) links.push(...el.getAttribute('srcset').split(',').map(entry=>entry.trim().split(/\s/)[0]));
+        return links;
+      });
+      const meta = name=>d.querySelector(name)?.getAttribute('content');
+      const schemas = many('script[type="application/ld+json"]').map(el=>JSON.parse(el.textContent));
+      const targets = many('[aria-controls],[aria-labelledby],[aria-describedby]').flatMap(el=>
+        ['aria-controls','aria-labelledby','aria-describedby'].flatMap(name=>el.getAttribute(name)?.split(/\s+/) ?? []));
+      return {
+        title:d.title, headings: many('h1').length, ids, refs, schemas:schemas.length,
+        missing:targets.filter(id=>!ids.includes(id)), main:many('main').length,
+        unlabeled:many('img:not([alt])').length,
+        canonical:d.querySelector('link[rel=canonical]')?.getAttribute('href'),
+        social:meta('meta[property="og:image"]'), description:meta('meta[name="description"]'), robots:meta('meta[name="robots"]'),
+        archive:many('.archive-link').map(a=>a.getAttribute('href')).sort(),
+        menu:many('[data-catalogue-project]').map(a=>a.getAttribute('href')).sort(),
+        cover:d.querySelector('[data-primary-project]')?.getAttribute('data-primary-project')
+      };
+    },html);
+    pages.set(url,info);
+    if(!info.title || titles.has(info.title) || !info.description) failures.add(url+' missing or duplicated title, or missing description');
+    titles.add(info.title);
+    if (info.main!==1 || info.headings!==1) failures.add(url+' requires one main and one h1');
+    if (info.ids.length!==new Set(info.ids).size) failures.add(url+' has duplicate ids '+info.ids.filter((id,i)=>info.ids.indexOf(id)!==i).join(' '));
+    if (info.missing.length) failures.add(url+' missing control targets '+info.missing.join(' '));
+    if (info.unlabeled) failures.add(url+' image missing alt text');
+    if(file==='404.html') {
+      if(!info.robots?.startsWith('noindex') || info.canonical) failures.add('404 must be excluded from search');
+    } else if(info.canonical!==origin+url) failures.add(url+' wrong canonical '+info.canonical);
+    if (url===base || url===base+'projects/') assert.deepEqual(info.archive,expectedLinks,url+' archive');
+    assert.deepEqual(info.menu,expectedLinks,url+' project index');
+    if(!info.social?.startsWith(origin+base)) failures.add(url+' invalid share image');
+    if(info.social) info.refs.push(info.social);
+  }
+  for(const p of projects) if(pages.get(base+p.path+'/')?.cover!==p.id) failures.add(p.id+' wrong opening image');
+  const sitemap = await readFile(resolve(root,'sitemap.xml'),'utf8');
+  const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  assert.deepEqual(routes.sort(),[...pages.keys()].filter(path=>path!==base+'404.html').map(path=>origin+path).sort(),'Sitemap matches published pages');
+  assert.ok((await readFile(resolve(root,'robots.txt'),'utf8')).includes(origin+base+'sitemap.xml'));
+  for (const [path,info] of pages) for (const source of info.refs) {
+    const link = new URL(source,origin+path);
+    if (link.origin!==origin || source.startsWith('data:')) continue;
+    localLinks.add(link.pathname+link.search+link.hash);
+    const file = fileFromUrl(link.pathname);
+    if(!files.has(file) && !files.has(fileFromUrl(link.pathname+'/'))) failures.add('Broken local reference '+source+' on '+path);
+    else if(link.hash) {
+      const destination=pages.get(link.pathname) ?? pages.get(link.pathname+'/');
+      if(!destination?.ids.includes(decodeURIComponent(link.hash.slice(1)))) failures.add('Missing anchor '+link.pathname+link.hash+' on '+path);
+    }
+  }
+  await tab.close();
+};
+const newTab = async () => {
+  const tab = await browser.newPage({viewport:{width:1440,height:960}});
+  tab.on('pageerror',e=>failures.add(tab.url()+' '+e.message));
+  tab.on('response',r=>{if(r.status()>=400) failures.add(r.status()+' '+r.url());});
+  await tab.addInitScript(()=>localStorage.setItem('pi-motion','off'));
+  return tab;
+};
+const exercise = async () => {
+  const tab = await newTab();
+  const goto = async relative=>{await tab.goto(local+base+relative);await tab.waitForSelector('#site-header[data-ready]');};
+  await goto('');
+  await tab.locator('[data-feature-step="1"]').click();
+  await expect(tab.locator('[data-feature-scene][data-active=true]')).toHaveAttribute('href',base+'seton/');
+  await tab.locator('[data-open-drawing]').click();
+  await expect(tab.locator('#detail-drawing-viewer')).toBeVisible();
+  await tab.locator('#detail-viewer-zoom').click();
+  await expect(tab.locator('#detail-viewer-zoom')).toHaveAttribute('aria-pressed','true');
+  await tab.keyboard.press('Escape');
+  await tab.locator('[data-filter="commercial"]').click();
+  await tab.locator('#project-search').fill('bassano');
+  await expect(tab.locator('.archive-item:visible')).toHaveCount(1);
+  await tab.locator('.archive-item:visible a').click();
+  await expect(tab.locator('h1')).toHaveText('Bassano Plaza');
+  await tab.locator('[data-back-projects]').last().click();
+  await expect(tab.locator('[data-home-archive] #project-search')).toHaveValue('bassano');
+  await goto('projects/');
+  await expect(tab.locator('.archive-item:visible')).toHaveCount(projects.length);
+  await tab.locator('[data-menu-trigger=projects]').click();
+  await tab.locator('#project-menu-overview [data-project-category=hospitality]').hover();
+  await expect(tab.locator('.project-menu-preview:visible')).toHaveCount(2);
+  await tab.locator('.project-menu-preview:visible').first().click();
+  await expect(tab.locator('h1')).toHaveText('Timber Peak Suites');
+  await goto('approach/');
+  for(let i=0;i<4;i++){
+    await tab.locator('[data-compare-tab="'+i+'"]').click();
+    await expect(tab.locator('[data-pair="'+i+'"]')).toHaveAttribute('data-active','true');
+    await expect.poll(()=>tab.locator('[data-pair="'+i+'"] img').evaluateAll(images=>images.every(img=>img.complete && img.naturalWidth>0))).toBe(true);
+  }
+  await tab.locator('[data-show=plan]').click();
+  await expect(tab.getByRole('slider')).toHaveValue('100');
+  await goto('contact/?type=commercial&project=bassano-plaza');
+  await expect(tab.locator('#inquiry-type')).toHaveValue('Commercial');
+  await expect(tab.locator('#inquiry-photo-link')).toHaveJSProperty('href',local+base+'bassano-plaza/');
+  if (base!=='/') await expect(tab.locator('#inquiry-form')).toHaveAttribute('data-delivery','draft');
+  await tab.close();
+};
+const widths = [[320,700],[390,844],[768,1024],[1440,900]];
+let layoutCount=0;
+const checkLayouts = async() => {
+  const urls = [...pages.keys()];
+  async function task() {
+    const tab = await newTab();
+    while(urls.length) {
+      const url=urls.shift();
+      await tab.goto(local+url);
+      await tab.waitForSelector('#site-header[data-ready]');
+      for(const [width,height] of widths) {
+        await tab.setViewportSize({width,height});
+        const defects=await tab.evaluate(async()=>{
+          await document.fonts.ready;
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          const overflow=[];
+          const screen=document.documentElement.clientWidth;
+          if(document.documentElement.scrollWidth>screen+1) overflow.push('horizontal scrollbar '+document.documentElement.scrollWidth);
+          const targets='main h1,main h2,main h3,main summary,main button,main .text-link,main figcaption,footer a,main .archive-link,header .site-wordmark';
+          for(const el of document.querySelectorAll(targets)) {
+            if (el.closest('[inert],[hidden],[aria-hidden=true],dialog:not([open]),.sr-only')) continue;
+            const bounds=el.getBoundingClientRect();
+            if (bounds.width<3||bounds.height<3) continue;
+            if (bounds.right>screen+2||bounds.left< -2) overflow.push('outside '+el.tagName+' '+el.textContent.trim().slice(0,42));
+            if(el.scrollWidth>el.clientWidth+3 && ['hidden','clip'].includes(getComputedStyle(el).overflowX)) overflow.push('clipped '+el.textContent.trim().slice(0,34));
+          }
+          const img=document.querySelector('[data-primary-project]');
+          if (img && (!img.complete || !img.naturalWidth)) overflow.push('missing project cover');
+          return overflow;
+        });
+        layoutCount++;
+        for (const defect of defects) failures.add(url+' @ '+width+' '+defect);
+      }
+    }
+    await tab.close();
+  }
+  await Promise.all([task(),task(),task()]);
+};
+try {
+  await inspect();
+  console.log('Read '+pages.size+' pages and checked '+localLinks.size+' different local links and assets.');
+  if(failures.size) console.log([...failures].slice(0,8));
+  await exercise();
+  if(layouts) await checkLayouts();
+  console.log(JSON.stringify({base,projects:projects.length,images:gallery.length,pages:pages.size,files:files.size,layouts:layoutCount,failures:failures.size}));
+  if(failures.size) throw Error([...failures].slice(0,30).join('\n'));
+} finally {
+  await browser.close();
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+}

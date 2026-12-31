@@ -1,110 +1,214 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('contact choices preview real images and reveal a form without losing typed details',async({page})=>{
- await page.goto('/contact');
- await expect(page.locator('#inquiry-fields')).toHaveAttribute('inert','');
- await page.getByText('Commercial Plazas',{exact:true}).last().hover();
- await expect(page.locator('#inquiry-photo-caption')).toContainText('Seton Crossing');
- await expect(page.getByRole('radio',{name:'Commercial Plazas',exact:true})).not.toBeChecked();
- await page.getByRole('radio',{name:'Commercial Plazas',exact:true}).check();
- await expect(page.locator('#inquiry-fields')).toHaveAttribute('data-open','true');
- await expect(page.locator('.inquiry-prompt')).toBeHidden();
- await page.getByRole('textbox',{name:'Name',exact:true}).fill('Test Visitor');
- await page.getByRole('radio',{name:'Play & Open Spaces',exact:true}).check();
- await expect(page.getByRole('textbox',{name:'Name',exact:true})).toHaveValue('Test Visitor');
- await expect(page.locator('#inquiry-photo-caption')).toHaveText('Play space detail at Crestmont West');
- await page.emulateMedia({reducedMotion:'reduce'});
- await page.getByRole('radio',{name:'Something Else',exact:true}).check();
- await expect(page.locator('#inquiry-photo-caption')).toContainText('D’Arcy');
- await expect(page.locator('.inquiry-outgoing')).toHaveCount(0);
+const form = (page:Page)=>page.locator('#inquiry-form');
+const input = (page:Page,key:string)=>form(page).locator('[name="'+key+'"]');
+const send = (page:Page)=>form(page).locator('button[type=submit]');
+const draftAddress='mailto:peter@pidesigngroup.ca';
+const sample='Please advise on planting, benches & shade for a courtyard.';
+const address='example.test+contact@example.org';
+
+test.beforeEach(async({page})=>{
+  // All outbound paths are isolated, including the system mail handler and clipboard.
+  await page.route('**/api/contact',route=>route.abort());
+  await page.addInitScript(()=>{
+    const review={mailto:'',copied:''};
+    Object.assign(window,{review});
+    document.addEventListener('click',event=>{
+      const link=(event.target as Element).closest<HTMLAnchorElement>('a[href^="mailto:"]');
+      if(link){event.preventDefault();review.mailto=link.href;}
+    },true);
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async(value:string)=>{review.copied=value;}}});
+  });
 });
 
-test('without a sending service the inquiry falls back to an honest email draft',async({page})=>{
- await page.goto('/contact');await page.getByRole('radio',{name:'Multifamily Communities',exact:true}).check();
- await page.getByRole('button',{name:'Send Inquiry'}).click();await expect(page.locator('#inquiry-prepared')).toBeHidden();
- await page.getByRole('textbox',{name:'Name',exact:true}).fill('Test Visitor');
- await page.getByRole('textbox',{name:'Email',exact:true}).fill('visitor@example.com');
- await page.getByRole('textbox',{name:'Project location',exact:true}).fill('Calgary');
- await page.getByRole('textbox',{name:'Tell us about the project',exact:true}).fill('A shared courtyard with places to sit.');
- // The local preview has no /api/contact, so the form prepares a mailto draft. Nothing is sent.
- await page.locator('#inquiry-form').dispatchEvent('submit');
- await expect(page.locator('#inquiry-prepared')).toBeVisible();
- const href=await page.locator('#inquiry-email-link').getAttribute('href');
- expect(href).toMatch(/^mailto:peter@pidesigngroup.ca\?/);
- expect(decodeURIComponent(href!)).toContain('visitor@example.com');expect(decodeURIComponent(href!)).toContain('Multifamily Communities');
- await expect(page.locator('#inquiry-feedback')).not.toContainText('sent');
- await page.getByRole('textbox',{name:'Project location',exact:true}).fill('Okotoks');await expect(page.locator('#inquiry-prepared')).toBeHidden();
+async function fill(page:Page,optional=false){
+  await input(page,'name').fill('Alex Example');
+  await input(page,'email').fill(address);
+  await input(page,'location').fill('Calgary, AB');
+  if(!await input(page,'projectType').inputValue())await input(page,'projectType').selectOption('Commercial');
+  await input(page,'message').fill(sample);
+  if(optional){
+    await form(page).locator('summary').click();
+    await input(page,'organization').fill('Example & Co.');
+    await input(page,'stage').selectOption('Concept design');
+    await input(page,'timeline').selectOption('Within 3 months');
+  }
+}
+
+// Exercise the delivery branch on the same markup with a stubbed local endpoint.
+// The separate production verifier checks the actual build flag on each host.
+async function useDelivery(page:Page){
+  await page.route('**/contact/?type=parks',async r=>{
+    const res=await r.fetch();
+    const html=(await res.text()).replace('data-delivery="draft"','data-delivery="direct"').replace('Open Email Draft','Send Inquiry');
+    await r.fulfill({response:res,body:html});
+  });
+  await page.goto('/contact/?type=parks');
+  await expect(form(page)).toHaveAttribute('data-delivery','direct');
+  await expect(input(page,'projectType')).toHaveValue('Play & Open Spaces');
+}
+
+test('eight inquiry choices change the image, caption and destination and keep typed fields',async({page})=>{
+  await page.goto('/contact/');
+  await expect(form(page)).toBeVisible();
+  await fill(page,true);
+  const choices=await page.locator('#inquiry-media-data').evaluate(e=>JSON.parse(e.textContent!));
+  expect(choices).toHaveLength(8);
+  for (const choice of choices){
+    await input(page,'projectType').selectOption(choice.label);
+    await expect(page.locator('#inquiry-photo')).toHaveAttribute('src',choice.src);
+    await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('href',choice.href);
+    await expect(page.locator('#inquiry-photo-caption')).toHaveText(choice.caption);
+    await expect(page.locator('#inquiry-photo')).toHaveAttribute('data-kind',choice.kind);
+  }
+  await expect(page.locator('.inquiry-outgoing')).toHaveCount(0);
+  await expect(input(page,'message')).toHaveValue(sample);
+  await expect(input(page,'stage')).toHaveValue('Concept design');
 });
 
-test('contact is linked from home and project pages with usable navigation and mobile layouts',async({page})=>{
- for(const route of ['/','/darcy']){
-  await page.goto(route);await page.locator('.desktop-nav [data-contact-link]').click();await expect(page).toHaveURL(/\/contact$/);await expect(page.locator('h1')).toHaveText('Start aconversation.');
- }
- for(const width of [320,390,768,1024,1440]){
-  await page.setViewportSize({width,height:1000});await page.goto('/contact');
-  await page.getByRole('radio',{name:'Something Else',exact:true}).check();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-  await expect(page.locator('.inquiry-submit>span')).toHaveCSS('white-space','nowrap');
-  const clash=await page.evaluate(()=>{const a=document.querySelector('h1')!.getBoundingClientRect(),b=document.querySelector('.inquiry-photo-frame')!.getBoundingClientRect();return a.right>b.left&&a.left<b.right&&a.top<b.bottom&&a.bottom>b.top;});expect(clash).toBe(false);
- }
+test('draft mode hands off an encoded email and makes no delivery request or success claim',async({page})=>{
+  let attempts=0;
+  page.on('request',r=>{if(r.method()==='POST')attempts++});
+  await page.goto('/contact/?type=parks');
+  await expect(form(page)).toHaveAttribute('data-delivery','draft');
+  await expect(send(page)).toHaveText('Open Email Draft');
+  await fill(page,true);
+  await send(page).click();
+  await expect(page.locator('#inquiry-feedback')).toContainText('Draft prepared');
+  await expect(page.locator('#inquiry-sent')).toBeHidden();
+  const mail=new URL(await page.evaluate(()=>(window as any).review.mailto));
+  expect(mail.protocol+mail.pathname).toBe(draftAddress);
+  expect(mail.searchParams.get('subject')).toContain('Play & Open Spaces in Calgary, AB');
+  const body=mail.searchParams.get('body');
+  for(const str of [sample,'Example & Co.','Concept design','Within 3 months','Alex Example',address])expect(body).toContain(str);
+  await page.locator('#inquiry-copy').click();
+  expect(await page.evaluate(()=>(window as any).review.copied)).toBe(body);
+  await input(page,'message').fill('A changed question');
+  await expect(page.locator('#inquiry-prepared')).toBeHidden();
+  await expect(page.locator('#inquiry-email-link')).toHaveAttribute('href',draftAddress);
+  expect(attempts).toBe(0);
 });
 
-test('contact keyboard operation, accessibility and no-script fallback remain usable',async({page,browser})=>{
- await page.goto('/contact');await page.getByRole('radio',{name:'Multifamily Communities',exact:true}).focus();await page.keyboard.press('ArrowDown');
- await expect(page.getByRole('radio',{name:'Commercial Plazas',exact:true})).toBeChecked();
- await expect(page.locator('#inquiry-fields')).not.toHaveAttribute('inert');
- const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
- const context=await browser.newContext({javaScriptEnabled:false});const plain=await context.newPage();await plain.goto('/contact');await expect(plain.getByRole('textbox',{name:'Name',exact:true})).toBeVisible();await expect(plain.locator('#inquiry-form')).toHaveAttribute('action','mailto:peter@pidesigngroup.ca');await context.close();
+test('manual copying is possible when clipboard access is unavailable',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:null}));
+  await page.goto('/contact/');
+  await fill(page);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:null}));
+  await page.locator('#inquiry-copy').click();
+  const area=page.locator('#inquiry-copy-text');
+  await expect(area).toBeFocused();
+  await expect(area).toHaveValue(new RegExp('Alex Example'));
+  expect(await area.evaluate((a:HTMLTextAreaElement)=>a.selectionEnd-a.selectionStart)).toBe((await area.inputValue()).length);
+  await expect(page.locator('#inquiry-sent')).toBeHidden();
 });
 
-test('a failed photo preview never blocks the inquiry form and can recover',async({page})=>{
- await page.route('**/media/service-commercial.webp',route=>route.abort());await page.goto('/contact');
- await page.getByRole('radio',{name:'Commercial Plazas',exact:true}).check();
- await expect(page.locator('#inquiry-image-status')).toContainText('preview is unavailable');
- await expect(page.locator('#inquiry-photo-caption')).toContainText('Crestmont West');
- await expect(page.getByRole('textbox',{name:'Name',exact:true})).toBeVisible();
- await page.unroute('**/media/service-commercial.webp');
- await page.getByRole('radio',{name:'Play & Open Spaces',exact:true}).check();await page.getByRole('radio',{name:'Commercial Plazas',exact:true}).check();
- await expect(page.locator('#inquiry-photo-caption')).toContainText('Seton Crossing');await expect(page.locator('#inquiry-image-status')).toBeEmpty();
+test('invalid and blank required fields prevent both submission and copying',async({page})=>{
+  await page.goto('/contact/');
+  await send(page).click();
+  await expect(input(page,'name')).toBeFocused();
+  await fill(page);
+  await input(page,'message').fill('   ');
+  await send(page).click();
+  await expect(input(page,'message')).toBeFocused();
+  await page.locator('#inquiry-copy').click();
+  expect(await page.evaluate(()=>(window as any).review)).toEqual({mailto:'',copied:''});
+  await input(page,'message').fill(sample);
+  await page.locator('#inquiry-copy').click();
+  await expect(page.locator('#inquiry-feedback')).toContainText('Message copied');
 });
 
-const fillInquiry = async (page:import('@playwright/test').Page) => {
- await page.getByRole('radio',{name:'Commercial Plazas',exact:true}).check();
- await page.getByRole('textbox',{name:'Name',exact:true}).fill('Test Visitor');
- await page.getByRole('textbox',{name:'Email',exact:true}).fill('visitor@example.com');
- await page.getByRole('textbox',{name:'Project location',exact:true}).fill('Calgary');
- await page.getByRole('textbox',{name:'Tell us about the project',exact:true}).fill('A shared courtyard with places to sit.');
-};
-
-test('a sent inquiry shows a confirmation and can start again',async({page})=>{
- // The sending service is replaced in the browser. No email is sent by this test.
- let payload:Record<string,string>={};
- await page.route('**/api/contact',async route=>{payload=route.request().postDataJSON();await new Promise(r=>setTimeout(r,250));await route.fulfill({json:{ok:true}});});
- await page.goto('/contact');await fillInquiry(page);
- await page.getByRole('button',{name:'Send Inquiry'}).click();
- await expect(page.locator('.inquiry-submit[data-sending="true"]')).toContainText('Sending');
- await expect(page.locator('#inquiry-sent')).toBeVisible();
- await expect(page.locator('#inquiry-sent-title')).toHaveText('Thank you, Test.');
- await expect(page.locator('#inquiry-sent-title')).toBeFocused();
- await expect(page.locator('#inquiry-sent-email')).toHaveText('visitor@example.com');
- await expect(page.locator('#inquiry-sent-type')).toHaveText('Commercial Plazas');
- await expect(page.locator('.inquiry-choices')).toBeHidden();
- await expect(page.locator('#inquiry-prepared')).toBeHidden();
- expect(payload).toMatchObject({projectType:'Commercial Plazas',name:'Test Visitor',email:'visitor@example.com',location:'Calgary',website:''});
- await page.getByRole('button',{name:'Send another message'}).click();
- await expect(page.locator('#inquiry-sent')).toBeHidden();
- await expect(page.getByRole('radio',{name:'Commercial Plazas',exact:true})).not.toBeChecked();
- await expect(page.locator('.inquiry-choices')).toBeVisible();
+test('a broken preview is retried and cannot overwrite a later selection',async({page})=>{
+  const image='**/previews/seton-crossing-1280.webp';
+  await page.route(image,r=>r.abort());
+  await page.goto('/contact/');
+  await fill(page);
+  await expect(page.locator('#inquiry-image-status')).toContainText('unavailable');
+  await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('data-project-card','crestmont-west');
+  await expect(send(page)).toBeEnabled();
+  await page.unroute(image);
+  await input(page,'projectType').selectOption('Multifamily Communities');
+  await expect(page.locator('#inquiry-image-status')).toBeEmpty();
+  await input(page,'projectType').selectOption('Commercial');
+  await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('data-project-card','seton-crossing');
+  await expect(input(page,'message')).toHaveValue(sample);
 });
 
-test('a failed send keeps the details and offers an email draft without leaving the page',async({page})=>{
- await page.route('**/api/contact',route=>route.fulfill({status:502,json:{error:'delivery_failed'}}));
- await page.goto('/contact');await fillInquiry(page);
- await page.getByRole('button',{name:'Send Inquiry'}).click();
- await expect(page.locator('#inquiry-prepared')).toBeVisible();
- await expect(page.locator('#inquiry-feedback')).toContainText('couldn’t send');
- await expect(page).toHaveURL(/\/contact$/);
- await expect(page.getByRole('textbox',{name:'Name',exact:true})).toHaveValue('Test Visitor');
- await expect(page.locator('#inquiry-sent')).toBeHidden();
+test('contact is usable by keyboard and fits small screens with optional fields open',async({page})=>{
+  await page.goto('/contact/');
+  await fill(page,true);
+  for(const width of [320,390,768,1024,1440]){
+    await page.setViewportSize({width,height:844});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+    await expect(page.locator('.inquiry-address a')).toHaveCount(2);
+    const bounds=(await send(page).boundingBox())!;
+    expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+  }
+  await input(page,'email').focus();
+  await page.keyboard.press('Tab');
+  await expect(input(page,'projectType')).toBeFocused();
+  const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
 });
+
+test('email, phone and native email form are present without JavaScript',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto('/contact/');
+    await expect(form(page)).toHaveAttribute('action',draftAddress);
+    await expect(page.locator('.inquiry-address a[href^=mailto]')).toBeVisible();
+    await expect(page.locator('.inquiry-address a[href^=tel]')).toBeVisible();
+    await expect(page.locator('#inquiry-copy')).toBeHidden();
+    await expect(send(page)).toHaveText('Open Email Draft');
+  } finally{await context.close();}
+});
+
+test('direct delivery requires an explicit success, sends optional fields once and resets',async({page})=>{
+  let release!:()=>void;
+  const held=new Promise<void>(r=>{release=r;});
+  const requests:any[]=[];
+  await page.route('**/api/contact',async r=>{
+    requests.push(r.request().postDataJSON());
+    await held;
+    await r.fulfill({json:{ok:true}});
+  });
+  try{
+    await useDelivery(page);
+    await fill(page,true);
+    await send(page).click();
+    await expect(send(page)).toBeDisabled();
+    await expect(page.locator('#inquiry-fields')).toHaveAttribute('aria-busy','true');
+    await form(page).dispatchEvent('submit');
+    await expect(page.locator('#inquiry-sent')).toBeHidden();
+    release();
+    await expect(page.locator('#inquiry-sent-title')).toBeFocused();
+    await expect(page.locator('#inquiry-sent-title')).toContainText('Alex');
+    await expect(page.locator('#inquiry-sent-email')).toHaveText(address);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({projectType:'Play & Open Spaces',stage:'Concept design',timeline:'Within 3 months',organization:'Example & Co.',message:sample});
+    await page.locator('#inquiry-again').click();
+    await expect(input(page,'name')).toHaveValue('');
+    await expect(input(page,'name')).toBeFocused();
+    await expect(send(page)).toBeEnabled();
+  } finally {release();}
+});
+
+for(const [status,body] of [[200,'<html>Catch-all homepage</html>'],[200,'{"ok":false}'],[503,'{}'],[500,'{"ok":true}'],[400,'{}']] as const) {
+  test('preserve contact details after '+status+' '+body,async({page})=>{
+    await page.route('**/api/contact',r=>r.fulfill({status,body,contentType:body.startsWith('{')?'application/json':'text/html'}));
+    await useDelivery(page);
+    await fill(page);
+    await send(page).click();
+    if(status===400)await expect(page.locator('#inquiry-error')).toBeVisible();
+    else {
+      await expect(page.locator('#inquiry-prepared')).toBeVisible();
+      await expect(page.locator('#inquiry-email-link')).toHaveAttribute('href',/^mailto:peter@pidesigngroup\.ca\?subject=/);
+    }
+    await expect(input(page,'message')).toHaveValue(sample);
+    await expect(send(page)).toBeEnabled();
+    await expect(page.locator('#inquiry-sent')).toBeHidden();
+    expect(await page.evaluate(()=>(window as any).review.mailto)).toBe('');
+  });
+}

@@ -7,8 +7,8 @@
 .not-found-search svg{flex-shrink:0;color:var(--ink)}
 .not-found-search:hover{border-bottom-color:var(--ink);color:var(--ink);background:#f5f6f5;padding-inline:12px}
 .not-found-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin-top:34px}
-.not-found-home{display:inline-flex;align-items:center;justify-content:space-between;gap:30px;min-width:200px;min-height:56px;padding:17px 21px;color:#fff;background:#242b29;border-radius:3px;font-size:16px;transition:background 240ms ease,scale 150ms ease}
-.not-found-home:hover{background:#414946}.not-found-home svg{transition:transform 300ms var(--ease-arrive)}.not-found-home:hover svg{transform:translateX(3px)}
+.not-found-home{display:inline-flex;align-items:center;justify-content:space-between;gap:30px;min-width:200px;min-height:56px;padding:17px 21px;color:#fff;background:var(--charcoal);border-radius:3px;font-size:16px;transition:background 240ms ease,scale 150ms ease}
+.not-found-home:hover{background:#414144}.not-found-home svg{transition:transform 300ms var(--ease-arrive)}.not-found-home:hover svg{transform:translateX(3px)}
 :is(.not-found-home,.not-found-search,.not-found-actions .text-link):active{scale:.96}
 .not-found-actions .text-link{transition:scale 150ms ease}
 .not-found-places h2{font-size:15px;letter-spacing:0;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--line)}

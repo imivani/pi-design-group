@@ -29,18 +29,20 @@ test('search matches names with accents and apostrophes, as well as type and pla
   await page.locator('.header-search').click();
   const input = page.locator('#site-search-input'), results = page.locator('[data-search-project]:visible');
   for (const query of ["D'Arcy", 'D’Arcy', 'darcy']) {
-    await input.fill(query); await expect(results).toHaveCount(2);
+    await input.fill(query); await expect(results).toHaveCount(3);
     await expect(page.locator('[data-search-project="darcy"]')).toBeVisible();
   }
   await input.fill('Évanston'); await expect(results).toHaveCount(1);
   await expect(results).toHaveAttribute('data-search-project', 'evanston');
-  await input.fill('Okotoks'); await expect(results).toHaveCount(1);
-  await expect(results).toHaveAttribute('data-search-project', 'darcy');
+  await input.fill('Okotoks'); await expect(results).toHaveCount(9);
+  await expect(page.locator('[data-search-project="darcy"]')).toBeVisible();
   await input.fill('Commercial');
-  expect(await results.count()).toBeGreaterThan(1);
-  expect(await results.locator('.site-search-result-context').evaluateAll(elements => elements.every(element => element.textContent?.includes('Commercial')))).toBe(true);
-  await page.locator('#site-search-all').click(); await expect(results).toHaveCount(30);
-  expect(await results.evaluateAll(links => new Set(links.map(link => (link as HTMLAnchorElement).href)).size)).toBe(30);
+  expect(await results.count()).toBeGreaterThan(9);
+  await expect(page.locator('[data-search-project="bassano-plaza"]')).toBeVisible();
+  await input.fill('play'); await expect(results).toHaveCount(4);
+  await expect(page.locator('[data-search-project="drake-towns"]')).toBeVisible();
+  await page.locator('#site-search-all').click(); await expect(results).toHaveCount(57);
+  expect(await results.evaluateAll(links => new Set(links.map(link => (link as HTMLAnchorElement).href)).size)).toBe(57);
 });
 
 test('the first Escape closes search while a nonempty search field is focused', async ({ page }) => {
@@ -48,7 +50,7 @@ test('the first Escape closes search while a nonempty search field is focused', 
   const input = page.locator('#site-search-input');
   await input.fill('D’Arcy');
   await expect(input).toBeFocused();
-  await expect(page.locator('[data-search-project]:visible')).toHaveCount(2);
+  await expect(page.locator('[data-search-project]:visible')).toHaveCount(3);
   await input.press('Escape');
   await expect(page.locator('#site-search-dialog')).not.toBeVisible();
   await expect(input).toHaveValue('D’Arcy');
@@ -65,7 +67,7 @@ test('empty search results explain the state and recover to the complete project
   await expect(page.locator('#site-search-announcement')).toContainText('0 projects found');
   expect((await page.locator('#site-search-dialog').boundingBox())!.height).toBeCloseTo(before!.height, 1);
   await page.locator('#site-search-reset').click();
-  await expect(page.locator('[data-search-project]:visible')).toHaveCount(30);
+  await expect(page.locator('[data-search-project]:visible')).toHaveCount(57);
   await page.locator('#site-search-input').fill('Crestmont');
   await page.locator('#site-search-clear').click();
   await expect(page.locator('#site-search-input')).toHaveValue('');
@@ -97,20 +99,16 @@ test('rapid result changes settle on the latest query and respect motion off', a
   expect(await page.locator('#site-search-results').evaluate(element => element.getAnimations().length)).toBe(0);
 });
 
-test('refining the same matches receives a visible fade and keyboard focus settles it', async ({ page }) => {
+test('refining the same matches keeps results solid while typing and prioritises the exact match', async ({ page }) => {
   await page.locator('.header-search').click();
   const input = page.locator('#site-search-input'), list = page.locator('#site-search-results');
   await input.fill('D’Arc');
-  await expect(page.locator('[data-search-project]:visible')).toHaveCount(2);
+  await expect(page.locator('[data-search-project]:visible')).toHaveCount(3);
   await expect.poll(() => list.evaluate(element => element.getAnimations().filter(animation => animation.playState === 'running').length)).toBe(0);
   await input.fill('D’Arcy');
   const starting = await list.evaluate(element => ({ opacity: Number(getComputedStyle(element).opacity), duration: element.getAnimations()[0]?.effect?.getTiming().duration }));
-  expect(starting.opacity).toBeLessThan(.65);
-  expect(starting.duration).toBe(460);
-  await page.waitForTimeout(140);
-  const middle = await list.evaluate(element => Number(getComputedStyle(element).opacity));
-  expect(middle).toBeGreaterThan(starting.opacity);
-  expect(middle).toBeLessThan(1);
+  expect(starting.opacity).toBe(1);
+  expect(starting.duration).toBeUndefined();
   await input.press('ArrowDown');
   await expect(page.locator('[data-search-project="darcy"]')).toBeFocused();
   await expect(list).toHaveCSS('opacity', '1');
@@ -130,7 +128,7 @@ test('arrow keys, Enter and the dialog focus loop work together', async ({ page 
   await expect(page.locator('#site-search-close')).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(page.locator('#site-search-all')).toBeFocused();
   await input.fill('Evanston'); await input.press('Enter');
-  await expect(page).toHaveURL(/\/evanston$/);
+  await expect(page).toHaveURL(/\/evanston\/$/);
   await expect(page.locator('h1')).toHaveText('Evanston');
 });
 
@@ -165,13 +163,13 @@ test('motion off resolves interrupted search opening and closing without stuck m
   await page.mouse.click(8, 8); await expect(page.locator('#site-search-dialog')).not.toBeVisible();
 });
 
-test('without JavaScript the search link still opens the full homepage archive', async ({ browser }) => {
+test('without JavaScript the search link still opens the complete project archive', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/crestmontwest');
   await page.locator('.header-search').click();
-  await expect(page).toHaveURL(/\/#projects$/);
-  await expect(page.locator('.project-entry')).toHaveCount(30);
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.locator('.archive-item')).toHaveCount(57);
   await expect(page.locator('#site-search-dialog')).not.toBeVisible();
   await context.close();
 });

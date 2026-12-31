@@ -43,9 +43,9 @@ test('the project logo returns to the video hero with one smooth visible entranc
   const entrances=(await events(page)).filter(entry=>['native','fallback'].includes(entry.phase));
   expect(entrances).toHaveLength(1);
   if(entrances[0].phase==='native'){
-    expect(entrances[0].duration).toBe('0.96s');
+    expect(entrances[0].duration).toBe('0.365s');
     expect(entrances[0].name).toBe('home-intro');
-  }else expect(entrances[0].frames.map((frame:any)=>frame.duration)).toEqual([960,960]);
+  }else expect(entrances[0].frames.map((frame:any)=>frame.duration)).toEqual([365,365]);
   await expect.poll(()=>page.locator('#hero-video').evaluate((video:HTMLVideoElement)=>video.readyState>=2&&!video.paused)).toBe(true);
   expect(await page.evaluate(()=>sessionStorage.getItem('pi-home-return'))).toBeNull();
 });
@@ -93,8 +93,8 @@ test('a browser that skips the native return still fades the hero and lifts the 
   await returnThroughLogo(page);
   const review=await events(page);
   expect(review.filter(entry=>['native','fallback'].includes(entry.phase)).map(entry=>entry.phase)).toEqual(['fallback']);
-  expect(review[0].frames.map((frame:any)=>frame.duration)).toEqual([960,960]);
-  expect(review[0].frames[1].keyframes).toEqual([{opacity:'0',transform:'translateY(12px)'},{opacity:'1',transform:'translateY(0px)'}]);
+  expect(review[0].frames.map((frame:any)=>frame.duration)).toEqual([365,365]);
+  expect(review[0].frames[1].keyframes).toEqual([{opacity:'0',transform:'translateY(7px)'},{opacity:'1',transform:'translateY(0px)'}]);
   const sample=review.find(entry=>entry.phase==='sample');
   expect(Number(sample.opacity)).toBeGreaterThan(0);
   expect(Number(sample.opacity)).toBeLessThan(1);
@@ -119,7 +119,7 @@ test('system reduced motion presents the homepage immediately',async({page})=>{
 test('the logo keeps smooth scrolling within the homepage without replaying an entrance',async({page})=>{
   await observe(page);
   await page.goto('/');
-  await page.locator('#projects').scrollIntoViewIfNeeded();
+  await page.locator('#why').scrollIntoViewIfNeeded();
   const start=await page.evaluate(()=>scrollY);
   expect(start).toBeGreaterThan(1000);
   const timeOrigin=await page.evaluate(()=>performance.timeOrigin);
@@ -177,10 +177,10 @@ test('the narrow mobile logo returns to an unclipped hero',async({page})=>{
   expect((await events(page)).filter(entry=>['native','fallback'].includes(entry.phase))).toHaveLength(1);
 });
 
-test('the logo remains a working visible home link without JavaScript',async({browser})=>{
-  const context=await browser.newContext({javaScriptEnabled:false});
+test('the logo remains a working visible home link without JavaScript',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false});
   const page=await context.newPage();
-  await page.goto('http://127.0.0.1:4321/darcy');
+  await page.goto('/darcy/');
   await page.locator('#site-header .site-wordmark').click();
   await expect(page).toHaveURL(/\/#hero$/);
   await expect(page.locator('.hero-copy')).toHaveCSS('opacity','1');
@@ -204,7 +204,7 @@ for(const width of [390,1440])test(`direct hero text has a staggered entrance at
  await page.goto('/',{waitUntil:'domcontentloaded'});
  const text=page.locator('#hero-title>span');
  await expect(text.first()).toHaveCSS('animation-name','pi-hero-text');
- await expect(text.last()).toHaveCSS('animation-delay','0.32s');
+ await expect(text.last()).toHaveCSS('animation-delay','0.1s');
  await expect(page.locator('html')).not.toHaveAttribute('data-hero-entrance','active');
  await expect(text.last()).toHaveCSS('opacity','1');
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();

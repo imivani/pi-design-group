@@ -1,4 +1,16 @@
-# Pi Design Group — September 14 revision
+# Pi Design Group
+
+## December 2026 portfolio revision
+
+The [current project guide](../README.md) covers the full portfolio, contact options and release checks. This revision replaces the previous section order, dark backgrounds, automatic slideshow and project entrances. Preserve original project addresses and keep the homepage collection in sync with the standalone Projects page.
+
+- Use neutral charcoal for the featured, navigation and closing surfaces. Keep project photography prominent and preserve the light editorial pages.
+- Put the film and three visitor-controlled features first. Follow with the practice, services, play detail, full project collection and contact. The film and feature links jump straight to the collection.
+- Keep category previews in place while the pointer crosses the gap. An image that finishes loading late must never change the destination under the pointer.
+- Fade the title and opening image into their final positions. Keep the gallery controls still through image changes. Preserve reduced motion, the Off setting, keyboard access and touch support.
+- Keep the four shared plan and photograph comparisons on Our Approach. The divider follows the pointer directly. The three view buttons and keyboard provide alternatives to dragging.
+
+# September 14 revision archive
 
 ## Latest content update
 

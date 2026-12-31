@@ -9,11 +9,13 @@ setupReveals();
 const backLinks = document.querySelectorAll<HTMLAnchorElement>('[data-back-projects]');
 try {
   const saved = JSON.parse(read('pi-project-return','session') || 'null');
-  if (saved) {
+  if (saved && saved.id === document.querySelector('main')?.dataset.projectId) {
     const url = new URL(saved.url, location.origin);
     backLinks.forEach(back => {
       const homepage = new URL(back.href);
-      if (url.origin === location.origin && url.pathname === homepage.pathname) {
+      const home = new URL(document.querySelector<HTMLAnchorElement>('.site-wordmark')!.href);
+      if (url.origin === location.origin && [homepage.pathname,home.pathname].includes(url.pathname)) {
+        if (url.pathname === home.pathname) url.hash = 'projects';
         back.href = url.href;
         back.addEventListener('click', () => write('pi-project-resume', 'true', 'session'));
       }
@@ -73,10 +75,10 @@ dialog.dataset.viewerMotion = '';
 const surface = document.createElement('div');
 surface.className = 'viewer-motion-surface';
 surface.setAttribute('aria-hidden','true');
-surface.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;background:#101211';
+surface.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;background:#202022';
 dialog.prepend(surface);
 const controls = [...dialog.querySelectorAll<HTMLElement>('.viewer-toolbar,.viewer-caption,.viewer-arrow')];
-const surfaceColor = (item:ProjectImage) => item.medium === 'drawing' ? '#eff1ee' : '#101211';
+const surfaceColor = (item:ProjectImage) => item.medium === 'drawing' ? '#eff1ee' : '#202022';
 type Bounds = { x:number;y:number;width:number;height:number };
 type ImagePose = { image:Bounds;clip:Bounds };
 let proxy: { element:HTMLDivElement;image:HTMLImageElement;src:string } | null = null;
@@ -98,7 +100,7 @@ const imagePose = (img:HTMLImageElement):ImagePose => {
   const image={x:box.x+offset(box.width-width,position[0]),y:box.y+offset(box.height-height,position[1]),width,height};
   return {image,clip:intersect(intersect(image,box),viewport())};
 };
-const sameImage = (img:HTMLImageElement,item:ProjectImage) => !!img.currentSrc && new URL(img.currentSrc,location.href).href === new URL(item.src,location.href).href;
+const sameImage = (img:HTMLImageElement,item:ProjectImage) => !!img.currentSrc && img.src === new URL(item.src,location.href).href;
 const sourcePose = (item:ProjectImage):ImagePose|null => {
   const img=source?.querySelector<HTMLImageElement>('img');
   if (!source?.isConnected || !img || !img.complete || !img.naturalWidth || !sameImage(img,item) || getComputedStyle(img).visibility==='hidden') return null;
@@ -142,13 +144,28 @@ const fadeChrome = (from:number,to:number,duration:number) => {
   });
   return result;
 };
-const transform = () => picture.style.transform = zoomed ? `translate(${pan.x}px,${pan.y}px) scale(2)` : '';
+let magnification = 2;
+const transform = () => picture.style.transform = zoomed ? `translate(${pan.x}px,${pan.y}px) scale(${magnification})` : '';
+function panTo(x: number,y: number) {
+  const fit = Math.min(stage.clientWidth/picture.naturalWidth,stage.clientHeight/picture.naturalHeight);
+  const limitX = Math.max(0,(picture.naturalWidth*fit*magnification-stage.clientWidth)/2);
+  const limitY = Math.max(0,(picture.naturalHeight*fit*magnification-stage.clientHeight)/2);
+  pan.x = Math.max(-limitX,Math.min(limitX,x));
+  pan.y = Math.max(-limitY,Math.min(limitY,y));
+  transform();
+}
 const setZoom = (next:boolean) => {
   if(next && !hasImage) return;
   if(proxy){clearMotion();if(phase==='opening')phase='open';}
   if(pointer && stage.hasPointerCapture(pointer.id)) stage.releasePointerCapture(pointer.id);
   pointer=null;dialog.removeAttribute('data-dragging');
+  if (next && !hasImage) return;
   zoomed = next; pan = {x:0,y:0};
+  // A twofold enlargement still leaves a landscape drawing tiny on a phone.
+  // Fit up to one source pixel per CSS pixel, capped to keep panning practical.
+  magnification = next && gallery[selected].medium === 'drawing'
+    ? Math.min(5,Math.max(2,picture.naturalWidth/stage.clientWidth,picture.naturalHeight/stage.clientHeight))
+    : 2;
   dialog.toggleAttribute('data-zoomed',zoomed);
   zoomButton.setAttribute('aria-pressed',String(zoomed));
   zoomButton.setAttribute('aria-label',zoomed?'Zoom out':'Zoom in');
@@ -280,7 +297,7 @@ const measureHeroCaption=()=>{
   const value=`${Math.ceil(height)}px`;
   if(heroFigure.style.getPropertyValue('--hero-caption-height')!==value) heroFigure.style.setProperty('--hero-caption-height',value);
 };
-if(heroLink && heroCaption){
+if(gallery.length > 1 && heroLink && heroCaption){
   const captionObserver=new ResizeObserver(measureHeroCaption);
   captionObserver.observe(heroLink);captionObserver.observe(heroCaption);
   void document.fonts.ready.then(measureHeroCaption);
@@ -310,11 +327,13 @@ const changeHero=async(next:number)=>{
     clearHeroMotion();
     const previous=mode()!=='off'?heroImage.cloneNode() as HTMLImageElement:null;
     if(previous){
-      previous.removeAttribute('data-primary-project');previous.alt='';previous.className='hero-previous-image';
+      previous.removeAttribute('data-primary-project');previous.removeAttribute('id');previous.alt='';previous.className='hero-previous-image';
       previous.style.cssText=`position:absolute;inset:0;width:100%;height:100%;object-fit:${gallery[heroSelected].medium==='drawing'?'contain':'cover'};pointer-events:none;z-index:1`;
       heroLink.append(previous);
     }
     heroSelected=nextIndex;
+    // The original responsive candidates only apply to the opening image.
+    heroImage.removeAttribute('srcset');heroImage.removeAttribute('sizes');
     heroImage.src=item.src;heroImage.alt=item.caption;heroImage.width=item.width;heroImage.height=item.height;
     heroImage.style.objectFit=item.medium==='drawing'?'contain':'cover';
     heroFigure.classList.toggle('is-drawing',item.medium==='drawing');
@@ -355,12 +374,18 @@ mediaButtons.forEach(button=>button.addEventListener('click',()=>{
 }));
 dialog.addEventListener('keydown',event=>{
   if(event.key==='Tab'){
-    const controls=[...dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])')];
+    const controls=[...dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled]):not([hidden])')];
     const first=controls[0],last=controls[controls.length-1];
     if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
     else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
   }
-  if(event.key==='ArrowRight' || event.key==='ArrowLeft'){event.preventDefault();void show(requested+(event.key==='ArrowRight'?1:-1));}
+  if (zoomed && event.key.startsWith('Arrow')) {
+    event.preventDefault();
+    panTo(pan.x+(event.key==='ArrowLeft'?80:event.key==='ArrowRight'?-80:0),
+      pan.y+(event.key==='ArrowUp'?80:event.key==='ArrowDown'?-80:0));
+    return;
+  }
+  if(gallery.length>1 && (event.key==='ArrowRight' || event.key==='ArrowLeft')){event.preventDefault();void show(requested+(event.key==='ArrowRight'?1:-1));}
 });
 zoomButton.addEventListener('click',()=>setZoom(!zoomed));
 stage.addEventListener('dblclick',()=>setZoom(!zoomed));
@@ -371,14 +396,11 @@ stage.addEventListener('pointerdown',event=>{
 });
 stage.addEventListener('pointermove',event=>{
   if(!pointer || !zoomed) return;
-  const scale=Math.min(stage.clientWidth/picture.naturalWidth,stage.clientHeight/picture.naturalHeight);
-  const limitX=Math.max(0,(picture.naturalWidth*scale*2-stage.clientWidth)/2);
-  const limitY=Math.max(0,(picture.naturalHeight*scale*2-stage.clientHeight)/2);
-  pan.x=Math.max(-limitX,Math.min(limitX,pointer.originX+event.clientX-pointer.x));
-  pan.y=Math.max(-limitY,Math.min(limitY,pointer.originY+event.clientY-pointer.y));transform();
+  if (pointer.id !== event.pointerId) return;
+  panTo(pointer.originX+event.clientX-pointer.x,pointer.originY+event.clientY-pointer.y);
 });
 const release = (event:PointerEvent) => {
-  if(pointer && !zoomed && event.type!=='pointercancel'){
+  if(gallery.length>1 && pointer && !zoomed && event.type!=='pointercancel'){
     const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
     if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.8) void show(requested+(dx<0?1:-1));
   }

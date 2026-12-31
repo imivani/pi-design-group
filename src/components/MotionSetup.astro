@@ -1,22 +1,27 @@
 ---
 import '../styles/page-entrance.css';
 import { projects, projectPath } from '../data/projects';
-import { projectDetails } from '../data/project-details';
+interface Props { readyAt?: string }
+const { readyAt } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const asset = (path:string) => base + path.replace(/^\//, '');
-const transitionProjects = projects.map(project => {
-  const opening = projectDetails(project).gallery[0];
-  return { id:project.id, path:projectPath(project,base).replace(/\/$/,''), card:asset(project.image), opening:asset(opening.src), photograph:project.imageKind==='photograph' && opening.medium==='photograph' };
-});
+// The public cover is also the opening image. verify-build checks this
+// invariant for every project, including drawings and renderings.
+const transitionProjects = projects.map(project => ({
+  id: project.id, path: projectPath(project,base).replace(/\/$/,''), opening: asset(project.image)
+}));
 const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'');
 ---
 <!-- The navigation opt-in must exist before an early destination reveal,
      including a cold production stylesheet load. -->
 <style is:inline>@view-transition{navigation:auto}</style>
-{isHomepage && <link rel="expect" blocking="render" href="#hero-title" />}
+<!-- Wait for the opening markup before a browser snapshots a streamed page.
+     This does not hold back first paint for photographs or a network request. -->
+{(readyAt || isHomepage) && <link rel="expect" blocking="render" href={'#' + (readyAt || 'hero-title')} />}
 <script is:inline define:vars={{ transitionProjects, base }}>
   (() => {
     const root = document.documentElement;
+    root.dataset.js = '';
     const normalizedPath = path => path.replace(/\/$/, '') || '/';
     const currentProject = transitionProjects.find(project => project.path === normalizedPath(location.pathname));
     const navigation = performance.getEntriesByType('navigation')[0];
@@ -25,13 +30,16 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
     try { choice = localStorage.getItem('pi-motion') || 'system'; } catch {}
     root.dataset.motion = choice === 'off' ? 'off' : choice === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
     // Inner pages that open with the gradual page entrance and return home with the hero fade.
-    const entrancePages = ['about','contact','approach','services','privacy'];
+    const entrancePages = ['about','contact','approach','services','privacy','projects'];
     const isEntrancePage = path => entrancePages.some(page => path === normalizedPath(base + page) || path.startsWith(normalizedPath(base + page) + '/'));
     if (isEntrancePage(normalizedPath(location.pathname)) && !returning && root.dataset.motion === 'full') {
       root.dataset.pageEntrance = 'active';
-      const settleEntrance = () => delete root.dataset.pageEntrance;
-      document.addEventListener('animationend', event => { if (event.animationName === 'pi-page-arrive' && event.target.matches('.about-opening-photo,.inquiry-media,[data-arrive-last]')) settleEntrance(); });
-      setTimeout(settleEntrance, 3200);
+      const settleEntrance = () => {
+        delete root.dataset.pageEntrance;
+        delete root.dataset.nativeEntrance;
+      };
+      document.addEventListener('animationend', event => { if (event.animationName === 'pi-page-arrive' && event.target.matches('.inquiry-media,[data-arrive-last]')) settleEntrance(); });
+      setTimeout(settleEntrance, 1000);
       document.addEventListener('pi:motion', settleEntrance, {once:true});
       window.addEventListener('pagehide', settleEntrance, {once:true});
       window.addEventListener('beforeprint', settleEntrance, {once:true});
@@ -41,6 +49,9 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
     const fresh = !!currentProject && root.dataset.motion === 'full' && !returning && (!location.hash || location.hash === '#main');
     window.__piProjectArrival = { fresh, native:null };
     const homePath = normalizedPath(base);
+    const archivePath = normalizedPath(base + 'projects/');
+    const isProjectImage = (project, source) => source === project.opening ||
+      [240,800,1280].some(size => source === base + 'media/previews/' + project.id + '-' + size + '.webp');
     const home = normalizedPath(location.pathname) === homePath;
     const isHomeReturnSource = path => transitionProjects.some(project => project.path === path) || isEntrancePage(path);
     let homeEntry;
@@ -85,7 +96,7 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
           root.dataset.projectArrival = 'skipped';
           root.dataset.projectPhotoArrival = 'visible';
         }
-      }, 1500);
+      }, 670);
     }
     const clearNames = () => document.querySelectorAll('[data-pi-transition]').forEach(element => {
       element.style.removeProperty('view-transition-name');
@@ -110,7 +121,8 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
           const saved = JSON.parse(sessionStorage.getItem('pi-project-return') || 'null');
           const destination = saved && new URL(saved.url, location.origin);
           const homepage = new URL(back.href);
-          if (destination && destination.origin === location.origin && homepage.origin === location.origin && normalizedPath(destination.pathname) === homePath && normalizedPath(homepage.pathname) === homePath) {
+          if (saved?.id === currentProject.id && destination && destination.origin === location.origin && homepage.origin === location.origin && [archivePath,homePath].includes(normalizedPath(destination.pathname)) && [archivePath,homePath].includes(normalizedPath(homepage.pathname))) {
+            if (normalizedPath(destination.pathname) === homePath) destination.hash = 'projects';
             back.href = destination.href;
             sessionStorage.setItem('pi-project-resume', 'true');
           }
@@ -135,10 +147,15 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
       const url = new URL(link.href);
       if (url.origin !== location.origin) return;
       clearNames();
-      try { sessionStorage.removeItem('pi-photo-transition'); sessionStorage.removeItem('pi-home-return'); } catch {}
+      try {
+        sessionStorage.removeItem('pi-photo-transition');
+        sessionStorage.removeItem('pi-home-return');
+        if (!link.closest('#project-collection')) sessionStorage.removeItem('pi-project-return');
+      } catch {}
       const project = transitionProjects.find(project => project.id === link.dataset.projectCard && project.path === normalizedPath(url.pathname));
-      if (root.dataset.motion !== 'full' || !project?.photograph || url.hash) return;
+      if (root.dataset.motion !== 'full' || !project || url.hash) return;
       let image = link.querySelector('img:not([data-preview-outgoing])');
+      if (!image && link.id === 'inquiry-photo-link') image = document.querySelector('#inquiry-photo');
       // Text-only catalogue choices may use the adjacent preview, but only if
       // that preview is already showing this exact project's opening scene.
       if (!image && link.matches('[data-catalogue-project]')) {
@@ -147,8 +164,9 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
       }
       if (!visibleImage(image)) return;
       const source = new URL(image.currentSrc || image.src).pathname;
-      if (source !== project.card && source !== project.opening) return;
-      name(image, 'project-photo');
+      if (!isProjectImage(project, source)) return;
+      // Keep portrait thumbnails in the outgoing page. Only the new photograph
+      // gets a transition name, so its crop never stretches between aspect ratios.
       try { sessionStorage.setItem('pi-photo-transition', JSON.stringify({ path:project.path, id:project.id, source, at:Date.now() })); } catch {}
     });
     window.addEventListener('pagereveal', event => {
@@ -175,7 +193,13 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
       }
       const image = document.querySelector('[data-primary-project]');
       const isOpeningImage = image?.closest('[data-gallery-index]')?.dataset.galleryIndex === '0';
-      const matching = fresh && currentProject?.photograph && entry && Date.now()-entry.at<15000 && entry.path===currentProject.path && entry.id===currentProject.id && (entry.source===currentProject.card || entry.source===currentProject.opening) && isOpeningImage && image.dataset.primaryProject===currentProject.id && new URL(image.src).pathname===currentProject.opening;
+      const matching = fresh && currentProject && entry && Date.now()-entry.at<15000 && entry.path===currentProject.path && entry.id===currentProject.id && isProjectImage(currentProject,entry.source) && isOpeningImage && image.dataset.primaryProject===currentProject.id && new URL(image.src).pathname===currentProject.opening;
+      if (!currentProject && !home && !returning && !location.hash && root.dataset.motion === 'full') {
+        // Let the previous heading clear before the next one appears.
+        if (root.dataset.pageEntrance === 'active') root.dataset.nativeEntrance = '';
+        transition.finished.finally(clearNames).catch(() => {});
+        return;
+      }
       if (root.dataset.motion !== 'full' || !matching) {
         transition.skipTransition();
         window.__piProjectArrival.native = null;
@@ -202,7 +226,7 @@ const isHomepage = Astro.url.pathname.replace(/\/$/,'') === base.replace(/\/$/,'
 <!-- Vercel Web Analytics: cookieless page-view counts. Skipped on local previews;
      starts reporting once Analytics is enabled for the project in Vercel. -->
 <script is:inline>
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+  if (location.hostname.endsWith('.vercel.app') || /(^|\.)pidesigngroup\.ca$/.test(location.hostname)) {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const insights = document.createElement('script');
     insights.defer = true; insights.src = '/_vercel/insights/script.js';

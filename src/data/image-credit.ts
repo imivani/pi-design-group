@@ -1,11 +1,11 @@
 import type { Project } from './projects';
 
-// Architecture firms come from the existing portfolio; unnamed firms stay unnamed.
+// The drawings identify the architect. They do not identify a separate visualisation studio.
 export function renderingCredit(project: Project, plural = false): string {
-  const architect = project.credit?.replace(/^Architecture by /, '').trim();
-  return `${plural ? 'Renderings' : 'Rendering'} by ${architect || 'project architect'}`;
+  const label = plural ? 'Renderings' : 'Rendering';
+  return project.credit ? `${label} · ${project.credit}` : label;
 }
 
 export function imageLabel(image: { medium: string; attribution?: string }): string {
-  return image.medium === 'rendering' ? image.attribution || 'Rendering by project architect' : image.medium === 'drawing' ? 'Drawing' : '';
+  return image.medium === 'rendering' ? image.attribution || 'Rendering' : image.medium === 'drawing' ? 'Drawing' : '';
 }

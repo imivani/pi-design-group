@@ -9,17 +9,16 @@ test.beforeEach(async ({ page }) => {
 
 test('complete catalogue and correct project destinations are rendered before filtering', async ({ page, request }) => {
   test.setTimeout(60000);
-  await expect(page.locator('.project-entry')).toHaveCount(30);
-  expect(new Set(projects.map(project => project.url)).size).toBe(30);
-  const links = await page.locator('.project-entry').evaluateAll(entries => entries.map(entry => ({
+  await page.locator('.hero .outline-button').click();
+  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page.locator('.archive-item')).toHaveCount(57);
+  expect(new Set(projects.map(project => project.path)).size).toBe(57);
+  const links = await page.locator('.archive-item').evaluateAll(entries => entries.map(entry => ({
     id: (entry as HTMLElement).dataset.project,
     href: entry.querySelector('a')?.getAttribute('href'),
   })));
-  // Photographed work leads the archive; renderings and drawings follow in their original order.
-  const ordered = [...projects].sort((a, b) => Number(a.imageKind !== 'photograph') - Number(b.imageKind !== 'photograph'));
-  expect(links).toEqual(ordered.map(project => ({ id: project.id, href: projectPath(project) })));
-  // Verify every page and cover in small independent batches. This catalogue
-  // check should not time out merely from 54 sequential development requests.
+  expect(links.slice(0,3).map(link => link.id)).toEqual(['crestmont-west','william-street','seton-crossing']);
+  expect(links.sort((a,b)=>a.id!.localeCompare(b.id!))).toEqual(projects.map(project => ({ id: project.id, href: projectPath(project) })).sort((a,b)=>a.id.localeCompare(b.id)));
   for (let offset = 0; offset < projects.length; offset += 3) {
     const results = await Promise.all(projects.slice(offset, offset + 3).map(async project => {
       const [destination, cover] = await Promise.all([request.get(projectPath(project)), request.get(project.image)]);
@@ -31,38 +30,40 @@ test('complete catalogue and correct project destinations are rendered before fi
       expect(cover.headers()['content-type']).toContain('image/webp');
     }
   }
-  await expect(page.locator('.project-link').filter({ hasText: 'Summit 77 Apartments' })).toHaveAttribute('href', '/summit77apartments');
-  await expect(page.locator('a[href="mailto:peter@pidesigngroup.ca"]')).toHaveCount(2);
+  await expect(page.locator('.archive-link').filter({ hasText: 'Summit 77 Apartments' })).toHaveAttribute('href', '/summit77apartments/');
+  await expect(page.locator('#mobile-navigation a[href="mailto:peter@pidesigngroup.ca"]')).toHaveCount(1);
 });
 
 test('filters, search, no results, reset and grid/index preserve the chosen state', async ({ page }) => {
+  await page.goto('/projects/');
   await page.locator('[data-filter="commercial"]').click();
-  await expect(page.locator('.project-entry:visible')).toHaveCount(3);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(10);
   await page.locator('#project-search').fill('seton');
-  await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(3);
   await page.locator('button[data-view="index"]').click();
   await expect(page.locator('#project-collection')).toHaveAttribute('data-view', 'index');
   await expect(page.locator('#project-search')).toHaveValue('seton');
   await page.reload();
-  await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(3);
   await expect(page.locator('#project-collection')).toHaveAttribute('data-view', 'index');
   await page.locator('#project-search').fill('does-not-exist');
   await expect(page.locator('#project-empty')).toBeVisible();
-  await expect(page.locator('#project-count')).toHaveText('0 of 30 entries');
+  await expect(page.locator('#project-count')).toHaveText('0 projects');
   await page.locator('#reset-projects').click();
-  await expect(page.locator('.project-entry:visible')).toHaveCount(30);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(57);
   await expect(page.locator('#project-search')).toBeFocused();
   await expect(page.locator('#project-collection')).toHaveAttribute('data-view', 'index');
 });
 
 test('project search tolerates apostrophe styles and browser back restores catalogue state', async ({ page }) => {
+  await page.goto('/projects/');
   await page.locator('#project-search').fill("D'Arcy");
-  await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(3);
   await page.locator('button[data-view="index"]').click();
-  await page.locator('footer a[href="/contact"]').click();
+  await page.locator('footer a[href^="/contact"]').click();
   await page.goBack();
   await expect(page.locator('#project-search')).toHaveValue("D'Arcy");
-  await expect(page.locator('.project-entry:visible')).toHaveCount(2);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(3);
   await expect(page.locator('#project-collection')).toHaveAttribute('data-view', 'index');
 });
 
@@ -71,7 +72,7 @@ test('three service photos remain visible, newest expansion wins and keyboard wo
   await page.locator('#tab-commercial').click();
   await expect(page.locator('#service-commercial')).toBeVisible();
   await expect(page.locator('#service-multifamily')).toBeHidden();
-  await expect(page.locator('#service-commercial')).toContainText('shops');
+  await expect(page.locator('#service-commercial')).toContainText('shopfronts');
   for (const id of ['parks', 'multifamily', 'commercial', 'parks']) {
     await page.locator('#tab-' + id).dispatchEvent('click');
     await page.waitForTimeout(60);
@@ -94,14 +95,14 @@ test('service image failure preserves readable content and other photographs', a
   await page.locator('#services').scrollIntoViewIfNeeded();
   await page.locator('#tab-commercial').click();
   await expect(page.locator('#service-commercial')).toContainText('Photograph unavailable');
-  await expect(page.locator('#service-commercial')).toContainText('shops');
+  await expect(page.locator('#service-commercial')).toContainText('shopfronts');
   await expect(page.locator('[data-service-panel="multifamily"] img')).toBeVisible();
 });
 
 test('hero has no playback button and background video follows visibility and saved motion preference', async ({ page }) => {
   await expect.poll(() => page.locator('#hero-video').evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
   await expect(page.locator('#video-toggle')).toHaveCount(0);
-  await page.locator('#projects').scrollIntoViewIfNeeded();
+  await page.locator('#why').scrollIntoViewIfNeeded();
   await expect(page.locator('#hero-video')).toHaveJSProperty('paused', true);
   await page.locator('#hero').scrollIntoViewIfNeeded();
   await expect(page.locator('#hero-video')).toHaveJSProperty('paused', false);
@@ -143,8 +144,9 @@ test('blocked browser storage cannot prevent the page controls from starting', a
   });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-enhanced', 'true');
+  await page.goto('/projects/');
   await page.locator('[data-filter="single-homes"]').click();
-  await expect(page.locator('.project-entry:visible')).toHaveCount(projects.filter(project => project.category === 'single-homes').length);
+  await expect(page.locator('.archive-item:visible')).toHaveCount(projects.filter(project => project.category === 'single-homes').length);
 });
 
 test('all images render and page has no serious accessibility violations', async ({ page }) => {
@@ -163,21 +165,23 @@ for (const width of [320,390,768,1024,1440,1920]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
     await page.reload();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const columns = await page.locator('#project-collection').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(width < 640 ? 1 : width < 1024 ? 2 : 3);
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
+    await page.goto('/projects/');
+    const columns = await page.locator('#project-collection').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(columns).toBe(width < 680 ? 1 : width < 1024 ? 2 : 3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
-test('without JavaScript, hero content and all project links remain usable', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled:false, viewport:{width:1440,height:1000} });
+test('without JavaScript, hero content and all project links remain usable', async ({ browser,baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled:false, viewport:{width:1440,height:1000} });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4321');
+  await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
-  await expect(page.locator('.project-entry')).toHaveCount(30);
-  await expect(page.locator('.project-controls')).toBeHidden();
   await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
+  await page.locator('.hero .outline-button').click();
+  await expect(page.locator('.archive-item')).toHaveCount(57);
+  await expect(page.locator('.archive-controls')).toBeHidden();
   await context.close();
 });

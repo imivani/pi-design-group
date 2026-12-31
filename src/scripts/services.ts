@@ -1,6 +1,5 @@
-import { root, setupImageErrors } from './motion';
-import { revealOnView } from './spring';
+import { root, setupImageErrors, setupReveals } from './motion';
 
 root.dataset.enhanced = 'true';
 setupImageErrors();
-revealOnView();
+setupReveals();

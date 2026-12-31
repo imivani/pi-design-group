@@ -1,7 +1,8 @@
 ---
 import { renderingCredit } from '../data/image-credit';
 import { Search, ChevronDown, ArrowLeft, ArrowRight, Menu, X, Building, Store, Trees } from '@lucide/astro';
-import { projects, projectPath } from '../data/projects';
+import { preview } from '../data/previews';
+import { projects, projectPath, archivePath } from '../data/projects';
 import { services as serviceData, servicePath } from '../data/services';
 import { archiveCategories } from '../data/categories';
 import SearchDialog from './SearchDialog.astro';
@@ -13,12 +14,12 @@ const { homepage = false, darkHero = false } = Astro.props;
 const contactLink = import.meta.env.BASE_URL + 'contact';
 const isContact = Astro.url.pathname.replace(/\/$/, '') === contactLink;
 const homeLink = (id: string) => `${homepage ? '' : import.meta.env.BASE_URL}#${id}`;
-const categoryLink = (id: string) => homepage ? '#projects' : `${import.meta.env.BASE_URL}${id === 'all' ? '' : '?category=' + id}#projects`;
-const projectPreviews = ['darcy', 'redstone', 'seton-crossing'].map((id) =>
+const categoryLink = (id: string) => archivePath(import.meta.env.BASE_URL, id);
+const projectPreviews = ['crestmont-west', 'darcy', 'seton-crossing'].map((id) =>
   projects.find((project) => project.id === id),
 ).filter(Boolean);
 const categories = [
-  { id: 'all', label: 'Project Archive' },
+  { id: 'all', label: 'All Projects' },
   ...archiveCategories,
 ];
 const catalogue = [...projects].sort((a, b) => a.name.localeCompare(b.name));
@@ -32,18 +33,18 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
   <div class="frame site-header__inner">
     <a class="site-wordmark" href={homeLink('hero')} aria-label="Pi Design Group, home">Pi Design Group</a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a class="nav-link" href={import.meta.env.BASE_URL + 'about'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'about' ? 'page' : undefined}>About</a>
-      <a class="nav-link" href={import.meta.env.BASE_URL + 'approach'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'approach' ? 'page' : undefined}>Our Approach</a>
-      <button class="nav-link nav-trigger" type="button" data-menu-trigger="projects" aria-expanded="false" aria-controls="projects-navigation">
+      <button class="nav-link nav-trigger" type="button" data-menu-trigger="projects" aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'projects' ? 'page' : undefined} aria-expanded="false" aria-controls="projects-navigation">
         Projects <ChevronDown size={13} stroke-width={1.5} aria-hidden="true" />
       </button>
-      <button class="nav-link nav-trigger" type="button" data-menu-trigger="services" aria-expanded="false" aria-controls="services-navigation">
+      <button class="nav-link nav-trigger" type="button" data-menu-trigger="services" aria-current={Astro.url.pathname.startsWith(import.meta.env.BASE_URL + 'services')?'page':undefined} aria-expanded="false" aria-controls="services-navigation">
         Services <ChevronDown size={13} stroke-width={1.5} aria-hidden="true" />
       </button>
-      <a class="nav-link" href={contactLink} data-contact-link aria-current={isContact ? 'page' : undefined}>Contact</a>
+      <a class="nav-link" href={import.meta.env.BASE_URL + 'about/'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'about' ? 'page' : undefined}>About</a>
+      <a class="nav-link" href={import.meta.env.BASE_URL + 'approach/'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'approach' ? 'page' : undefined}>Our Approach</a>
+      <a class="nav-link" href={contactLink + '/'} data-contact-link aria-current={isContact ? 'page' : undefined}>Contact</a>
     </nav>
     <div class="site-header__utilities">
-      <a class="header-search icon-button" href={homeLink('projects')} data-project-search aria-label="Search projects">
+      <a class="header-search icon-button" href={categoryLink('all')} data-project-search aria-label="Search projects">
         <Search size={20} stroke-width={1.5} aria-hidden="true" />
       </a>
       <button class="mobile-menu-button icon-button" type="button" aria-haspopup="dialog" aria-controls="mobile-navigation" aria-expanded="false">
@@ -53,23 +54,28 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
   </div>
 </header>
 
+<div class="nav-bridge" aria-hidden="true"></div>
 <div class="nav-surface" id="desktop-navigation" data-open="false" data-menu="projects" aria-hidden="true" inert>
   <div class="nav-pane nav-pane--projects" id="projects-navigation" data-menu-pane="projects" data-catalogue-open="false" role="region" aria-label="Projects" aria-hidden="true" inert>
    <div class="project-menu-overview" id="project-menu-overview">
     <nav class="project-menu-rail" aria-label="Project categories">
-      <button class="project-menu-category project-menu-category--all" type="button" data-catalogue-open aria-expanded="false" aria-controls="project-menu-catalogue"><span>All Projects <small>{projects.length}</small></span><ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></button>
       {categories.map((category) => (
         <a class="project-menu-category" href={categoryLink(category.id)} data-project-category={category.id}>
           <span>{category.label}</span>{category.id === 'all' && <ArrowRight size={16} stroke-width={1.25} aria-hidden="true" />}
         </a>
       ))}
+      <button class="project-menu-category project-menu-category--all" type="button" data-catalogue-open aria-expanded="false" aria-controls="project-menu-catalogue"><span>Project Index <small>{projects.length}</small></span><ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></button>
     </nav>
-    <div class="project-menu-previews">
+    <div class="project-menu-previews" data-category="all">
       {projectPreviews.map((project) => project && (
         <a class="project-menu-preview" href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}>
-          <img src={asset(project.image)} alt={project.alt} width="500" height="400" loading="lazy" decoding="async" />
+          <div class="project-menu-photo">
+            <img src={preview(project)} alt={project.alt} data-kind={project.imageKind} width="500" height="400" loading="lazy" decoding="async" />
+            <span class="menu-preview-type" hidden></span>
+            <span class="menu-preview-action" aria-hidden="true">View Project <ArrowRight size={17} stroke-width={1.4} /></span>
+          </div>
           <div class="project-menu-preview__caption">
-            <div><span class="project-menu-preview__name">{project.name}</span>{project.location && <span class="project-menu-preview__place">{project.location}</span>}</div>
+            <div><span class="project-menu-preview__name">{project.name}</span><span class="project-menu-preview__place">{project.location || project.type}</span></div>
             <ArrowRight size={16} stroke-width={1.25} aria-hidden="true" />
           </div>
         </a>
@@ -80,14 +86,14 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
      <div class="catalogue-heading">
        <button class="catalogue-back" type="button" data-catalogue-back><ArrowLeft size={17} stroke-width={1.5} aria-hidden="true" /><span>Overview</span></button>
        <h2>All Projects <span>{projects.length}</span></h2>
-       <a href={categoryLink('all')} data-project-category="all">View the Archive <ArrowRight size={16} stroke-width={1.5} aria-hidden="true" /></a>
+       <a href={categoryLink('all')} data-project-category="all">All Projects <ArrowRight size={16} stroke-width={1.5} aria-hidden="true" /></a>
      </div>
      <div class="catalogue-layout">
        <nav class="catalogue-links" aria-label="All projects">
-         {catalogue.map((project) => <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id} data-catalogue-project={project.id} data-preview-src={asset(project.image)} data-preview-alt={project.alt} data-preview-place={project.location || project.type} data-preview-kind={project.imageKind} data-preview-credit={project.imageKind === 'rendering' ? renderingCredit(project) : undefined} data-active={project.id === initialPreview.id ? 'true' : 'false'}><span>{project.name}</span><ArrowRight size={14} stroke-width={1.5} aria-hidden="true" /></a>)}
+         {catalogue.map((project) => <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id} data-catalogue-project={project.id} data-preview-category={project.category} data-preview-src={preview(project)} data-preview-alt={project.alt} data-preview-place={project.location || project.type} data-preview-kind={project.imageKind} data-preview-credit={project.imageKind === 'rendering' ? renderingCredit(project) : undefined} data-active={project.id === initialPreview.id ? 'true' : 'false'}><span>{project.name}</span><ArrowRight size={14} stroke-width={1.5} aria-hidden="true" /></a>)}
        </nav>
        <a class="catalogue-preview" href={projectPath(initialPreview, import.meta.env.BASE_URL)} data-project-card={initialPreview.id} data-catalogue-preview-link>
-         <div class="catalogue-preview__image"><img src={asset(initialPreview.image)} alt={initialPreview.alt} width="640" height="540" loading="lazy" decoding="async" data-catalogue-preview-image /><span data-catalogue-preview-kind hidden></span></div>
+         <div class="catalogue-preview__image"><img src={preview(initialPreview)} alt={initialPreview.alt} width="640" height="540" loading="lazy" decoding="async" data-catalogue-preview-image /><span data-catalogue-preview-kind hidden></span></div>
          <div class="catalogue-preview__caption"><span data-catalogue-preview-name>{initialPreview.name}</span><ArrowRight size={18} stroke-width={1.5} aria-hidden="true" /></div>
          <p data-catalogue-preview-place>{initialPreview.location}</p>
        </a>
@@ -118,18 +124,16 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
     <button class="icon-button" type="button" data-mobile-close aria-label="Close navigation"><X size={23} stroke-width={1.5} aria-hidden="true" /></button>
   </div>
   <nav class="mobile-navigation__links" aria-label="Main navigation">
-    <a class="mobile-direct-link" href={import.meta.env.BASE_URL + 'about'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'about' ? 'page' : undefined}>About</a>
-    <a class="mobile-direct-link" href={import.meta.env.BASE_URL + 'approach'}>Our Approach</a>
     <div class="mobile-disclosure">
       <button class="mobile-direct-link" type="button" data-mobile-disclosure="mobile-project-links" aria-controls="mobile-project-links" aria-expanded="false">Projects <ChevronDown size={19} stroke-width={1.5} aria-hidden="true" /></button>
       <div class="mobile-disclosure__body" id="mobile-project-links" inert aria-hidden="true">
         <div class="mobile-disclosure__content">
           <div class="mobile-project-shortcuts" aria-label="Featured projects">
-            {projectPreviews.map(project => project && <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}><img src={asset(project.image)} alt="" width="160" height="120" loading="lazy" /><span>{project.name}</span><ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a>)}
+            {projectPreviews.map(project => project && <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}><img src={preview(project,240)} alt="" width="160" height="120" loading="lazy" /><span>{project.name}</span><ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a>)}
           </div>
-          <button class="mobile-catalogue-toggle" type="button" data-mobile-disclosure="mobile-project-catalogue" aria-controls="mobile-project-catalogue" aria-expanded="false">All Projects <span>{projects.length}</span><ChevronDown size={17} stroke-width={1.5} aria-hidden="true" /></button>
-          <div class="mobile-disclosure__body" id="mobile-project-catalogue" inert aria-hidden="true"><nav class="mobile-catalogue-links" aria-label="All projects">{catalogue.map((project) => <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}>{project.name}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}</nav></div>
           {categories.map((category) => <a href={categoryLink(category.id)} data-project-category={category.id}>{category.label}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}
+          <button class="mobile-catalogue-toggle" type="button" data-mobile-disclosure="mobile-project-catalogue" aria-controls="mobile-project-catalogue" aria-expanded="false">Project Index <span>{projects.length}</span><ChevronDown size={17} stroke-width={1.5} aria-hidden="true" /></button>
+          <div class="mobile-disclosure__body" id="mobile-project-catalogue" inert aria-hidden="true"><nav class="mobile-catalogue-links" aria-label="All projects">{catalogue.map((project) => <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}>{project.name}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}</nav></div>
         </div>
       </div>
     </div>
@@ -141,8 +145,10 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
         </div>
       </div>
     </div>
-    <a class="mobile-direct-link" href={contactLink} aria-current={isContact ? 'page' : undefined}>Contact</a>
-    <a class="mobile-direct-link mobile-navigation__search" href={homeLink('projects')} data-project-search>Search Projects <Search size={21} stroke-width={1.5} aria-hidden="true" /></a>
+    <a class="mobile-direct-link" href={import.meta.env.BASE_URL + 'about/'} aria-current={Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL + 'about' ? 'page' : undefined}>About</a>
+    <a class="mobile-direct-link" href={import.meta.env.BASE_URL + 'approach/'}>Our Approach</a>
+    <a class="mobile-direct-link" href={contactLink + '/'} aria-current={isContact ? 'page' : undefined}>Contact</a>
+    <a class="mobile-direct-link mobile-navigation__search" href={categoryLink('all')} data-project-search>Search Projects <Search size={21} stroke-width={1.5} aria-hidden="true" /></a>
   </nav>
   <div class="mobile-navigation__contact">
     <a href="mailto:peter@pidesigngroup.ca">peter@pidesigngroup.ca</a>

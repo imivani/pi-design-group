@@ -6,10 +6,10 @@ export const write = (key: string, value: string, kind: 'local' | 'session' = 'l
 const activeAnimations = new Set<Animation>();
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function animate(element: Element, keyframes: Keyframe[], duration = 320, easing = 'cubic-bezier(.22,1,.36,1)') {
+export function animate(element: Element, keyframes: Keyframe[], duration = 320, easing = 'cubic-bezier(.22,1,.36,1)', delay = 0) {
   if (mode() === 'off') return null;
   const frames = mode() === 'reduced' ? keyframes.map(({ opacity }) => ({ opacity })) : keyframes;
-  const animation = element.animate(frames, { duration: mode() === 'reduced' ? 100 : duration, easing });
+  const animation = element.animate(frames, { duration: mode() === 'reduced' ? 100 : duration, easing, delay: mode() === 'full' ? delay : 0, fill: 'backwards' });
   activeAnimations.add(animation);
   animation.finished.catch(() => {}).finally(() => activeAnimations.delete(animation));
   return animation;
@@ -28,71 +28,80 @@ if (motionSelect) {
   reducedQuery.addEventListener('change', applyMotion);
 }
 
-// P086: the document is visible first. Only offscreen groups are enhanced.
-export function setupReveals() {
-  const seen = new WeakSet<HTMLElement>();
-  const groups = new Map<HTMLElement, { elements: HTMLElement[]; duration: number }>();
+// Start when an element actually enters the viewport. Each group has one
+// observer and its own teardown so filtering cannot leave a row transparent.
+export function watchReveals(elements: HTMLElement[], options: {
+  includeVisible?: boolean; duration?: number; delay?: (index: number) => number;
+} = {}) {
+  const pending = new Map<HTMLElement, number>();
   const running = new Map<HTMLElement, Animation>();
-  const returning = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'back_forward';
   const finish = (element: HTMLElement) => {
-    running.get(element)?.cancel(); running.delete(element);
-    element.dataset.revealState = 'done'; seen.add(element);
-  };
-  const reveal = (target: HTMLElement, immediate = false) => {
-    const group = groups.get(target);
-    if (!group) return;
-    observer.unobserve(target); groups.delete(target);
-    for (const element of group.elements) {
-      if (seen.has(element)) continue;
-      seen.add(element);
-      if (immediate || mode() !== 'full' || document.hidden) { finish(element); continue; }
-      element.dataset.revealState = 'running';
-      const animation = animate(element, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], group.duration * 2, 'cubic-bezier(.4,0,.2,1)');
-      if (!animation) { finish(element); continue; }
-      running.set(element, animation);
-      void animation.finished.then(() => { if (running.get(element) === animation) { running.delete(element); element.dataset.revealState = 'done'; } }).catch(() => {});
-    }
+    observer.unobserve(element);
+    pending.delete(element);
+    running.get(element)?.cancel();
+    running.delete(element);
+    element.dataset.revealState = 'done';
   };
   const observer = new IntersectionObserver(items => {
-    for (const item of items) if (item.isIntersecting) reveal(item.target as HTMLElement);
-  }, { threshold: 0, rootMargin: '0px 0px -5% 0px' });
-  const prepare = (elements: HTMLElement[], duration: number) => {
-    const unseen = elements.filter(element => !seen.has(element));
-    if (!unseen.length) return;
-    if (mode() !== 'full' || returning || unseen[0].getBoundingClientRect().top < innerHeight) { unseen.forEach(finish); return; }
-    const target = unseen[0];
-    groups.set(target, { elements: unseen, duration });
-    observer.observe(target);
-    unseen.forEach(element => { element.dataset.revealState = 'pending'; });
-  };
-  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(element => prepare([element], 520));
-  const refreshRows = (collection: HTMLElement, entries: HTMLElement[]) => {
-    for (const [target, group] of groups) {
-      if (!collection.contains(target)) continue;
-      observer.unobserve(target); groups.delete(target);
-      group.elements.forEach(element => { delete element.dataset.revealState; });
+    for (const item of items) {
+      const el = item.target as HTMLElement;
+      const delay = pending.get(el);
+      if (delay === undefined || !item.isIntersecting) continue;
+      if (mode() !== 'full' || document.hidden || el.matches(':focus-within')) { finish(el); continue; }
+      observer.unobserve(el);
+      pending.delete(el);
+      el.dataset.revealState = 'running';
+      const frames = el.dataset.reveal === 'fade'
+        ? [{opacity:0},{opacity:1}]
+        : [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }];
+      const animation = animate(el, frames, options.duration ?? 520, 'cubic-bezier(.2,.7,.25,1)', delay);
+      if (!animation) { finish(el); continue; }
+      running.set(el, animation);
+      void animation.finished.then(() => {
+        if (running.get(el) === animation) finish(el);
+      }).catch(() => {});
     }
-    entries.forEach(element => { if (running.has(element)) finish(element); });
-    if (collection.dataset.view === 'index') { entries.forEach(finish); return; }
-    const rows = new Map<number, HTMLElement[]>();
-    for (const element of entries.filter(item => !item.hidden)) {
-      const top = element.offsetTop;
-      rows.set(top, [...(rows.get(top) || []), element]);
-    }
-    rows.forEach(elements => prepare(elements, 480));
-  };
-  const settle = () => {
-    for (const target of [...groups.keys()]) reveal(target, true);
-    for (const element of [...running.keys()]) finish(element);
-  };
-  document.addEventListener('focusin', event => {
-    for (const [target, group] of groups) if (group.elements.some(element => element.contains(event.target as Node))) reveal(target, true);
-    for (const element of [...running.keys()]) if (element.contains(event.target as Node)) finish(element);
+  }, { rootMargin: '0px 0px -18px 0px' });
+
+  const returning = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'back_forward';
+  const shouldAnimate = mode() === 'full' && !returning;
+  // Read all positions before changing any style.
+  const visible = !options.includeVisible && shouldAnimate
+    ? elements.map(el => el.getBoundingClientRect().top < innerHeight - 18) : [];
+  elements.forEach((el,i) => {
+    if (!shouldAnimate || visible[i]) { finish(el); return; }
+    pending.set(el, options.delay?.(i) ?? Number(el.dataset.revealDelay || 0));
+    el.dataset.revealState = 'pending';
+    observer.observe(el);
   });
-  document.addEventListener('pi:motion', () => { if (mode() !== 'full') settle(); });
+
+  const settle = () => {
+    for (const el of [...pending.keys(), ...running.keys()]) finish(el);
+    observer.disconnect();
+    document.removeEventListener('focusin', interact);
+    document.removeEventListener('pointerdown', interact, true);
+    document.removeEventListener('pi:motion', onMotion);
+    window.removeEventListener('pagehide', settle);
+    window.removeEventListener('beforeprint', settle);
+  };
+  const interact = (event: Event) => {
+    const el = (event.target as Element).closest<HTMLElement>('[data-reveal-state]');
+    if (el && (pending.has(el) || running.has(el))) finish(el);
+  };
+  const onMotion = () => { if (mode() !== 'full') settle(); };
+  document.addEventListener('focusin', interact);
+  document.addEventListener('pointerdown', interact, true);
+  document.addEventListener('pi:motion', onMotion);
   window.addEventListener('pagehide', settle);
   window.addEventListener('beforeprint', settle);
-  return { refreshRows, settle };
+  return { settle };
+}
+
+export function setupReveals() {
+  const elements = [...document.querySelectorAll<HTMLElement>('[data-reveal],[data-spring-reveal]')].flatMap(el =>
+    el.dataset.springReveal === 'children' ? Array.from(el.children) as HTMLElement[] : [el]
+  );
+  return watchReveals(elements);
 }
 
 // P093: normal anchor navigation with a stable focus destination.
@@ -105,20 +114,58 @@ document.addEventListener('click', event => {
   if (!target) return;
   event.preventDefault();
   if (location.hash !== href) history.pushState(history.state, '', href);
-  target.scrollIntoView({ behavior: mode() === 'full' ? 'smooth' : 'instant', block: 'start' });
+  target.scrollIntoView({ behavior: mode() === 'full' && event.detail ? 'smooth' : 'instant', block: 'start' });
   if (target.matches('[tabindex], input')) target.focus({ preventScroll: true });
 });
 
+// Decode before displaying the requested photo. If its previous request failed,
+// selecting it again retries the same responsive source without reloading the page.
+export async function prepareImage(image: HTMLImageElement) {
+  if (image.complete && image.naturalWidth) return true;
+  if (image.complete && image.currentSrc) {
+    const sources = image.srcset;
+    image.removeAttribute('srcset');
+    image.src = image.src;
+    if (sources) image.srcset = sources;
+  }
+  image.loading = 'eager';
+  await image.decode().catch(() => {});
+  return image.naturalWidth > 0;
+}
+
 export function setupImageErrors() {
   document.querySelectorAll<HTMLImageElement>('img').forEach(img => {
+    // A slow first image gets a small dissolve if its container has already
+    // arrived. Subsequent swaps are owned by the carousel or menu itself.
+    if (!img.complete && !img.naturalWidth && img.matches('.archive-image img,.project-menu-photo img,.gallery-link img,.selected-photo img,.service-hero-photo img,.project-similar-grid img,.service-project-photo img')) {
+      img.addEventListener('load', () => {
+        if (mode() !== 'full' || document.hidden || img.closest('[inert],[hidden],[data-reveal-state="pending"],[data-reveal-state="running"],[aria-hidden="true"]')) return;
+        if (img.hasAttribute('data-primary-project') && root.dataset.projectArrival !== 'done') return;
+        const rect = img.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < innerHeight) animate(img, [{opacity:0},{opacity:1}],320,'ease-out');
+      }, {once:true});
+    }
     const handleError = () => {
       const parent = img.parentElement;
       if (parent?.matches('.service-panel')) { parent.setAttribute('data-media-error', ''); parent.querySelector<HTMLElement>('.service-error')!.textContent = 'Photograph unavailable.'; return; }
       if (parent && !parent.matches('.hero-media, .contact')) {
-        parent.style.position = 'relative'; parent.classList.add('media-unavailable'); img.style.opacity = '0';
+        if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+        parent.classList.add('media-unavailable'); img.style.opacity = '0';
       }
     };
     img.addEventListener('error', handleError);
+    img.addEventListener('load', () => {
+      const parent = img.parentElement;
+      if (parent?.classList.contains('media-unavailable')) {
+        parent.classList.remove('media-unavailable');
+        img.style.removeProperty('opacity');
+      }
+      if (parent?.hasAttribute('data-media-error')) {
+        parent.removeAttribute('data-media-error');
+        const notice = parent.querySelector('.service-error');
+        if (notice) notice.textContent = '';
+      }
+    });
     if (img.complete && img.naturalWidth === 0 && img.currentSrc) handleError();
   });
 }

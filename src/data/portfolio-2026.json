@@ -1,0 +1,604 @@
+{
+  "william-street": [
+    {
+      "src": "/media/portfolio/william-street/arrival.webp",
+      "width": 1920,
+      "height": 1080,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "The entrance walk curves past the planting beds at Timber Peak Suites."
+    },
+    {
+      "src": "/media/portfolio/william-street/aerial.webp",
+      "width": 735,
+      "height": 334,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "An aerial view of the arrival court and buildings on William Street."
+    },
+    {
+      "src": "/media/portfolio/william-street/landscape-plan.webp",
+      "width": 2600,
+      "height": 1752,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The arrival court and planted perimeter on William Street."
+    }
+  ],
+  "brookside-lane": [
+    {
+      "src": "/media/portfolio/brookside-lane/frontage.webp",
+      "width": 1603,
+      "height": 885,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "Small planted beds line the walk in front of the guest suites."
+    },
+    {
+      "src": "/media/portfolio/brookside-lane/landscape-plan.webp",
+      "width": 2600,
+      "height": 2425,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Street-facing entrances and the central parking court."
+    }
+  ],
+  "pine-and-peaks": [
+    {
+      "src": "/media/portfolio/pine-and-peaks/arrival.webp",
+      "width": 1920,
+      "height": 1053,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "Trees frame the approach to the buildings at Pine & Peaks East."
+    },
+    {
+      "src": "/media/portfolio/pine-and-peaks/landscape-plan.webp",
+      "width": 2044,
+      "height": 2600,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The triangular site and the change in direction along Bend Road."
+    }
+  ],
+  "colliery-parc": [
+    {
+      "src": "/media/portfolio/colliery-parc/street.webp",
+      "width": 1920,
+      "height": 672,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "The townhomes and planted street frontage at Colliery Parc."
+    },
+    {
+      "src": "/media/portfolio/colliery-parc/landscape-plan.webp",
+      "width": 2600,
+      "height": 2396,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Walks, play areas and residential entrances between Sixth and Seventh avenues."
+    }
+  ],
+  "cave-avenue": [
+    {
+      "src": "/media/portfolio/cave-avenue/path.webp",
+      "width": 1869,
+      "height": 1126,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "The landscaped walk curves past the apartment entrances."
+    },
+    {
+      "src": "/media/portfolio/cave-avenue/terrace.webp",
+      "width": 1813,
+      "height": 1131,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "Planting below the timber screens along the edge of the building."
+    },
+    {
+      "src": "/media/portfolio/cave-avenue/buildings.webp",
+      "width": 726,
+      "height": 448,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "The residential buildings and the slope along Cave Avenue."
+    }
+  ],
+  "seton-daycare": [
+    {
+      "src": "/media/portfolio/seton-daycare/entrance.webp",
+      "width": 1920,
+      "height": 727,
+      "source": "Pi Design Group portfolio",
+      "medium": "rendering",
+      "caption": "The building entrance and planted edge of the parking court."
+    },
+    {
+      "src": "/media/portfolio/seton-daycare/landscape-plan.webp",
+      "width": 2600,
+      "height": 1810,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The daycare site and the continuous bed along its street edge."
+    }
+  ],
+  "monocle-mahogany": [
+    {
+      "src": "/media/portfolio/monocle-mahogany/corner.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A stone edge follows the curve of the planting bed."
+    },
+    {
+      "src": "/media/portfolio/monocle-mahogany/frontage.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Short entrance walks connect the homes to the public path."
+    },
+    {
+      "src": "/media/portfolio/monocle-mahogany/walk.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "The planted corner seen from the sidewalk."
+    },
+    {
+      "src": "/media/portfolio/monocle-mahogany/landscape-plan.webp",
+      "width": 2600,
+      "height": 2352,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The block of townhomes and the paths between the rows."
+    }
+  ],
+  "keystone-creek": [
+    {
+      "src": "/media/portfolio/keystone-creek/garden.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Grasses and low shrubs beside the entrance steps."
+    },
+    {
+      "src": "/media/portfolio/keystone-creek/street.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A line of front gardens beside the public walk."
+    },
+    {
+      "src": "/media/portfolio/keystone-creek/entrance.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "The entrance steps and planting seen from the garden."
+    },
+    {
+      "src": "/media/portfolio/keystone-creek/landscape-plan.webp",
+      "width": 2600,
+      "height": 906,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The row of triplexes along Keystone Creek Drive."
+    }
+  ],
+  "wedderburn-22-rowgalows": [
+    {
+      "src": "/media/portfolio/wedderburn-22-rowgalows/gardens.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Upright grasses mark the edge of each entrance walk."
+    },
+    {
+      "src": "/media/portfolio/wedderburn-22-rowgalows/trees.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A band of trees and shrubs between the porches and the sidewalk."
+    }
+  ],
+  "thrive-by-partners": [
+    {
+      "src": "/media/portfolio/thrive-by-partners/entry.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A tree and a low planting bed mark the entrance at Thrive."
+    },
+    {
+      "src": "/media/portfolio/thrive-by-partners/street.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Trees and grasses between the street and the front doors."
+    },
+    {
+      "src": "/media/portfolio/thrive-by-partners/frontage.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Planting along the footpath between the buildings."
+    }
+  ],
+  "lawrie-park": [
+    {
+      "src": "/media/portfolio/lawrie-park/shelter.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Timber frames shelter the seating area at Lawrie Park."
+    },
+    {
+      "src": "/media/portfolio/lawrie-park/birch.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A pale gravel bed curves between the building and the sidewalk."
+    },
+    {
+      "src": "/media/portfolio/lawrie-park/tables.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Low timber seats and picnic tables in the courtyard."
+    },
+    {
+      "src": "/media/portfolio/lawrie-park/street.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A planted strip follows the front of the building."
+    }
+  ],
+  "zen-mahogany": [
+    {
+      "src": "/media/portfolio/zen-mahogany/walk.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "The walkway between the homes and planted banks at Zen Mahogany."
+    },
+    {
+      "src": "/media/portfolio/zen-mahogany/steps.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Short stepped paths lead up to the front doors."
+    },
+    {
+      "src": "/media/portfolio/zen-mahogany/grasses.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Ornamental grasses at the corner of the block."
+    }
+  ],
+  "zen-belmont": [
+    {
+      "src": "/media/portfolio/zen-belmont/edge.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "New trees and shrubs beside the building during establishment."
+    }
+  ],
+  "crimson-ridge-zen": [
+    {
+      "src": "/media/portfolio/crimson-ridge-zen/street.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Young trees along the street in front of the townhomes."
+    }
+  ],
+  "mahogany-townhomes": [
+    {
+      "src": "/media/portfolio/mahogany-townhomes/entrance.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A short walk past grasses and trees to the front entrances."
+    },
+    {
+      "src": "/media/portfolio/mahogany-townhomes/court.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Paths branch through the garden between the townhomes."
+    },
+    {
+      "src": "/media/portfolio/mahogany-townhomes/beds.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A planted bed and a path between two buildings."
+    }
+  ],
+  "summit-77-rowhomes": [
+    {
+      "src": "/media/portfolio/summit-77-rowhomes/garden.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A long garden between two rows of homes."
+    },
+    {
+      "src": "/media/portfolio/summit-77-rowhomes/gate.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A gate and stone-edged garden beside the path."
+    },
+    {
+      "src": "/media/portfolio/summit-77-rowhomes/slope.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "A line of evergreens on the slope above the street."
+    }
+  ],
+  "summit-77-apartments": [
+    {
+      "src": "/media/portfolio/summit-77-apartments/terrace.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Planting follows the curve of a raised terrace."
+    },
+    {
+      "src": "/media/portfolio/summit-77-apartments/path.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Raised planters line a walk between the apartments."
+    },
+    {
+      "src": "/media/portfolio/summit-77-apartments/pines.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "Pines and grasses frame the apartment entrance."
+    },
+    {
+      "src": "/media/portfolio/summit-77-apartments/stairs.webp",
+      "width": 1920,
+      "height": 1280,
+      "source": "Pi Design Group portfolio",
+      "medium": "photograph",
+      "caption": "The steps between the upper terrace and street level."
+    }
+  ],
+  "reef-mobile-kitchens": [
+    {
+      "src": "/media/portfolio/reef-mobile-kitchens/site-plan.webp",
+      "width": 2600,
+      "height": 2192,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Site layout for a mobile food trailer location in Calgary."
+    }
+  ],
+  "nortera-westco": [
+    {
+      "src": "/media/portfolio/nortera-westco/landscape-plan.webp",
+      "width": 2600,
+      "height": 707,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Planting beside the freezer expansion and the existing grass verge."
+    }
+  ],
+  "grand-touring": [
+    {
+      "src": "/media/portfolio/grand-touring/landscape-plan.webp",
+      "width": 2600,
+      "height": 1895,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Planting along the curved drive and around the showroom."
+    }
+  ],
+  "brooks-carwash": [
+    {
+      "src": "/media/portfolio/brooks-carwash/landscape-plan.webp",
+      "width": 2600,
+      "height": 1041,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The vehicle loop and its planted edges beside Cassils Road."
+    }
+  ],
+  "don-seaman-way": [
+    {
+      "src": "/media/portfolio/don-seaman-way/landscape-plan.webp",
+      "width": 2600,
+      "height": 1573,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The site entrance, planted islands and perimeter trees."
+    }
+  ],
+  "bhandaldona-shop": [
+    {
+      "src": "/media/portfolio/bhandaldona-shop/landscape-plan.webp",
+      "width": 2600,
+      "height": 2353,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Landscape plan for the industrial yard and shop entrance."
+    }
+  ],
+  "partners-headquarters": [
+    {
+      "src": "/media/portfolio/partners-headquarters/landscape-plan.webp",
+      "width": 2600,
+      "height": 2523,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The central court, building entrances and street trees."
+    }
+  ],
+  "glacier-ridge-commercial": [
+    {
+      "src": "/media/portfolio/glacier-ridge-commercial/landscape-plan.webp",
+      "width": 2600,
+      "height": 2561,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Retail buildings, pedestrian crossings and planted site edges."
+    }
+  ],
+  "sora-lift-station": [
+    {
+      "src": "/media/portfolio/sora-lift-station/landscape-plan.webp",
+      "width": 2600,
+      "height": 1268,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Planting detail at the outer corner of the enclosure."
+    }
+  ],
+  "berkland-exchange": [
+    {
+      "src": "/media/portfolio/berkland-exchange/landscape-plan.webp",
+      "width": 2600,
+      "height": 1877,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The two rows of bays and the landscape along 120 Avenue."
+    }
+  ],
+  "the-vintage": [
+    {
+      "src": "/media/portfolio/the-vintage/landscape-plan.webp",
+      "width": 2600,
+      "height": 2370,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The apartment frontage, pond and surrounding paths."
+    }
+  ],
+  "highwood-village": [
+    {
+      "src": "/media/portfolio/highwood-village/landscape-plan.webp",
+      "width": 2148,
+      "height": 2600,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The apartment entrances and pedestrian connections at Highwood Village."
+    }
+  ],
+  "upper-greenwich-rowhouses": [
+    {
+      "src": "/media/portfolio/upper-greenwich-rowhouses/landscape-plan.webp",
+      "width": 2600,
+      "height": 1837,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The common green between rows of homes and the lanes behind them."
+    }
+  ],
+  "heritage-crossing": [
+    {
+      "src": "/media/portfolio/heritage-crossing/landscape-plan.webp",
+      "width": 2552,
+      "height": 2600,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Landscape layout for the first two groups of rowgalows."
+    }
+  ],
+  "ridgemont": [
+    {
+      "src": "/media/portfolio/ridgemont/landscape-plan.webp",
+      "width": 1847,
+      "height": 2600,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The corner planting and entrance walks along Ridgemont Bend."
+    }
+  ],
+  "highpointe-brooks": [
+    {
+      "src": "/media/portfolio/highpointe-brooks/landscape-plan.webp",
+      "width": 2600,
+      "height": 2342,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The central green and paths to the homes in Brooks."
+    }
+  ],
+  "homestead-phase-8": [
+    {
+      "src": "/media/portfolio/homestead-phase-8/landscape-plan.webp",
+      "width": 2469,
+      "height": 2600,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "The shared courtyards and paths in the Phase 8 landscape plan."
+    }
+  ],
+  "avalon-glacier": [
+    {
+      "src": "/media/portfolio/avalon-glacier/landscape-plan.webp",
+      "width": 2600,
+      "height": 1877,
+      "source": "Pi Design Group portfolio drawing",
+      "medium": "drawing",
+      "caption": "Townhome entrances and the landscaped edge along Marmot Green."
+    }
+  ],
+  "crestmont-west": [
+    {
+      "src": "/media/portfolio/crestmont-west/playground-plan.webp",
+      "width": 3081,
+      "height": 959,
+      "source": "Pi Design Group portfolio",
+      "medium": "drawing",
+      "caption": "Playground plan showing the path between the homes and the commercial site."
+    }
+  ],
+  "bassano-plaza": [
+    {
+      "src": "/media/portfolio/bassano-plaza/landscape-plan.webp",
+      "width": 2601,
+      "height": 1652,
+      "source": "Pi Design Group portfolio",
+      "medium": "drawing",
+      "caption": "Trees and shrubs frame the parking area and vehicle loop at Bassano Plaza."
+    }
+  ]
+}
