@@ -1,2 +1,0 @@
-import{a as e,i as t}from"./motion.CSjuJ10u.js";import{t as n}from"./spring.BwzUYPZ4.js";t.dataset.enhanced=`true`,e(),n([...document.querySelectorAll(`[data-not-found-arrive]`)],10);
-//# sourceMappingURL=404.astro_astro_type_script_index_0_lang.BysyyLkJ.js.map

@@ -1,0 +1,1 @@
+function e(e){return e.normalize(`NFKD`).replace(/\p{M}/gu,``).toLocaleLowerCase().replace(/[’‘'ʼ]/g,``).replace(/&/g,` and `).replace(/[^\p{L}\p{N}]+/gu,` `).trim()}function t(t,n){return e(n).split(` `).filter(e=>e&&e!==`and`).every(e=>t.includes(e))}export{e as n,t};

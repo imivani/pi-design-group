@@ -1,0 +1,1 @@
+var e=new Set,t=``,n=``;function r(r){let i=document.documentElement;e.size||(t=i.style.overflow,n=i.style.scrollbarGutter,innerWidth>i.clientWidth&&(i.style.scrollbarGutter=`stable`),i.style.overflow=`hidden`),e.add(r)}function i(r){if(!e.delete(r)||e.size)return;let i=document.documentElement;i.style.overflow=t,i.style.scrollbarGutter=n}export{i as n,r as t};
