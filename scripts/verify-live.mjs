@@ -76,11 +76,12 @@ try{
   report.checks.projectRoutes=links.length;
   progress('All '+links.length+' project addresses passed');
 
-  const charcoal='rgb(43, 43, 45)';
+  const homeCharcoal='rgb(24, 24, 26)';
   const stage=page.locator('#selected-stage');
   const current=stage.locator('[data-feature-scene][data-active="true"]');
   await stage.scrollIntoViewIfNeeded();
-  await expect(page.locator('#featured')).toHaveCSS('background-color',charcoal);
+  await expect(page.locator('#featured')).toHaveCSS('background-color',homeCharcoal);
+  await expect(page.locator('#hero')).toHaveCSS('background-color',homeCharcoal);
   await expect(current).toHaveAttribute('href',base+'crestmontwest/');
   await readyImage(current.locator('.selected-photo img'));
   await stage.locator('[data-feature-step="1"]').click();
@@ -116,7 +117,7 @@ try{
   await expect(page.locator('html')).toHaveAttribute('data-project-arrival',/^(done|skipped)$/);
   await readyImage(page.locator('#project-opening-image'));
   await expect(page.locator('.project-specification')).toHaveCount(1);
-  await expect(page.locator('.next-project')).toHaveCSS('background-color',charcoal);
+  await expect(page.locator('.next-project')).toHaveCSS('background-color','rgb(43, 43, 45)');
   await page.locator('.next-project').scrollIntoViewIfNeeded();
   await page.locator('.next-project').screenshot({path:`${output}/live-desktop-next-project.png`});
   await page.locator('.next-project [data-back-projects]').click();

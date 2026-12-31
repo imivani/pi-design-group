@@ -17,6 +17,9 @@ test('icons fit narrow screens and decorative backgrounds avoid live blur',async
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await expect(page.locator('.selected-photo img').first()).toHaveCSS('filter','none');
  await expect(page.locator('#site-header')).toHaveCSS('backdrop-filter','none');
- await expect(page.locator('#featured')).toHaveCSS('background-color','rgb(43, 43, 45)');
+ const charcoal='rgb(24, 24, 26)';
+ await expect(page.locator('#featured')).toHaveCSS('background-color',charcoal);
+ await expect(page.locator('#hero')).toHaveCSS('background-color',charcoal);
+ expect(await page.locator('.hero-scrim').evaluate(el=>getComputedStyle(el).backgroundImage)).toContain(charcoal);
 });
 
