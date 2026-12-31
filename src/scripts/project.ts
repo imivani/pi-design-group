@@ -358,12 +358,22 @@ const changeHero=async(next:number)=>{
 document.querySelector('#project-hero-previous')?.addEventListener('click',()=>void changeHero(heroRequested-1));
 document.querySelector('#project-hero-next')?.addEventListener('click',()=>void changeHero(heroRequested+1));
 
+// Both entry points should open the image the visitor is looking at, even
+// when a different carousel request is still decoding in the background.
+function openCurrentImage(trigger:HTMLElement) {
+  ++heroVersion;
+  heroRequested=heroSelected;
+  clearHeroMotion();
+  heroStatus.textContent='';
+  void show(heroSelected,trigger);
+}
 document.querySelectorAll<HTMLAnchorElement>('[data-gallery-index]').forEach(anchor=>anchor.addEventListener('click',event=>{
   if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if(anchor===heroLink){++heroVersion;heroRequested=heroSelected;clearHeroMotion();heroStatus.textContent='';}
-  event.preventDefault(); void show(Number(anchor.dataset.galleryIndex),anchor);
+  event.preventDefault();
+  if(anchor===heroLink) openCurrentImage(anchor);
+  else void show(Number(anchor.dataset.galleryIndex),anchor);
 }));
-document.querySelector('[data-open-gallery]')?.addEventListener('click',event=>void show(0,event.currentTarget as HTMLElement));
+document.querySelector('[data-open-gallery]')?.addEventListener('click',event=>openCurrentImage(event.currentTarget as HTMLElement));
 closeButton.addEventListener('click',close);
 dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
 document.querySelector('#viewer-previous')!.addEventListener('click',()=>void show(requested-1));

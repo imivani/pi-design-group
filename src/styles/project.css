@@ -259,3 +259,24 @@ html[data-motion=full] .next-project-link:active figure{scale:.98;transition-dur
 @media(max-width:359px){.project-intro .project-actions .text-link{font-size:14px;gap:5px}}
 @media(hover:none){.project-actions .text-link:hover svg{transform:none}}
 @media print{.project-actions{display:none}}
+
+/* Let small original photos keep their 4:3 frame. On wider screens the
+   introduction sits beside the photo instead of repeating under it. */
+.project-page .compact-photography .primary-figure .gallery-link{height:auto;aspect-ratio:4/3}
+@media(max-width:879px),print{.compact-photography .project-opening-note{display:none}}
+@media screen and (min-width:880px){
+ .compact-photography .project-opening{display:grid;grid-template-columns:minmax(0,1fr) min(54%,640px);column-gap:6%;align-items:start;padding-bottom:16px}
+ .compact-photography .project-breadcrumb{grid-column:1/-1;margin-bottom:24px}
+ .compact-photography .project-title-row{display:block;padding:0;align-self:center;margin-bottom:66px}
+ .compact-photography .project-opening-note{justify-self:start;margin-top:30px;max-width:34ch;font-size:clamp(18px,1.55vw,23px);color:var(--muted)}
+ .compact-photography .project-hero-gallery{width:100%}
+ .compact-photography .project-title-row h1{max-width:10ch;font-size:clamp(58px,5.58vw,84px)}
+ .compact-photography .project-specification{grid-template-columns:minmax(0,1fr) min(54%,640px);gap:6%;padding-block:18px;align-items:center}
+ .compact-photography .project-specification dl>div{padding:0;border:none}
+ .compact-photography .project-specification .project-intro>p{display:none}
+ .compact-photography .project-intro .text-link{margin-top:0}
+}
+@media screen and (min-width:880px) and (max-width:1030px) {
+ .compact-photography .project-actions{gap:12px}
+ .compact-photography .project-actions .text-link{gap:5px;font-size:14px}
+}

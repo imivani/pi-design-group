@@ -96,7 +96,7 @@ const facts = [
               <div><dt class="sr-only">{collection ? 'Collection' : 'Project type'}</dt><dd>{project.type}</dd></div>
             </dl>
           </div>
-          <p class="project-opening-note">{openingNote}</p>
+          <p class="project-opening-note">{compactPhotography ? introduction : openingNote}</p>
         </div>
         <div class="project-hero-gallery">
           <ProjectFigure nativeSize={compactPhotography} image={gallery[0]} index={0} primary={project.id} />
@@ -144,7 +144,7 @@ const facts = [
         <div class="project-intro">
           <p>{introduction}</p>
           <div class="project-actions">
-            {!isSingle && <button class="text-link js-only" type="button" data-open-gallery>View Gallery <ArrowUpRight size={18} aria-hidden="true" /></button>}
+            {!isSingle && <button class="text-link js-only" type="button" data-open-gallery>View Full Size <ArrowUpRight size={18} aria-hidden="true" /></button>}
             <a class="text-link" href={inquiryPath}>Discuss a Project <ArrowUpRight size={18} aria-hidden="true" /></a>
           </div>
         </div>

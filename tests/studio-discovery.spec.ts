@@ -231,3 +231,35 @@ test('if filtering fails to load a shared URL still offers every project',async(
   await expect(page.locator('.archive-link').first()).toHaveAttribute('href','/crestmontwest/');
   await expect(page.locator('.archive-link img').first()).toBeInViewport();
 });
+
+test('View Full Size opens the chosen sheet and follows subsequent gallery changes',async({page})=>{
+  await page.goto('/darcy/?media=drawings');
+  const full=page.getByRole('button',{name:'View Full Size'});
+  await full.click();
+  await expect(page.locator('#viewer-count')).toHaveText('6 / 13');
+  await expect(page.locator('#viewer-medium')).toHaveText('Drawing');
+  await page.keyboard.press('Escape');
+  await expect(full).toBeFocused();
+  await page.locator('#project-hero-next').click();
+  await expect(page.locator('#project-hero-count')).toHaveText('07 / 13');
+  await full.click();
+  await expect(page.locator('#viewer-count')).toHaveText('7 / 13');
+});
+
+test('small residential covers use the whole original frame and one introduction',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const slug of ['pickel-residence','ryan-residence']) {
+    await page.goto('/'+slug+'/');
+    for(const width of [320,390,768,879,880,960,1152,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      const img=(await page.locator('.primary-figure .gallery-link').boundingBox())!;
+      const title=(await page.locator('#project-title').boundingBox())!;
+      expect(Math.abs(img.width*.75-img.height),slug+' '+width).toBeLessThan(1);
+      expect(img.width).toBeLessThanOrEqual(640);
+      if(width>=880)expect(title.x+title.width).toBeLessThan(img.x);
+      else expect(title.y+title.height).toBeLessThan(img.y);
+      await expect(page.locator('.project-opening-note:visible,.project-intro>p:visible')).toHaveCount(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+  }
+});
