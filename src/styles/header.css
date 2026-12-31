@@ -176,7 +176,7 @@ html[data-motion='full'] .project-menu-category[data-preview-active='true']:not(
   .mobile-menu-button { display: inline-flex; }
   .site-header__utilities { margin-left: auto; gap: 0; }
 }
-@media (max-width: 359px) { .site-wordmark { font-size: 20px; letter-spacing: -.02em; } .mobile-menu-button>span { display: none; } .mobile-navigation { padding-inline: 16px; } }
+@media (max-width: 359px) { .site-wordmark { font-size: 20px; letter-spacing: -.02em; } .mobile-navigation { padding-inline: 16px; } }
 html[data-motion='reduced'] .nav-surface { transform: none; transition: opacity 100ms ease, visibility 0s 100ms; }
 html[data-motion='reduced'] .nav-surface[data-open='true'] { transition-delay: 0s; }
 html[data-motion='reduced'] :is(.nav-link::after,.nav-trigger svg,.mobile-direct-link>svg,.mobile-catalogue-toggle>svg,.catalogue-links>a>svg) { transition: none; transform: none; }
@@ -239,7 +239,9 @@ html[data-motion='off'] .mobile-navigation :is(a,button){transition:none}
   .site-wordmark{font-size:21px}
   .site-header__utilities{gap:0}
 }
-@media(max-width:389px){.mobile-menu-button>span{display:none}.site-wordmark{font-size:20px}}
+/* Reserve the same Search and Menu positions when a visitor leaves the film. */
+@media(max-width:447px){.mobile-menu-button>span{display:none}}
+@media(max-width:389px){.site-wordmark{font-size:20px}}
 @media(max-width:344px){.site-header__inner{padding-inline:9px}.site-header .site-wordmark{font-size:18px}}
 @media(hover:hover) and (pointer:fine){
   .header-search svg{transition:transform 230ms var(--ease-arrive)}

@@ -8,7 +8,7 @@ const setonImage = /\/media\/(previews\/seton-crossing-\d+|gallery\/seton-crossi
 async function show(page: Page) {
   await page.goto('/');
   await stage(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => active(page).locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => active(page).locator('.selected-photo img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 }
 async function selected(page: Page, name: string, path: string, position: number) {
   const current = active(page);
@@ -17,7 +17,7 @@ async function selected(page: Page, name: string, path: string, position: number
   await expect(current).not.toHaveAttribute('inert','');
   await expect(stage(page).locator('[data-feature-scene][inert][aria-hidden=true]')).toHaveCount(2);
   await expect(stage(page).locator('[data-feature-index]')).toHaveText(String(position));
-  await expect.poll(() => current.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => current.locator('.selected-photo img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 }
 
 test('the visitor controls the pace even after a long dwell, hover or refocus', async ({page}) => {
@@ -40,7 +40,7 @@ test('buttons change the photograph, name, position and target as a single unit'
   await selected(page,'Crestmont West','/crestmontwest/',1);
   await next(page).click();
   await selected(page,'Seton Crossing','/seton/',2);
-  await active(page).locator('img').click();
+  await active(page).locator('.selected-photo img').click();
   await expect(page).toHaveURL(/\/seton\/$/);
   await expect(page.locator('#project-title')).toHaveText('Seton Crossing');
 });
@@ -67,7 +67,7 @@ test('slow downloads cannot replace a later selection or steal focus', async ({p
     await next(page).click();
     await selected(page,'D’Arcy','/darcy/',3);
     release();
-    await expect.poll(() => page.locator('#featured [data-project-card="seton-crossing"] img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => page.locator('#featured [data-project-card="seton-crossing"] .selected-photo img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await selected(page,'D’Arcy','/darcy/',3);
     await expect(next(page)).toBeFocused();
     await expect(stage(page)).not.toHaveAttribute('aria-busy','true');
@@ -83,7 +83,7 @@ test('a failed photograph keeps the last scene visible and retries on the next c
   await page.unroute(setonImage);
   await next(page).click();
   await selected(page,'Seton Crossing','/seton/',2);
-  await expect(active(page).locator('img')).toHaveCSS('opacity','1');
+  await expect(active(page).locator('.selected-photo img')).toHaveCSS('opacity','1');
   await expect(page.locator('[data-feature-error]')).toBeHidden();
   await expect(active(page).locator('.media-unavailable')).toHaveCount(0);
 });
@@ -93,7 +93,7 @@ for (const setting of ['reduced','off']) test(setting + ' motion removes sliding
   await show(page);
   await next(page).click();
   await selected(page,'Seton Crossing','/seton/',2);
-  await expect(stage(page).locator('[data-active=true] img')).toHaveCSS('transform','none');
+  await expect(stage(page).locator('[data-active=true] .selected-photo img')).toHaveCSS('transform','none');
   expect(await stage(page).evaluate(element => element.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0);
   await previous(page).click();
   await selected(page,'Crestmont West','/crestmontwest/',1);
@@ -104,7 +104,7 @@ test('touch swipe changes projects while a tap follows the project link', async 
   const page = await context.newPage();
   try {
     await show(page);
-    const box = (await active(page).locator('img').boundingBox())!;
+    const box = (await active(page).locator('.selected-photo img').boundingBox())!;
     const client = await context.newCDPSession(page);
     const y = Math.round(box.y+box.height/2);
     const touch = (type:'touchStart'|'touchMove'|'touchEnd',x=0) => client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});

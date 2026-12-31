@@ -31,7 +31,7 @@ test('a drawing can be found and opened in one tap on a narrow phone', async({br
     await page.locator('#project-search').fill('Bassano');
     const item=page.locator('.archive-item:visible');
     await expect(item).toHaveCount(1);
-    await expect(item.locator('.archive-medium')).toHaveText('Landscape drawing');
+    await expect(item.locator('.archive-medium')).toHaveText('Landscape Drawing');
     await expect(item.locator('img')).toHaveCSS('object-fit','contain');
     await item.locator('a').tap();
     await expect(page.locator('h1')).toHaveText('Bassano Plaza');

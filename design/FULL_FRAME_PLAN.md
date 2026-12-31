@@ -33,4 +33,16 @@ Our current D’Arcy image is 1,392 pixels wide at that same desktop size and oc
 - **Motion and access.** No forced waiting, trapped scrolling, blank transition, unexpected jump or disappearing controls. Touch, keyboard, reduced motion and an interrupted load all have to work.
 - **Completeness.** Check all 68 pages, 57 project routes, 284 gallery images and 103 project and media combinations. Verify the static email draft locally. Confirm live delivery only on a configured host with a real recipient before promising it.
 
+## Adjustment after the first full-frame review
+
+Use title case for navigation, actions, short headings, labels and credit roles on every page. Preserve the casing of names, abbreviations, email addresses and ordinary sentences. Simplify the busy area seen in the first Seton Crossing test. Remove the second description of the opening picture, use one compact project sentence, keep credits one tap away, and let the next image lead. Retain accessible image descriptions and attribution.
+
 The final design judgment belongs to the practice. Browser checks cannot establish taste, authorship permissions or successful email receipt.
+
+## Final Adjustments and Release
+
+Remove the lower row of links and the project thumbnail from the homepage film. Put pause beside Search. Show a setting and detail in Featured Projects, with one photograph and swipe on a phone. Preserve The Practice. A direct link for each service replaces the panel selector. Remove Play Path. All 57 projects follow Services.
+
+Each service page leads with a photograph and a short description. Follow with the project name, one observation, Service Scope and a project inquiry. Use the walk at Skyview Ranch Arbours, the planted plaza at Seton Crossing and the courtyard at Evanston. These replace the numbered lists and grey checklists.
+
+On the public site, all 57 project addresses, all three service examples, the homepage film, menus, search, plan comparison, ultrawide opening and simulated phone views were checked after publication. The static form opens an email draft in the visitor’s mail application. No test message was sent.

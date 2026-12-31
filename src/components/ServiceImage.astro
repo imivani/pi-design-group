@@ -1,0 +1,32 @@
+---
+import type { Service } from '../data/services';
+import { projects } from '../data/projects';
+import { projectDetails } from '../data/project-details';
+import { scenePreview, sceneWidth } from '../data/scene-preview';
+import { wideImage, coverPosition } from '../data/wide-images';
+import { preview, previewSet } from '../data/previews';
+
+interface Props { service:Service; hero?:boolean; priority?:boolean; sizes?:string; class?:string; menuActive?:boolean; }
+const { service, hero=false, priority=hero, sizes, menuActive, class:className } = Astro.props;
+const project = projects.find(item=>item.id===service.study.project)!;
+const opening = hero ? service.study.opening : undefined;
+const index = hero ? opening?.index ?? 0 : service.study.detail;
+const image = projectDetails(project).gallery[index];
+const position = opening ? `--cover-x:${opening.x}%;--cover-y:${opening.y}%` : coverPosition(project.id);
+if (image.medium !== 'photograph') throw new Error('Service image must be a photograph of '+project.id);
+const base=import.meta.env.BASE_URL;
+const src=base+image.src.slice(1);
+const thumb=base+'media/previews/'+project.id+'-service.webp';
+const scene=scenePreview(image);
+const larger=wideImage(image.src,base);
+const options = index === 0 ? [previewSet(project)] : hero ? [] : [thumb+' 384w'];
+if(index !== 0 && scene) options.push(base+scene.slice(1)+' '+sceneWidth+'w');
+options.push(src+' '+image.width+'w');
+if (larger) options.push(larger.src+' '+larger.width+'w');
+---
+<img class={className} src={index===0 ? preview(project,1280) : src} srcset={options.join(', ')}
+  sizes={sizes || (hero ? '(max-width:767px) 110vw, 93vw' : '(max-width:940px) 28vw, 45vw')}
+  data-service-image={menuActive === undefined ? undefined : service.id}
+  data-active={menuActive === undefined ? undefined : String(menuActive)}
+  alt={menuActive === undefined ? image.caption : ''} width={image.width} height={image.height} style={hero ? position : undefined}
+  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />

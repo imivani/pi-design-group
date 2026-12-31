@@ -3,33 +3,29 @@ import { projects, projectPath } from '../src/data/projects';
 import { projectDetails } from '../src/data/project-details';
 import { mediaFilters } from '../src/data/project-media';
 
-test('the film opening names the discipline, offers a named study and goes straight to contact', async({page})=>{
-  for(const [width,height] of [[320,568],[390,844],[768,900],[1440,900]]){
+test('the film opens with the discipline and one introduction, without a second navigation row',async({page})=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[768,900],[1440,900],[3440,1440]]){
     await page.setViewportSize({width,height});
     await page.goto('/');
     const hero=page.locator('#hero');
     await expect(hero.locator('h1')).toHaveText('Landscape Architecture');
     await expect(hero.locator('.hero-intro p')).toContainText('Calgary');
-    const links=hero.getByRole('link');
-    await expect(links).toHaveCount(3);
-    for (const link of await links.all()) {
-      await expect(link).toBeInViewport({ratio:.99});
-      const box = (await link.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    }
-    await hero.getByRole('link',{name:'Discuss a Project'}).click();
-    await expect(page).toHaveURL(/\/contact\/$/);
-    await page.goto('/');
-    await hero.getByRole('link',{name:/D’Arcy/}).click();
-    await expect(page.locator('h1')).toHaveText('D’Arcy');
+    await expect(hero.locator('a,button,.hero-actions,.hero-tail,.hero-study,.hero-routes')).toHaveCount(0);
+    await expect(hero.locator('.hero-intro p')).toBeInViewport({ratio:.99});
+    await expect(hero.locator('h1')).toBeInViewport({ratio:.99});
+    await expect(page.locator('#featured .selected-heading a')).toHaveAttribute('href','#projects');
+    await expect(page.locator('.desktop-nav a[data-contact-link]')).toHaveAttribute('href','/contact/');
+    // The opening film scales slightly inside a clipped frame as it fades in.
+    expect(await hero.evaluate(el=>document.documentElement.scrollWidth<=innerWidth
+      && el.clientWidth<=innerWidth && Math.abs(el.clientHeight-innerHeight)<=1)).toBe(true);
+    await expect(hero).toHaveCSS('overflow-x','clip');
   }
 });
 
 for(const path of ['/#projects','/projects/']) {
   test('each chosen medium uses the first matching image in every project on '+path,async({page})=>{
     await page.goto(path);
-    const filter=page.getByRole('combobox',{name:'Image type'});
+    const filter=page.getByRole('combobox',{name:'Image Type'});
     for(const {value,medium} of mediaFilters) {
       await filter.selectOption(value);
       const expected=projects.flatMap(project=>{
@@ -137,28 +133,31 @@ test('a film pause survives scrolling and returning, with real playback progress
   const button = page.locator('#video-toggle');
   const film = page.locator('#hero-video');
   const ring = button.locator('.film-progress');
-  await expect(button).toHaveAccessibleName('Pause background film');
+  await expect(button).toHaveAccessibleName('Pause Background Film');
   await expect.poll(()=>ring.evaluate(el=>Number((el as SVGCircleElement).style.strokeDashoffset)||1)).toBeLessThan(1);
   for (const width of [320,360,375,380,390,428,768,810,900,1024,1440]) {
     await page.setViewportSize({width,height:width<768 ? 700 : 900});
-    const btn=(await button.boundingBox())!, study=(await page.locator('.hero-study').boundingBox())!;
+    const btn=(await button.boundingBox())!;
+    const logo=(await page.locator('.site-header .site-wordmark').boundingBox())!;
+    const search=(await page.locator('.site-header .header-search').boundingBox())!;
     expect(btn.width).toBeGreaterThanOrEqual(44);
-    expect(btn.x+btn.width).toBeLessThanOrEqual(width);
-    expect(study.x+study.width+6).toBeLessThanOrEqual(btn.x);
-    expect(await page.locator('.hero-actions').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(btn.height).toBeGreaterThanOrEqual(44);
+    expect(btn.x+btn.width).toBeLessThanOrEqual(search.x);
+    expect(logo.x+logo.width).toBeLessThanOrEqual(btn.x);
+    expect(await page.locator('#site-header').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   }
   await button.focus();
   await page.keyboard.press('Space');
   await expect(film).toHaveJSProperty('paused',true);
-  await expect(button).toHaveAccessibleName('Play background film');
-  await page.locator('#why').scrollIntoViewIfNeeded();
+  await expect(button).toHaveAccessibleName('Play Background Film');
+  await page.locator('#projects').scrollIntoViewIfNeeded();
   await page.locator('#hero').scrollIntoViewIfNeeded();
   await expect(film).toHaveJSProperty('paused',true);
   await page.reload();
   await expect(button).toBeVisible();
   await expect(film).toHaveJSProperty('paused',true);
   await button.click();
-  await expect(button).toHaveAccessibleName('Pause background film');
+  await expect(button).toHaveAccessibleName('Pause Background Film');
   await expect(film).toHaveJSProperty('paused',false);
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(button).toBeHidden();
@@ -175,7 +174,7 @@ for(const route of ['/projects/','/#projects']) {
     const empty=page.locator('#project-empty');
     await category.selectOption('industrial');
     await media.selectOption('photos');
-    await expect(empty).toContainText('No photos in this selection');
+    await expect(empty).toContainText('No Photos in This Selection');
     await expect(empty).toContainText('4 projects match');
     await empty.getByRole('button',{name:'View 4 Projects'}).click();
     await expect(page.locator('.archive-item:visible')).toHaveCount(4);
@@ -193,7 +192,7 @@ for(const route of ['/projects/','/#projects']) {
     expect(params.get('category')).toBe('industrial');
     expect(params.get('q')).toBe('Stonegate');
     await search.fill('nope-test-xyz');
-    await expect(empty).toContainText('No matching projects');
+    await expect(empty).toContainText('No Matching Projects');
     await expect(empty.locator('#reset-media')).toBeHidden();
     await empty.getByRole('button',{name:'Show All Projects'}).click();
     await expect(page.locator('.archive-item:visible')).toHaveCount(57);

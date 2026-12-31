@@ -1,59 +1,44 @@
-import { root, mode, read, write, setupReveals, setupImageErrors } from './motion';
-type ServiceId = 'multifamily' | 'commercial' | 'parks';
+import { root, mode, read, write, setupReveals, setupImageErrors, prepareImage } from './motion';
+// Stable link positions let a visitor skim services without a moving target.
+// Keep the current preview until the next photograph can be painted.
 const gallery = document.querySelector<HTMLElement>('.service-gallery')!;
-const serviceTabs = [...gallery.querySelectorAll<HTMLButtonElement>('[data-service]')];
+const serviceLinks = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-service]')];
 const servicePanels = [...gallery.querySelectorAll<HTMLElement>('[data-service-panel]')];
-const smallScreen = matchMedia('(max-width:1099px)');
-let activeService: ServiceId | null = 'multifamily';
+let serviceIntent = 0;
 let hoverTimer: ReturnType<typeof setTimeout> | undefined;
-function selectService(id: ServiceId | null) {
+async function previewService(id?:string) {
   clearTimeout(hoverTimer);
-  if (id && !serviceTabs.some(tab => tab.dataset.service === id)) return;
-  activeService = id;
-  gallery.dataset.active = id || 'none';
-  servicePanels.forEach(panel => {
-    const active = panel.dataset.servicePanel === id;
-    panel.dataset.active = String(active);
-    panel.querySelector('button')!.setAttribute('aria-expanded', String(active));
-    const description = panel.querySelector<HTMLElement>('.service-description')!;
-    description.inert = !active;
-    description.setAttribute('aria-hidden', String(!active));
+  const ticket = ++serviceIntent;
+  const panel = servicePanels.find(row=>row.dataset.servicePanel===id);
+  if (!id || !panel || gallery.dataset.active===id) return;
+  const image = panel.querySelector('img')!;
+  if (!image.complete || !image.naturalWidth) await prepareImage(image);
+  if (ticket!==serviceIntent || !image.naturalWidth) return;
+  gallery.dataset.active = id;
+  for (const row of servicePanels) row.dataset.active = String(row===panel);
+}
+for (const [index,link] of serviceLinks.entries()) {
+  link.addEventListener('pointerenter',event=>{
+    if (event.pointerType!=='mouse' || !matchMedia('(min-width:941px) and (hover:hover)').matches) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(()=>void previewService(link.dataset.service),60);
+  });
+  link.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer); ++serviceIntent;});
+  link.addEventListener('focus',()=>void previewService(link.dataset.service));
+  link.addEventListener('keydown',event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    let next:number | undefined;
+    if (event.key==='ArrowDown'||event.key==='ArrowRight') next=(index+1)%serviceLinks.length;
+    if (event.key==='ArrowUp'||event.key==='ArrowLeft') next=(index+serviceLinks.length-1)%serviceLinks.length;
+    if (event.key==='Home') next=0;
+    if (event.key==='End') next=serviceLinks.length-1;
+    if (next!==undefined) {event.preventDefault();serviceLinks[next].focus();}
   });
 }
-serviceTabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => {
-    // The disclosure always changes the panel. Only its explicit link navigates.
-    selectService(smallScreen.matches && activeService === tab.dataset.service ? null : tab.dataset.service as ServiceId);
-  });
-  tab.addEventListener('focus', () => { if (tab.matches(':focus-visible')) selectService(tab.dataset.service as ServiceId); });
-  tab.addEventListener('keydown', event => {
-    let next: number | undefined;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % serviceTabs.length;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index + serviceTabs.length - 1) % serviceTabs.length;
-    if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = serviceTabs.length - 1;
-    if (next !== undefined) { event.preventDefault(); serviceTabs[next].focus({ preventScroll: true }); selectService(serviceTabs[next].dataset.service as ServiceId); }
-  });
-  const panel = tab.closest<HTMLElement>('.service-panel')!;
-  panel.addEventListener('click', event => {
-    if ((event.target as Element).closest('button,a')) return;
-    selectService(smallScreen.matches && activeService === tab.dataset.service ? null : tab.dataset.service as ServiceId);
-  });
-  panel.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || smallScreen.matches || !matchMedia('(hover:hover)').matches) return;
-    clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => selectService(tab.dataset.service as ServiceId), 120);
-  });
-  panel.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-});
-new ResizeObserver(() => {
-  const padding = innerWidth <= 1199 ? 40 : 56;
-  gallery.style.setProperty('--service-copy-width', Math.max(200, (gallery.clientWidth - 28) * 2.2 / 4.2 - padding) + 'px');
-}).observe(gallery);
-smallScreen.addEventListener('change', () => { clearTimeout(hoverTimer); if (!smallScreen.matches && !activeService) selectService('multifamily'); });
-document.addEventListener('pi:service', ((event: CustomEvent<{ id: ServiceId }>) => selectService(event.detail.id)) as EventListener);
+document.addEventListener('pi:service', event=>void previewService((event as CustomEvent<{id:string}>).detail.id));
 const requestedService = new URL(location.href).searchParams.get('service');
-selectService(serviceTabs.some(tab=>tab.dataset.service===requestedService) ? requestedService as ServiceId : 'multifamily');
+if (requestedService) void previewService(requestedService);
+
 // P065 / P066 / P109 / P113: background footage follows visibility and the
 // shared motion preference. A manual pause wins over automatic restarts.
 const video = document.querySelector<HTMLVideoElement>('#hero-video')!;
@@ -68,7 +53,7 @@ const wantsVideo = () => !pausedByVisitor && !document.hidden && heroVisible && 
 function setPlaybackControl() {
   toggle.hidden = mode() !== 'full' || !!video.error || (!pausedByVisitor && !hero.hasAttribute('data-video-ready'));
   toggle.toggleAttribute('data-paused', pausedByVisitor);
-  toggle.title = pausedByVisitor ? 'Play background film' : 'Pause background film';
+  toggle.title = pausedByVisitor ? 'Play Background Film' : 'Pause Background Film';
   toggle.setAttribute('aria-label',toggle.title);
 }
 // Draw the ring from frames that actually reach the screen, including stalls

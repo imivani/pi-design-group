@@ -13,7 +13,7 @@ for(const path of ['about','contact'])test(`${path} entrance starts before its m
 test('icons fit narrow screens and decorative backgrounds avoid live blur',async({page})=>{
  await page.setViewportSize({width:320,height:900});await page.goto('/');
  await expect(page.locator('.selected-controls button svg')).toHaveCount(2);
- await expect(page.locator('.service-title svg')).toHaveCount(3);
+ await expect(page.locator('#services .service-page-link .service-arrow')).toHaveCount(3);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await expect(page.locator('.selected-photo img').first()).toHaveCSS('filter','none');
  await expect(page.locator('#site-header')).toHaveCSS('backdrop-filter','none');

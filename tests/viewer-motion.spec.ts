@@ -183,7 +183,7 @@ test('viewer media shortcuts return to the last image and preserve drawing zoom 
   await page.getByRole('button',{name:'Drawings',exact:true}).click();
   await expect(page.locator('#viewer-count')).toHaveText('7 / 14');
   await expect(page.getByRole('button',{name:'Drawings',exact:true})).toHaveAttribute('aria-pressed','true');
-  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom In',exact:true}).click();
   await expect(page.locator('#image-viewer')).toHaveAttribute('data-zoomed','');
   await page.getByRole('button',{name:'Images',exact:true}).click();
   await expect(page.locator('#viewer-count')).toHaveText('2 / 14');

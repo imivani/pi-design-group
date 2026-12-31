@@ -27,7 +27,7 @@ export function mediaOptions(gallery: ProjectImage[], base: string) {
     const label = imageLabel(image);
     const preview: ArchivePreview = {
       value, medium, src: asset(scenePreview(image) || image.src), caption: image.caption,
-      label: medium === 'drawing' ? 'Landscape drawing' : label,
+      label: medium === 'drawing' ? 'Landscape Drawing' : label,
     };
     return [{
       index, value, medium, label, caption: image.caption, src: asset(image.src),

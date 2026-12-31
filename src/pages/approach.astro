@@ -23,9 +23,9 @@ const sources = (image: Pick<ProjectImage,'src'|'width'>) => {
   return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' : undefined;
 };
 const scenes = [
-  { src: '/media/gallery/darcy/3.webp', alt: 'The landscape plan for two rows of homes at D’Arcy', label: 'Landscape plan', width: 1621, height: 1084 },
-  { src: '/media/gallery/darcy/usb-img_2490.webp', alt: 'Planting at the edge of the sidewalk at D’Arcy', label: 'Planting along the sidewalk', width: 1920, height: 1280 },
-  { src: '/media/gallery/darcy/usb-img_2484.webp', alt: 'Front gardens along the finished residential street at D’Arcy', label: 'The finished street', width: 1920, height: 1280 },
+  { src: '/media/gallery/darcy/3.webp', alt: 'The landscape plan for two rows of homes at D’Arcy', label: 'Landscape Plan', width: 1621, height: 1084 },
+  { src: '/media/gallery/darcy/usb-img_2490.webp', alt: 'Planting at the edge of the sidewalk at D’Arcy', label: 'Planting Along the Sidewalk', width: 1920, height: 1280 },
+  { src: '/media/gallery/darcy/usb-img_2484.webp', alt: 'Front gardens along the finished residential street at D’Arcy', label: 'The Finished Street', width: 1920, height: 1280 },
 ];
 const example = pairs[1].project;
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -42,7 +42,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     <MotionSetup readyAt="compare-how" />
   </head>
   <body class="approach-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to Content</a>
     <Header />
     <main id="main">
       <Breadcrumbs schemaOnly items={[['Our Approach']]} />
@@ -52,7 +52,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
           <p data-page-arrive style="--arrive:1">We start with how people move through a site. Paths, planting and places to gather take shape around those routes.</p>
         </div>
         <div class="approach-compare" data-compare>
-          <div class="compare-picker" role="group" aria-label="Choose a project" data-page-arrive style="--arrive:2">
+          <div class="compare-picker" role="group" aria-label="Choose a Project" data-page-arrive style="--arrive:2">
             {pairs.map(({project},i) => <button type="button" data-compare-tab={i} aria-pressed={i===0?'true':'false'} aria-controls={'pair-' + i}>
               <span class="compare-thumb"><img src={preview(project,240)} width="240" height="160" alt="" decoding="async" /></span>
               <span>{project.name}</span>

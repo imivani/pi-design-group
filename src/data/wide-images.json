@@ -1,0 +1,242 @@
+{
+  "/media/gallery/arbour-lake/1.webp": {
+    "file": "arbour-lake-0.webp",
+    "width": 3169
+  },
+  "/media/gallery/central/1.webp": {
+    "file": "central-0.webp",
+    "width": 2400
+  },
+  "/media/gallery/central/2.webp": {
+    "file": "central-1.webp",
+    "width": 2400
+  },
+  "/media/gallery/central/usb-img_2381.webp": {
+    "file": "central-10.webp",
+    "width": 3200
+  },
+  "/media/gallery/crestmont-west/2.webp": {
+    "file": "crestmont-west-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/crestmont-west/4.webp": {
+    "file": "crestmont-west-5.webp",
+    "width": 3200
+  },
+  "/media/gallery/crestmont-west/5.webp": {
+    "file": "crestmont-west-2.webp",
+    "width": 3200
+  },
+  "/media/gallery/crestmont-west/8.webp": {
+    "file": "crestmont-west-4.webp",
+    "width": 3200
+  },
+  "/media/gallery/crestmont-west/usb-img_2333.webp": {
+    "file": "crestmont-west-12.webp",
+    "width": 3200
+  },
+  "/media/gallery/darcy/5.webp": {
+    "file": "darcy-1.webp",
+    "width": 2400
+  },
+  "/media/gallery/darcy/7.webp": {
+    "file": "darcy-3.webp",
+    "width": 2400
+  },
+  "/media/gallery/darcy/8.webp": {
+    "file": "darcy-4.webp",
+    "width": 2400
+  },
+  "/media/gallery/darcy/usb-img_2484.webp": {
+    "file": "darcy-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/drake-towns/1.webp": {
+    "file": "drake-towns-0.webp",
+    "width": 2400
+  },
+  "/media/gallery/drake-towns/4.webp": {
+    "file": "drake-towns-1.webp",
+    "width": 2400
+  },
+  "/media/gallery/drake-towns/usb-img_2516.webp": {
+    "file": "drake-towns-11.webp",
+    "width": 3200
+  },
+  "/media/gallery/evanston/1.webp": {
+    "file": "evanston-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/evanston/usb-img_2351.webp": {
+    "file": "evanston-9.webp",
+    "width": 3200
+  },
+  "/media/gallery/evanston/usb-img_2356.webp": {
+    "file": "evanston-12.webp",
+    "width": 3200
+  },
+  "/media/gallery/homestead-townhomes/usb-img_2421.webp": {
+    "file": "homestead-townhomes-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/homestead-townhomes/usb-img_2422.webp": {
+    "file": "homestead-townhomes-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/journey/1.webp": {
+    "file": "journey-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/journey/2.webp": {
+    "file": "journey-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/journey/usb-img_2417.webp": {
+    "file": "journey-8.webp",
+    "width": 3200
+  },
+  "/media/gallery/misc-residential/2.webp": {
+    "file": "misc-residential-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/misc-residential/8.webp": {
+    "file": "misc-residential-6.webp",
+    "width": 2400
+  },
+  "/media/gallery/redstone/1.webp": {
+    "file": "redstone-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/redstone/5.webp": {
+    "file": "redstone-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/redstone/usb-redstone-7.webp": {
+    "file": "redstone-12.webp",
+    "width": 3200
+  },
+  "/media/gallery/seton-crossing/5.webp": {
+    "file": "seton-crossing-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/seton-crossing/8.webp": {
+    "file": "seton-crossing-3.webp",
+    "width": 3200
+  },
+  "/media/gallery/seton-crossing/usb-img_2443.webp": {
+    "file": "seton-crossing-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/seton-crossing/usb-img_2446.webp": {
+    "file": "seton-crossing-11.webp",
+    "width": 3200
+  },
+  "/media/gallery/seton-crossing/usb-img_2456.webp": {
+    "file": "seton-crossing-13.webp",
+    "width": 3200
+  },
+  "/media/gallery/seton-mixed-use/1.webp": {
+    "file": "seton-mixed-use-0.webp",
+    "width": 2500
+  },
+  "/media/gallery/single-homes/1.webp": {
+    "file": "single-homes-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/single-homes/2.webp": {
+    "file": "single-homes-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/sirocco-rowtowns/1.webp": {
+    "file": "sirocco-rowtowns-0.webp",
+    "width": 2707
+  },
+  "/media/gallery/skyview/1.webp": {
+    "file": "skyview-0.webp",
+    "width": 3840
+  },
+  "/media/gallery/skyview/2.webp": {
+    "file": "skyview-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/skyview/usb-8.webp": {
+    "file": "skyview-18.webp",
+    "width": 3200
+  },
+  "/media/gallery/summit-77-rowhomes/4.webp": {
+    "file": "summit-77-rowhomes-1.webp",
+    "width": 3200
+  },
+  "/media/gallery/symon/usb-img_2339.webp": {
+    "file": "symon-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/keystone-creek/garden.webp": {
+    "file": "keystone-creek-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/keystone-creek/street.webp": {
+    "file": "keystone-creek-1.webp",
+    "width": 3200
+  },
+  "/media/portfolio/lawrie-park/shelter.webp": {
+    "file": "lawrie-park-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/lawrie-park/street.webp": {
+    "file": "lawrie-park-7.webp",
+    "width": 3200
+  },
+  "/media/portfolio/mahogany-townhomes/beds.webp": {
+    "file": "mahogany-townhomes-6.webp",
+    "width": 3200
+  },
+  "/media/portfolio/mahogany-townhomes/entrance.webp": {
+    "file": "mahogany-townhomes-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/monocle-mahogany/corner.webp": {
+    "file": "monocle-mahogany-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/monocle-mahogany/frontage.webp": {
+    "file": "monocle-mahogany-1.webp",
+    "width": 3200
+  },
+  "/media/portfolio/summit-77-apartments/stairs.webp": {
+    "file": "summit-77-apartments-8.webp",
+    "width": 3200
+  },
+  "/media/portfolio/summit-77-apartments/terrace.webp": {
+    "file": "summit-77-apartments-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/summit-77-rowhomes/garden.webp": {
+    "file": "summit-77-rowhomes-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/summit-77-rowhomes/slope.webp": {
+    "file": "summit-77-rowhomes-17.webp",
+    "width": 3200
+  },
+  "/media/portfolio/thrive-by-partners/entry.webp": {
+    "file": "thrive-by-partners-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/thrive-by-partners/frontage.webp": {
+    "file": "thrive-by-partners-5.webp",
+    "width": 3200
+  },
+  "/media/portfolio/wedderburn-22-rowgalows/gardens.webp": {
+    "file": "wedderburn-22-rowgalows-0.webp",
+    "width": 3840
+  },
+  "/media/portfolio/zen-mahogany/grasses.webp": {
+    "file": "zen-mahogany-5.webp",
+    "width": 3200
+  },
+  "/media/portfolio/zen-mahogany/walk.webp": {
+    "file": "zen-mahogany-0.webp",
+    "width": 3840
+  }
+}

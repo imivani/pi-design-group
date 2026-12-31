@@ -1,0 +1,86 @@
+/* A steady photograph sits beside three direct links. All three stay
+   readable and clickable while imagery dissolves. */
+main .services {padding-block:clamp(60px,6.3vw,150px);border-bottom:1px solid var(--line)}
+.service-spread {
+  --photo-width:49%;
+  position:relative;
+  padding-left:55%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:clamp(34px,4.1vw,105px);
+}
+.service-spread #services-title {
+  font-size:clamp(22px,2vw,48px);line-height:1.16;letter-spacing:-.03em;
+}
+#services-title a {display:inline-flex;align-items:center;gap:.44em;min-height:44px}
+#services-title svg {width:.8em;height:.8em;transition:transform 230ms var(--ease-arrive)}
+.service-gallery {border-top:1px solid var(--line)}
+.service-panel {border-bottom:1px solid var(--line)}
+.service-page-link {
+  display:flex;align-items:center;justify-content:space-between;
+  padding-block:clamp(25px,2.54vw,64px);gap:20px;min-height:96px;
+  color:var(--ink);
+}
+.service-view {
+  position:absolute;inset:0 auto 0 0;overflow:hidden;width:var(--photo-width);
+  border-radius:4px;background:#f2f2ef;isolation:isolate;pointer-events:none;
+}
+.service-view img {width:100%;height:100%;object-fit:cover;object-position:50% 56%;transition:scale 680ms var(--ease-arrive)}
+.service-panel[data-service-panel=parks] .service-photo {object-position:50% 62%}
+.service-panel[data-active=false] .service-view {opacity:0;transition:opacity 270ms ease-out 140ms}
+.service-panel[data-active=true] .service-view {pointer-events:auto;opacity:1;z-index:1;transition:opacity 365ms var(--ease-standard)}
+.service-label h3 {
+  font-size:clamp(26px,2.68vw,69px);line-height:1.13;letter-spacing:-.037em;text-wrap:balance;
+  transition:color 180ms;
+}
+.service-label p {
+  margin-top:clamp(9px,.8vw,19px);color:var(--muted);font-size:clamp(16px,1.18vw,27px);
+  line-height:1.42;max-width:42ch;text-wrap:pretty;
+}
+.service-arrow {flex:none;align-self:flex-start;width:clamp(21px,1.9vw,48px);height:auto;margin-top:.24em;transition:transform 260ms var(--ease-arrive),color 180ms}
+.service-label {transition:translate 285ms var(--ease-arrive)}
+.service-page-link:focus-visible {outline:2px solid currentColor;outline-offset:5px}
+.service-view[data-media-error] img {visibility:hidden}
+.service-error:empty {display:none}
+.service-error {position:absolute;bottom:18px;left:18px;color:var(--muted);font-size:14px}
+@media(min-width:941px) {
+  .service-panel[data-active=false] :is(.service-label h3,.service-arrow) {color:#68686b}
+  html[data-motion=full] .service-panel[data-active=false] .service-view img {scale:1.045}
+  html[data-motion=full] .service-page-link:focus-visible .service-arrow {transform:translate(3px,-3px)}
+}
+@media(min-width:941px) and (hover:hover) and (pointer:fine) {
+  html[data-motion=full] .service-page-link:hover .service-label {translate:5px}
+  html[data-motion=full] .service-page-link:hover .service-arrow,
+  html[data-motion=full] #services-title a:hover svg {transform:translate(3px,-3px)}
+}
+@media(min-width:941px) and (max-width:1099px) {
+  .service-spread {--photo-width:44%;padding-left:49%}
+}
+@media(max-width:940px),print {
+  main .services {padding-block:40px 50px}
+  .service-spread {padding-left:0;gap:20px}
+  .service-page-link {align-items:center;justify-content:flex-start;gap:clamp(14px,3.6vw,32px);padding-block:18px;min-height:110px}
+  .service-panel .service-page-link .service-view {
+    opacity:1;pointer-events:auto;transition:none;flex:none;position:relative;inset:auto;width:27%;aspect-ratio:1.25;
+  }
+  .service-panel .service-page-link .service-view img {position:absolute;inset:0}
+  .service-label h3 {font-size:clamp(22px,4vw,32px);line-height:1.12;letter-spacing:-.028em}
+  .service-label p {font-size:16px;margin-top:7px;max-width:36ch}
+  .service-arrow {margin-left:auto;align-self:center}
+  .service-error {position:static}
+}
+@media(max-width:619px) {
+  main .services {padding-block:32px 44px}
+  .service-spread {gap:13px}
+  .service-spread #services-title {font-size:18px;letter-spacing:-.014em;color:var(--muted)}
+  .service-panel .service-page-link .service-view {width:29%;aspect-ratio:1}
+  .service-page-link {gap:clamp(11px,3vw,18px);padding-block:16px}
+  .service-label h3 {font-size:clamp(20px,5.48vw,27px)}
+  .service-label p {display:none}
+  .service-arrow {width:clamp(19px,5vw,22px)}
+}
+@media(max-width:359px) {
+  .service-panel .service-page-link .service-view {width:27%}
+  .service-label h3 {font-size:19px}
+}

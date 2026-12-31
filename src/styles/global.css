@@ -1,5 +1,7 @@
 @layer reset, base, components, responsive;
+@import './wide-layout.css';
 @view-transition{navigation:auto}
+@media (scripting:none) { @view-transition {navigation:none} }
 /* Complementary opacity curves keep the common header at full contrast.
    New headings wait for this handover so two titles never share a line. */
 :root{--page-fade:120ms}
@@ -44,75 +46,48 @@ html[data-motion="off"]::view-transition-group(*),html[data-motion="reduced"]::v
 }
 @layer components {
 
-  .services{padding-block:100px 112px}.services h2{margin-bottom:38px}
-  .service-gallery{--service-copy-width:360px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;transition:grid-template-columns 260ms var(--ease-arrive)}
-  html[data-enhanced] .service-gallery[data-active="multifamily"]{grid-template-columns:2.2fr 1fr 1fr}
-  html[data-enhanced] .service-gallery[data-active="commercial"]{grid-template-columns:1fr 2.2fr 1fr}
-  html[data-enhanced] .service-gallery[data-active="parks"]{grid-template-columns:1fr 1fr 2.2fr}
-  .service-panel{position:relative;min-width:0;min-height:580px;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;background:#373739;color:#fff}
-  .service-photo,.service-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.service-photo{object-position:51% center}
-  .service-shade{z-index:-1;background:linear-gradient(180deg,transparent 28%,rgb(30 31 32 / 8%) 50%,rgb(30 31 32 / 30%) 75%,rgb(30 31 32 / 52%) 100%)}
-  .service-information{position:relative;isolation:isolate;padding:34px 28px;width:100%}
-  .service-information::before{content:"";position:absolute;inset:-44px 0 0;z-index:-1;background:linear-gradient(180deg,transparent,rgb(30 31 32 / 60%) 76px,rgb(30 31 32 / 74%));pointer-events:none}
-  .service-selector{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:0;text-align:left;line-height:1.1;font-size:clamp(25px,2.2vw,34px);letter-spacing:-.02em;min-height:54px}
-  .service-selector::after{content:"";position:absolute;inset:0;z-index:1;cursor:pointer}
-  .service-selector span{max-width:260px}.service-selector svg{flex-shrink:0;margin-bottom:4px;transition:transform 420ms var(--ease-arrive),opacity 240ms;opacity:.8}
-  .service-panel[data-active="true"] .service-selector>svg{transform:rotate(-180deg);opacity:1}
-  .service-panel:has(:focus-visible){outline:2px solid var(--ink);outline-offset:5px}.service-selector:focus-visible{outline:none}
-  .service-description{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows 250ms var(--ease-arrive),opacity 240ms var(--ease-standard),visibility 240ms}
-  .service-description>div{min-height:0;overflow:hidden}.service-description p{padding-top:22px;line-height:1.55;font-size:17px;max-width:430px}
-  .service-caption{display:block;font-size:13px;line-height:1.45;color:#d9e0da;padding-top:24px}
-  .service-page-link{position:relative;z-index:2;display:inline-flex;align-items:center;gap:12px;margin-top:18px;min-height:44px;font-size:16px;color:#fff;text-decoration:underline;text-decoration-color:rgb(255 255 255 / 45%);text-underline-offset:6px;transition:text-decoration-color var(--motion-feedback),scale 150ms ease}.service-page-link svg{transition:transform var(--motion-feedback) var(--ease-arrive)}.service-page-link:hover{text-decoration-color:#fff}.service-page-link:hover svg{transform:translateX(3px)}.service-page-link:active{scale:.97}
-  .service-error{display:block;font-size:14px;line-height:1.4;color:#fff;margin-top:6px}
-  html[data-enhanced] .service-description>div{width:var(--service-copy-width)}
-  html[data-enhanced] .service-panel[data-active="false"] .service-description{grid-template-rows:0fr;opacity:0;visibility:hidden}
-  .service-panel[data-media-error] .service-photo{opacity:0}
 
-  .media-unavailable::after{content:"Image unavailable";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--muted);background:#eef0ef}
+  .media-unavailable::after{content:"Image Unavailable";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--muted);background:#eef0ef}
 
   .contact{position:relative;isolation:isolate;color:#fff;background:var(--charcoal);overflow:hidden}.contact-photo,.contact-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:center 58%}.contact-shade{z-index:-1;background:linear-gradient(90deg,rgb(10 20 14 / 87%),rgb(10 20 14 / 60%))}.contact-inner{display:flex;align-items:center;justify-content:space-between;gap:56px;padding-block:92px}
   .contact h2{font-size:clamp(48px,5.3vw,80px);line-height:1.05;letter-spacing:-.03em}.contact-details{display:flex;align-items:flex-start;flex-direction:column;gap:8px;font-size:16px}.contact-details .outline-button{margin-bottom:14px;min-width:235px}.contact-details a:not(.outline-button):hover{text-decoration:underline;text-underline-offset:5px}
   .footer{display:flex;align-items:center;justify-content:space-between;gap:36px;min-height:140px;padding-block:32px}.footer-wordmark{font-size:23px;letter-spacing:-.025em;white-space:nowrap}.footer nav{display:flex;align-items:center;gap:26px;font-size:14px}.footer nav a{padding-block:12px}.footer nav a:hover{text-decoration:underline;text-underline-offset:5px}.footer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:10px;color:var(--muted)}.footer-meta small{font-size:12px}.motion-setting{align-items:center;gap:8px;font-size:12px}.motion-setting select{border:0;border-bottom:1px solid #a5afaa;background:transparent;border-radius:0;color:var(--muted);min-height:32px;padding:4px 0;cursor:pointer}
 }
 @layer responsive {
-  @media(min-width:1700px){.service-panel{min-height:660px}}
-  @media(max-width:1199px){:root{--gutter:40px}.service-panel{min-height:540px}.service-information{padding:26px 20px}.service-selector{font-size:26px;gap:8px}.service-description p{font-size:16px}.footer{gap:24px}.footer nav{gap:18px}.footer-wordmark{font-size:21px}}
-  @media(max-width:1023px){.service-gallery{gap:10px}.service-selector{font-size:24px}.service-selector svg{width:19px}.services{padding-block:80px}.contact h2{font-size:60px}.contact-inner{padding-block:76px}.contact-details{font-size:15px}.footer{flex-wrap:wrap;justify-content:space-between}.footer-meta{flex-direction:row;align-items:center;justify-content:space-between;width:100%}}
+  @media(max-width:1199px){:root{--gutter:40px}.footer{gap:24px}.footer nav{gap:18px}.footer-wordmark{font-size:21px}}
+  @media(max-width:1023px){.contact h2{font-size:60px}.contact-inner{padding-block:76px}.contact-details{font-size:15px}.footer{flex-wrap:wrap;justify-content:space-between}.footer-meta{flex-direction:row;align-items:center;justify-content:space-between;width:100%}}
   @media(max-width:767px){:root{--gutter:20px}html{scroll-padding-top:88px}body{font-size:16px}.outline-button{min-height:50px;padding:12px 22px;font-size:15px;gap:28px}
-  .services{padding-block:62px 70px}.services h2{font-size:44px;margin-bottom:28px}.service-gallery,html[data-enhanced] .service-gallery[data-active]{grid-template-columns:1fr;gap:12px;transition:none}.service-panel{min-height:330px}.service-panel[data-active="true"]{min-height:400px}.service-information{padding:28px 24px}.service-selector{font-size:30px;min-height:40px}.service-selector span{max-width:250px}.service-selector svg{width:23px}.service-description p{font-size:16px}.service-caption{padding-top:18px}html[data-enhanced] .service-description>div{width:auto;max-width:none}
   .contact-inner{display:block;padding-block:62px}.contact h2{font-size:56px}.contact-details{gap:8px;margin-top:34px;font-size:16px}.contact-details .outline-button{margin-bottom:10px}.footer{gap:26px;padding-block:32px}.footer-wordmark{font-size:23px}.footer nav{width:100%;justify-content:space-between;gap:12px;font-size:14px}.footer-meta{align-items:flex-start;gap:15px}.footer-meta small{font-size:11px}.motion-setting{font-size:12px}}
-  @media(max-width:359px){:root{--gutter:16px}.service-information{padding-inline:20px}.service-selector{font-size:28px}.contact h2{font-size:49px}.contact-details{font-size:15px}}
-  @media(max-width:767px){.service-panel{transition:min-height 260ms var(--ease-arrive)}}
+  @media(max-width:359px){:root{--gutter:16px}.contact h2{font-size:49px}.contact-details{font-size:15px}}
+  html:is([data-motion="reduced"],[data-motion="off"]) details::details-content{transition:none!important}
+  @media(prefers-reduced-motion:reduce){html details::details-content{transition:none!important}}
   html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{scroll-behavior:auto!important;transition-duration:0ms!important;animation-duration:0ms!important}
   html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
   html[data-motion="reduced"] [data-reveal-state],html[data-motion="off"] [data-reveal-state]{opacity:1!important;transform:none!important}
   @media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{scroll-behavior:auto!important;transition-duration:0ms!important;animation-duration:0ms!important}[data-reveal-state]{opacity:1!important;transform:none!important}}
-  @media print{[data-reveal-state]{opacity:1!important;transform:none!important}.site-header,.project-controls,.motion-setting{display:none!important}.service-gallery{display:block}.service-panel{break-inside:avoid;margin-bottom:20px}.service-description{grid-template-rows:1fr!important;opacity:1!important;visibility:visible!important}.service-description>div{width:auto!important}.project-collection{display:grid!important;grid-template-columns:repeat(3,1fr)!important}.project-entry{break-inside:avoid}.frame{width:100%}.contact-inner{padding-block:40px}.footer{min-height:0}.services,.design-details{padding-block:40px}}
+  @media print{[data-reveal-state]{opacity:1!important;transform:none!important}.site-header,.project-controls,.motion-setting{display:none!important}.project-collection{display:grid!important;grid-template-columns:repeat(3,1fr)!important}.project-entry{break-inside:avoid}.frame{width:100%}.contact-inner{padding-block:40px}.footer{min-height:0}main .services{padding-block:40px}}
 }
 @layer responsive {
   :root{--frame-inset:24px;--frame-rule:rgb(180 189 182 / 50%);--section-title-size:clamp(40px,4.5vw,64px);--panel-radius:24px;--image-radius:14px}
   body{position:relative}
   body::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:min(var(--frame-width),calc(100% - var(--gutter)*2));transform:translateX(-50%);border-inline:1px solid var(--frame-rule);pointer-events:none;z-index:4}
   main .frame,.footer.frame{padding-inline:var(--frame-inset)}
-  .services{padding-block:84px;border-bottom:1px solid var(--line)}
   .contact{border-top:1px solid rgb(255 255 255 / 25%);border-bottom:1px solid var(--line)}
   .footer{border-top:1px solid var(--line)}
   @media(max-width:767px){
     :root{--frame-inset:16px;--panel-radius:18px}
-    .services{padding-block:56px 62px}.services h2{font-size:40px}
     .contact h2{font-size:48px}
     .footer nav{gap:10px;font-size:13px}
   }
   @media(max-width:359px){:root{--section-title-size:36px}}
   @media print{body::before{display:none}main .frame,.footer.frame{padding-inline:0}}
-  #services>h2{font-size:var(--section-title-size);letter-spacing:-.035em;line-height:1.08}
-  #services>h2{max-width:850px}
+
 }
 
 /* The images on these white pages move behind four stationary corners.
    This keeps the browser from clipping a full moving layer to a rounded
    rectangle on the first scroll. The transparent middle never blocks a tap. */
-:is(.service-panel,.compare-images,.compare-thumb,.archive-results[data-view=grid] .archive-image)::before{
+:is(.compare-images,.compare-thumb,.archive-results[data-view=grid] .archive-image)::before{
   content:"";
   position:absolute;
   inset:0;
@@ -122,40 +97,12 @@ html[data-motion="off"]::view-transition-group(*),html[data-motion="reduced"]::v
   border-image:url('../assets/photo-corners.svg') 32;
 }
 
-.service-title{display:flex;align-items:center;gap:12px}.service-title>svg{flex-shrink:0}
-.service-selector span.service-title{max-width:none;text-wrap:balance}
-@media(min-width:1100px){
-  .service-panel .service-selector>svg{display:none}
-  .service-title{font-size:clamp(21px,1.95vw,30px);line-height:1.15;align-items:center}
-  .service-title>svg{height:21px;width:21px}
-  .service-panel[data-active=false] .service-title{flex-direction:column;align-items:flex-start;gap:10px;line-height:1.12}
-  .service-panel[data-active=false] .service-title>svg{margin:0}
-  .service-panel{min-height:clamp(462px,61svh,640px)}
-}
-@media(min-width:768px) and (max-width:1099px){
-  .service-gallery,html[data-enhanced] .service-gallery[data-active]{grid-template-columns:1fr;gap:14px;transition:none}
-  .service-information{padding:28px 32px}
-  .service-panel{min-height:188px;transition:min-height 260ms var(--ease-arrive)}
-  .service-panel[data-active=true]{min-height:360px}
-  html[data-enhanced] .service-description>div{width:auto}
-}
-@media(max-width:767px){
-  .service-selector{font-size:clamp(22px,6.15vw,28px);min-height:46px}
-  .service-information{padding:22px}
-  .service-panel{min-height:216px}
-  .service-panel[data-active=true]{min-height:374px}
-  .service-page-link{margin-top:12px}
-  .service-caption{padding-top:12px}
-  .service-title{gap:10px}
-  .service-title svg{width:20px}
-}
-@media(max-width:359px){.service-information{padding-inline:16px}.service-selector{font-size:20px}.service-title svg{width:18px}}
-html:is([data-motion='reduced'],[data-motion='off']) :is(.archive-image img,.archive-arrow,.archive-controls button,.selected-photo img,.selected-caption svg,.selected-controls button,.project-similar-grid img,.site-header .header-search svg,.path-strip button span,.project-similar-name svg,.outline-button svg,.text-link svg,.next-label svg){transform:none!important}
+html:is([data-motion='reduced'],[data-motion='off']) :is(.archive-image img,.archive-arrow,.archive-controls button,.selected-photo img,.selected-caption svg,.selected-controls button,.project-similar-grid img,.site-header .header-search svg,.project-similar-name svg,.outline-button svg,.text-link svg,.next-label svg){transform:none!important}
 html:is([data-motion='reduced'],[data-motion='off']) :is(button,a){scale:none!important}
 
 /* Tag for computer renderings and drawings shown beside photographs (archive and service pages). */
 .media-tag{position:absolute;top:12px;left:12px;z-index:2;padding:5px 10px;border-radius:999px;background:rgb(255 255 255 / 92%);color:var(--ink);font-size:12px;line-height:1.3;pointer-events:none}
-/* "You are here" trail on inner pages. */
+/* "You Are Here" trail on inner pages. */
 .breadcrumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
 .breadcrumbs li{display:flex;align-items:center;min-height:40px}
 .breadcrumbs li+li::before{content:"/";margin:0 10px;color:#a3aaa8}
@@ -165,11 +112,11 @@ html:is([data-motion='reduced'],[data-motion='off']) :is(button,a){scale:none!im
 /* Small press feedback stays on the control. Text, borders and nearby
    controls keep their positions. All modes inherit the motion preference. */
 @media screen {
-  .outline-button,.site-header .icon-button,.project-hero-controls button,.viewer-toolbar button,.viewer-arrow,.footer-return,.nav-trigger,.service-selector,.detail-viewer-tools button,.site-search-dialog button{
+  .outline-button,.site-header .icon-button,.project-hero-controls button,.viewer-toolbar button,.viewer-arrow,.footer-return,.nav-trigger,.site-search-dialog button{
     transition:scale 160ms var(--ease-arrive),color 150ms ease,background-color 150ms ease,border-color 150ms ease
   }
-  :is(.outline-button,.site-header .icon-button,.project-hero-controls button,.viewer-toolbar button,.viewer-arrow,.footer-return,.nav-trigger,.service-selector,.detail-viewer-tools button,.site-search-dialog button):active{scale:.97;transition-duration:95ms}
-  :is(.icon-button,.text-link,.outline-button,.nav-trigger,.service-selector,.service-page-link,button){touch-action:manipulation}
+  :is(.outline-button,.site-header .icon-button,.project-hero-controls button,.viewer-toolbar button,.viewer-arrow,.footer-return,.nav-trigger,.site-search-dialog button):active{scale:.97;transition-duration:95ms}
+  :is(.icon-button,.text-link,.outline-button,.nav-trigger,.service-page-link,button){touch-action:manipulation}
 }
 @media(hover:none){
   .text-link:hover svg,.outline-button:hover svg{transform:none}

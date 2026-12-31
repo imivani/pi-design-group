@@ -137,7 +137,7 @@ export function setupImageErrors() {
   document.querySelectorAll<HTMLImageElement>('img').forEach(img => {
     // A slow first image gets a small dissolve if its container has already
     // arrived. Subsequent swaps are owned by the carousel or menu itself.
-    if (!img.complete && !img.naturalWidth && img.matches('.archive-image img,.project-menu-photo img,.gallery-link img,.selected-photo img,.service-hero-photo img,.project-similar-grid img,.service-project-photo img')) {
+    if (!img.complete && !img.naturalWidth && img.matches('.archive-image img,.project-menu-photo img,.gallery-link img,.selected-photo img,.selected-detail img,.service-view img,.service-hero-photo img,.project-similar-grid img,.service-project-photo img')) {
       img.addEventListener('load', () => {
         if (mode() !== 'full' || document.hidden || img.closest('[inert],[hidden],[data-reveal-state="pending"],[data-reveal-state="running"],[aria-hidden="true"]')) return;
         if (img.hasAttribute('data-primary-project') && root.dataset.projectArrival !== 'done') return;
@@ -146,8 +146,15 @@ export function setupImageErrors() {
       }, {once:true});
     }
     const handleError = () => {
+      // A responsive derivative can fail independently of the original.
+      // Retry the canonical image once before replacing the frame.
+      if (img.srcset && img.currentSrc && img.currentSrc !== img.src && img.matches('.project-figure img, .compare-images img, #viewer-image, .service-view img, .service-hero-photo img, .service-index-photo img, .service-thumb img, .selected-detail img, [data-service-image]')) {
+        img.removeAttribute('sizes');
+        img.removeAttribute('srcset');
+        return;
+      }
       const parent = img.parentElement;
-      if (parent?.matches('.service-panel')) { parent.setAttribute('data-media-error', ''); parent.querySelector<HTMLElement>('.service-error')!.textContent = 'Photograph unavailable.'; return; }
+      if (parent?.matches('.service-view')) { parent.setAttribute('data-media-error', ''); parent.querySelector<HTMLElement>('.service-error')!.textContent = 'Photograph unavailable.'; return; }
       if (parent && !parent.matches('.hero-media, .contact')) {
         if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
         parent.classList.add('media-unavailable'); img.style.opacity = '0';

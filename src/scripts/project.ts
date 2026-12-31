@@ -1,3 +1,4 @@
+import { lockPage, unlockPage } from './scroll-lock';
 import { animate, mode, read, root, setupImageErrors, setupReveals, write } from './motion';
 import { imageLabel } from '../data/image-credit';
 import type { ProjectImage } from '../data/project-details';
@@ -23,7 +24,8 @@ try {
   }
 } catch {}
 
-const gallery = JSON.parse(document.querySelector('#project-gallery-data')!.textContent!) as ProjectImage[];
+type GalleryItem = ProjectImage & { wide?: string };
+const gallery = JSON.parse(document.querySelector('#project-gallery-data')!.textContent!) as GalleryItem[];
 const dialog = document.querySelector<HTMLDialogElement>('#image-viewer')!;
 const stage = document.querySelector<HTMLElement>('#viewer-stage')!;
 const picture = document.querySelector<HTMLImageElement>('#viewer-image')!;
@@ -39,7 +41,6 @@ let version = 0;
 let requested = 0;
 let selected = 0;
 let trigger: HTMLElement | null = null;
-let lockedOverflow = '';
 let phase: 'closed' | 'opening' | 'open' | 'closing' = 'closed';
 let source: HTMLElement | null = null;
 let hasImage = false;
@@ -54,6 +55,23 @@ const load = (src:string) => {
     decoded.set(src,promise);
   }
   return decoded.get(src)!;
+};
+// Decode only the rendition that will be displayed. Keep high-density
+// phone previews light and let the viewer request more detail when useful.
+const loadRendition = async (item: GalleryItem, cover = false) => {
+  const visible = cover ? innerWidth : Math.min(innerWidth, innerHeight * item.width / item.height);
+  if (item.wide && visible * devicePixelRatio > item.width && (!cover || innerWidth > 640)) {
+    try { await load(item.wide); return item.wide; } catch { /* fall back to the ordinary file */ }
+  }
+  await load(item.src);
+  return item.src;
+};
+const display = (image:HTMLImageElement, item:GalleryItem, url:string) => {
+  if (url !== item.src) image.srcset = url + ' 1x';
+  else image.removeAttribute('srcset');
+  image.removeAttribute('sizes');
+  image.src = item.src;
+  image.alt = item.caption;
 };
 const clearLayers = () => stage.querySelectorAll('.viewer-previous-image').forEach(image=>image.remove());
 const motionAnimations = new Set<Animation>();
@@ -126,7 +144,7 @@ const moveImage = (item:ProjectImage,from:ImagePose,to:ImagePose,duration:number
   element.className='viewer-motion-proxy';element.setAttribute('aria-hidden','true');
   element.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden';
   element.style.clipPath=clipPath(to.clip);
-  image.src=item.src;image.alt='';image.draggable=false;
+  image.src=picture.currentSrc || picture.src || item.src;image.alt='';image.draggable=false;
   image.style.cssText=`position:absolute;left:${to.image.x}px;top:${to.image.y}px;width:${to.image.width}px;height:${to.image.height}px;max-width:none;object-fit:fill;transform-origin:0 0;will-change:transform`;
   element.append(image);dialog.append(element);proxy={element,image,src:item.src};
   picture.style.visibility='hidden';
@@ -168,11 +186,11 @@ const setZoom = (next:boolean) => {
     : 2;
   dialog.toggleAttribute('data-zoomed',zoomed);
   zoomButton.setAttribute('aria-pressed',String(zoomed));
-  zoomButton.setAttribute('aria-label',zoomed?'Zoom out':'Zoom in');
+  zoomButton.setAttribute('aria-label',zoomed?'Zoom Out':'Zoom In');
   transform();
 };
 const finishClose = () => {
-  clearMotion(); phase='closed';hasImage=false; dialog.close(); root.style.overflow=lockedOverflow;
+  clearMotion(); phase='closed';hasImage=false; dialog.close(); unlockPage(dialog);
   setZoom(false);
   (trigger?.isConnected ? trigger : document.querySelector<HTMLElement>('[data-back-projects]'))?.focus({preventScroll:true});
   status.textContent='';picture.style.visibility='hidden';
@@ -210,8 +228,7 @@ const show = async (next:number, origin?:HTMLElement) => {
     dialog.dataset.medium=item.medium;
     trigger = origin || document.activeElement as HTMLElement;
     source = origin?.matches('[data-gallery-index]') ? origin : null;
-    lockedOverflow = root.style.overflow;
-    root.style.overflow = 'hidden';
+    lockPage(dialog);
     surface.style.opacity='0';controls.forEach(element=>element.style.opacity='0');
     dialog.showModal(); closeButton.focus({preventScroll:true});
     picture.style.visibility = 'hidden';
@@ -228,7 +245,7 @@ const show = async (next:number, origin?:HTMLElement) => {
   status.textContent = '';
   const loading = window.setTimeout(()=>{if(ticket===version)status.textContent='Loading image…';},250);
   try {
-    await load(item.src);
+    const url = await loadRendition(item);
     if (ticket !== version || !dialog.open) return;
     clearLayers();
     const previous = !opening && hadImage && picture.src && mode() !== 'off' ? picture.cloneNode() as HTMLImageElement : null;
@@ -238,7 +255,7 @@ const show = async (next:number, origin?:HTMLElement) => {
       stage.prepend(previous);
     }
     setZoom(false); selected = nextIndex;hasImage=true;
-    picture.src = item.src; picture.alt = item.caption; picture.style.visibility='';
+    display(picture,item,url); picture.style.visibility='';
     dialog.dataset.medium = item.medium;
     surface.style.background=surfaceColor(item);
     caption.textContent = item.caption;
@@ -297,7 +314,7 @@ const measureHeroCaption=()=>{
   const value=`${Math.ceil(height)}px`;
   if(heroFigure.style.getPropertyValue('--hero-caption-height')!==value) heroFigure.style.setProperty('--hero-caption-height',value);
 };
-if(gallery.length > 1 && heroLink && heroCaption){
+if(gallery.length > 1 && heroLink && heroCaption && !document.body.classList.contains('project-spread')){
   const captionObserver=new ResizeObserver(measureHeroCaption);
   captionObserver.observe(heroLink);captionObserver.observe(heroCaption);
   void document.fonts.ready.then(measureHeroCaption);
@@ -322,20 +339,24 @@ const changeHero=async(next:number)=>{
   heroStatus.textContent='';
   const loading=window.setTimeout(()=>{if(ticket===heroVersion)heroStatus.textContent='Loading image…';},250);
   try {
-    await load(item.src);
+    const url=await loadRendition(item,true);
     if(ticket!==heroVersion) return;
     clearHeroMotion();
     const previous=mode()!=='off'?heroImage.cloneNode() as HTMLImageElement:null;
     if(previous){
       previous.removeAttribute('data-primary-project');previous.removeAttribute('id');previous.alt='';previous.className='hero-previous-image';
-      previous.style.cssText=`position:absolute;inset:0;width:100%;height:100%;object-fit:${gallery[heroSelected].medium==='drawing'?'contain':'cover'};pointer-events:none;z-index:1`;
+      // Freeze the outgoing crop and paper margin before the new frame
+      // changes its fit. A landscape never jumps into the drawing layout.
+      const pose=getComputedStyle(heroImage);
+      previous.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+      for(const key of ['object-fit','object-position','padding','background-color']) previous.style.setProperty(key,pose.getPropertyValue(key));
       heroLink.append(previous);
     }
     heroSelected=nextIndex;
-    // The original responsive candidates only apply to the opening image.
-    heroImage.removeAttribute('srcset');heroImage.removeAttribute('sizes');
-    heroImage.src=item.src;heroImage.alt=item.caption;heroImage.width=item.width;heroImage.height=item.height;
-    heroImage.style.objectFit=item.medium==='drawing'?'contain':'cover';
+    display(heroImage,item,url);
+    heroImage.width=item.width;heroImage.height=item.height;
+    heroFigure.dataset.format=item.medium;
+    heroLink.toggleAttribute('data-limited',item.width < 1200 || (item.width < item.height && item.medium !== 'drawing'));
     heroFigure.classList.toggle('is-drawing',item.medium==='drawing');
     heroLink.href=item.src;heroLink.dataset.galleryIndex=String(nextIndex);heroLink.setAttribute('aria-label',`View image: ${item.caption}`);
     const heroCaption=heroFigure.querySelector<HTMLElement>('[data-figure-caption]');
@@ -357,6 +378,40 @@ const changeHero=async(next:number)=>{
 };
 document.querySelector('#project-hero-previous')?.addEventListener('click',()=>void changeHero(heroRequested-1));
 document.querySelector('#project-hero-next')?.addEventListener('click',()=>void changeHero(heroRequested+1));
+
+// Let a visitor turn a page by swiping anywhere on the opening scene.
+// Vertical movement, multi-touch and zoom remain native browser gestures.
+if (heroLink && gallery.length > 1) {
+  let start: {id:number; x:number; y:number} | undefined;
+  let suppressTap = false;
+  heroLink.addEventListener('pointerdown', event => {
+    suppressTap=false;
+    start=event.isPrimary && !event.button && event.pointerType!=='mouse'
+      ? {id:event.pointerId,x:event.clientX,y:event.clientY} : undefined;
+  });
+  heroLink.addEventListener('pointercancel', () => { start=undefined; });
+  heroLink.addEventListener('pointerup', event => {
+    const active=start;
+    start=undefined;
+    if (!active || active.id !== event.pointerId) return;
+    const x=event.clientX-active.x, y=event.clientY-active.y;
+    if (Math.abs(x) < 44 || Math.abs(x) < Math.abs(y)*1.5) return;
+    suppressTap=true;
+    void changeHero(heroRequested+(x < 0 ? 1 : -1));
+  });
+  heroLink.addEventListener('click', event => {
+    if (!suppressTap || !event.detail) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressTap=false;
+  });
+  document.querySelector('.project-opening')?.addEventListener('keydown', event => {
+    if (!(event instanceof KeyboardEvent) || event.altKey || event.ctrlKey || event.metaKey || dialog.open) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    void changeHero(heroRequested+(event.key==='ArrowRight' ? 1 : -1));
+  });
+}
 
 // Both entry points should open the image the visitor is looking at, even
 // when a different carousel request is still decoding in the background.
@@ -429,5 +484,5 @@ window.addEventListener('resize',()=>{
 });
 window.addEventListener('pagehide',()=>{
   ++version;++heroVersion;clearHeroMotion();
-  if(dialog.open){clearMotion();dialog.close();root.style.overflow=lockedOverflow;phase='closed';hasImage=false;}
+  if(dialog.open){clearMotion();dialog.close();unlockPage(dialog);phase='closed';hasImage=false;}
 });

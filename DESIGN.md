@@ -1,6 +1,6 @@
 # PI Design Group | Website Design System
 
-> The [December studio review](design/STUDIO_REVIEW.md) and [current build notes](design/BUILD_NOTES.md) describe the active design. Use the recut site film, a direct project study and inquiry link, manually selected features, the full portfolio and a white footer. The reference tables below record earlier decisions and may describe retired layouts.
+> The [December studio review](design/STUDIO_REVIEW.md) and [current build notes](design/BUILD_NOTES.md) describe the active design. Use the recut film with a short introduction, paired featured images, The Practice, direct service links, the full portfolio and a white footer. See the [project layout plan](design/FULL_FRAME_PLAN.md) for framing, movement and gallery sequence. The reference tables below record earlier decisions and may describe retired layouts.
 
 **Version 1.0 | 13 September 2026**  
 **Recommended repository filename: `DESIGN.md`**  

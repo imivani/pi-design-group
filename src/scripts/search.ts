@@ -1,3 +1,4 @@
+import { lockPage, unlockPage } from './scroll-lock';
 import { normalize, matches as hasTerms } from './match';
 import { animate, mode } from './motion';
 
@@ -18,7 +19,6 @@ if (dialog) {
   let active = -1;
   let showAll = false;
   let opener: HTMLElement | null = null;
-  let previousOverflow = '';
   let animation: Animation | null = null;
   let resultsAnimation: Animation | null = null;
   let previousQuery = '';
@@ -73,7 +73,7 @@ if (dialog) {
     const finish = () => {
       if (request !== closeRequest) return;
       dialog.close(); dialog.removeAttribute('data-closing');
-      document.documentElement.style.overflow = previousOverflow;
+      unlockPage(dialog);
       if (returnFocus) restoreFocus();
     };
     if (immediate || mode() === 'off') { finish(); return; }
@@ -89,8 +89,7 @@ if (dialog) {
     opener = source;
     // Header dismisses its own surfaces synchronously before this modal takes over scrolling and focus.
     document.dispatchEvent(new CustomEvent('pi:search-open'));
-    previousOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
+    lockPage(dialog);
     showAll = false; input.value = ''; render();
     dialog.showModal(); input.focus({ preventScroll: true });
     animation = immediate ? null : animate(dialog, [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }], 210);

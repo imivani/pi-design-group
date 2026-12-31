@@ -4,7 +4,9 @@
 
 The [studio review](STUDIO_REVIEW.md) is the current reference. The earlier notes below record the evolution of the site.
 
-- Keep the recut footage and stable study thumbnail. Show the pause control only when the film is available. A manual pause survives navigation in the same tab. The global motion preference still takes priority.
+- Keep the first screen limited to the recut footage, discipline and one introduction. Show the pause control beside Search only when the film is available. A manual pause survives navigation in the same tab. The global motion preference still takes priority.
+- Use a large view and a detail together in Featured Projects. Keep the existing Practice section. Each of the three services links directly to an illustrated example and optional Service Scope. Go straight from Services to the collection.
+- Use a full-screen opening for 34 projects, preserve three small originals and present the remaining 20 as drawings. Keep the shading and the photograph together on arrival, including a slow load. Use title case for short labels and leave sentences in normal case.
 - Support the same category, image type, search and grid or index choices on both collections. A filtered link should open the requested medium and preserve its credit. If that medium is missing, offer the matching work without discarding the search.
 - Keep the four plan comparisons on both Our Approach and their project pages. Provide full-size images, keyboard controls and tap alternatives to the divider.
 - At the project summary and the bottom of each project, link to a prefilled, editable inquiry. Make the visitor’s next step clear on hosts that prepare a draft.

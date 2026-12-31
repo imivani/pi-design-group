@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ArrowUpRight, Check } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Plus } from '@lucide/astro';
 import { preview,previewSet } from '../../data/previews';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -7,7 +7,8 @@ import MotionSetup from '../../components/MotionSetup.astro';
 import SeoMeta from '../../components/SeoMeta.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { projects, projectPath } from '../../data/projects';
-import { responsibilities } from '../../data/practice';
+import { renderingCredit } from '../../data/image-credit';
+import ServiceImage from '../../components/ServiceImage.astro';
 import { services, servicePath, type Service } from '../../data/services';
 import '../../styles/global.css';
 import '../../styles/services.css';
@@ -18,23 +19,23 @@ export function getStaticPaths() {
 const { service } = Astro.props as { service: Service };
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => base + path.replace(/^\//, '');
-const related = service.related.map(id => projects.find(project => project.id === id)!);
+const study = projects.find(project=>project.id===service.study.project)!;
+const related = service.related.filter(id=>id!==study.id).slice(0,3)
+  .map(id => projects.find(project => project.id === id)!);
 const others = services.filter(item => item.id !== service.id);
-const captionProject = projects.find(project => project.id === service.captionProject)!;
 ---
 <!doctype html>
 <html lang="en" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoMeta title={`${service.name} | Pi Design Group`} description={service.intro} image={'/media/share/service-' + service.slug + '.jpg'} imageAlt={service.alt} />
+    <SeoMeta title={`${service.name} | Pi Design Group`} description={service.intro} image={'/media/share/'+study.id+'.jpg'} imageAlt={study.alt} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
-    <link rel="preload" as="image" href={asset(service.image)} fetchpriority="high" />
     <MotionSetup readyAt="service-title" />
   </head>
   <body class="service-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to Content</a>
     <Header />
     <main id="main">
       <section class="service-hero frame" aria-labelledby="service-title">
@@ -44,43 +45,63 @@ const captionProject = projects.find(project => project.id === service.captionPr
           <p class="service-intro" data-service-arrive style="--arrive:2">{service.intro}</p>
         </div>
         <figure class="service-hero-figure" data-arrive-last data-service-arrive style="--arrive:3">
-          <div class="service-hero-photo"><img src={asset(service.image)} alt={service.alt} width="1600" height="1067" fetchpriority="high" decoding="async" /></div>
-          <figcaption><a href={projectPath(captionProject, base)}><span>{service.caption}</span><ArrowUpRight size={18} stroke-width={1.4} aria-hidden="true" /></a></figcaption>
+          <a class="service-hero-photo" href={projectPath(study,base)} data-project-card={study.id} aria-label={'View '+study.name}>
+            <ServiceImage service={service} hero />
+          </a>
         </figure>
       </section>
 
-      <section class="service-scope frame" aria-labelledby="scope-title">
-        <div class="service-focus">
-          <h2 id="scope-title" data-spring-reveal>What We Design</h2>
-          <ol data-spring-reveal="children">
-            {service.focus.map(([title, copy], index) => <li><span class="service-index">{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{copy}</p></li>)}
-          </ol>
+      <section class="service-scope frame" aria-labelledby="scope-title" data-reveal>
+        <div class="service-subject">
+          <h2 id="scope-title"><a href={projectPath(study,base)}>{study.name} <ArrowUpRight size={21} stroke-width={1.4} aria-hidden="true"/></a></h2>
+          <p>{study.location}</p>
         </div>
-        <aside class="service-included" aria-labelledby="included-title" data-spring-reveal>
-          <h2 id="included-title">What’s Included</h2>
-          <ul>{responsibilities.map(([title]) => <li><Check size={17} stroke-width={1.6} aria-hidden="true" />{title}</li>)}</ul>
-          <p>Scope is agreed for each project. Construction administration is included where the project calls for it.</p>
-          <a class="service-cta" href={`${base}contact/?type=${service.contactType}`}><span>Discuss a Project</span><ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></a>
-        </aside>
+        <div class="service-story">
+          <p>{service.study.example}</p>
+          <div class="service-actions">
+            <details class="service-scope-details">
+              <summary>Service Scope <Plus size={19} stroke-width={1.45} aria-hidden="true"/></summary>
+              <div class="service-contents">
+                <p>{service.study.scope}</p>
+                <p>We develop the concept, choose planting and materials, and prepare construction drawings. We coordinate with consultants and municipal reviewers. Construction support depends on the project.</p>
+                <a class="text-link" href={base+'approach/'}>Our Approach <ArrowRight size={18} stroke-width={1.4} aria-hidden="true"/></a>
+              </div>
+            </details>
+            <a class="text-link service-cta" href={base+'contact/?type='+service.contactType}>Discuss a Project <ArrowUpRight size={19} stroke-width={1.45} aria-hidden="true" /></a>
+          </div>
+        </div>
       </section>
 
       <section class="service-related frame" aria-labelledby="related-title">
-        <div class="service-related-head" data-spring-reveal><h2 id="related-title">Related Projects</h2><a class="text-link" href={base + 'projects/'}>All Projects <ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a></div>
-        <ul class="service-project-grid" style={`--related-columns:${related.length % 4 === 0 ? 4 : 3}`} data-spring-reveal="children">
+        <div class="service-related-head" data-reveal>
+          <h2 id="related-title">Related Projects</h2>
+          <a class="text-link" href={base+'projects/'}>All Projects <ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a>
+        </div>
+        <ul class="service-project-grid" data-spring-reveal="children">
           {related.map(project => <li>
             <a class="service-project" href={projectPath(project, base)} data-project-card={project.id}>
-              <span class="service-project-photo" data-kind={project.imageKind}><img src={preview(project)} srcset={previewSet(project)} sizes="(max-width:767px) 90vw, 30vw" alt={project.alt} width="1200" height="800" loading="lazy" decoding="async" />{project.imageKind === 'rendering' && <span class="media-tag">Rendering</span>}{project.imageKind === 'drawing' && <span class="media-tag">Drawing</span>}</span>
-              <span class="service-project-name">{project.name}<ArrowUpRight size={18} stroke-width={1.4} aria-hidden="true" /></span>
-              <span class="service-project-meta">{[project.type, project.location].filter(Boolean).join(' · ')}</span>
+              <span class="service-project-photo" data-kind={project.imageKind}>
+                <img src={preview(project)} srcset={previewSet(project)} sizes="(max-width:767px) 90vw, 30vw"
+                  alt={project.alt} width="1200" height="800" loading="lazy" decoding="async" />
+                {project.imageKind==='drawing' && <span class="media-tag">Drawing</span>}
+              </span>
+              <span class="service-project-name">{project.name}<ArrowUpRight size={19} stroke-width={1.4} aria-hidden="true" /></span>
+              <span class="service-project-meta">{project.location || project.type}</span>
+              {project.imageKind==='rendering' && <span class="service-credit">{renderingCredit(project)}</span>}
             </a>
           </li>)}
         </ul>
       </section>
 
-      <section class="service-others frame" aria-labelledby="others-title">
-        <h2 id="others-title" data-spring-reveal>Other Services</h2>
-        <ul data-spring-reveal="children">
-          {others.map(item => <li><a href={servicePath(item, base)}><img src={asset(item.image)} alt="" width="1600" height="1067" loading="lazy" decoding="async" /><span class="service-other-name">{item.name}<ArrowRight size={20} stroke-width={1.4} aria-hidden="true" /></span><span class="service-other-copy">{item.menuCopy}</span></a></li>)}
+      <section class="service-others frame" aria-labelledby="others-title" data-reveal>
+        <h2 id="others-title">Other Services</h2>
+        <ul>
+          {others.map(item => <li>
+            <a href={servicePath(item, base)}>
+              <span class="service-thumb"><ServiceImage service={item} sizes="(max-width:767px) 20vw, 10vw" /></span>
+              <span>{item.name}</span><ArrowUpRight size={21} stroke-width={1.4} aria-hidden="true" />
+            </a>
+          </li>)}
         </ul>
       </section>
     </main>

@@ -6,7 +6,14 @@ html[data-motion='full'][data-project-arrival='running'] .project-hero-gallery :
 }
 @keyframes pi-project-labels{from{opacity:0}to{opacity:1}}
 ::view-transition-group(project-intro),::view-transition-group(project-photo){animation:none}
-/* The image can start dissolving in while the old title clears. */
+/* Full-screen photography and its foreground are one capture. Use a
+   complementary crossfade and keep the name on its own short entrance. */
+html[data-project-arrival=native]:has(.project-spread)::view-transition-group(root) { animation-duration:360ms }
+html[data-project-arrival=native]:has(.project-spread)::view-transition-old(root) { animation:pi-leave 360ms cubic-bezier(.22,.65,.25,1) both }
+html[data-project-arrival=native]:has(.project-spread)::view-transition-new(root) { animation:pi-enter 360ms cubic-bezier(.22,.65,.25,1) both }
+html[data-project-arrival=native]:has(.project-spread)::view-transition-group(project-intro) { z-index:1 }
+html[data-project-arrival=native]:has(.project-spread)::view-transition-new(project-intro) { animation-delay:220ms;animation-duration:320ms }
+/* A framed image can start dissolving in while the old title clears. */
 ::view-transition-new(project-intro){animation:pi-project-intro-arrive 350ms var(--page-fade) cubic-bezier(.2,.7,.25,1) both}
 ::view-transition-new(project-photo){animation:pi-project-photo-arrive 480ms 20ms cubic-bezier(.2,.7,.25,1) both}
 @keyframes pi-project-intro-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

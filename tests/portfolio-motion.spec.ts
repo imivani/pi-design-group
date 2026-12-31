@@ -150,7 +150,7 @@ test('new rows start only at the viewport and reveal with a short stagger',async
   await expect(row).toHaveCSS('opacity','1');
 });
 
-test('a new heading waits for the previous title to disappear while the photo begins its fade', async ({page}) => {
+test('a new heading follows the composited cover fade and does not race the previous title', async ({page}) => {
   await page.addInitScript(() => {
     window.addEventListener('pagereveal', event => {
       const transition = (event as PageRevealEvent).viewTransition;
@@ -180,11 +180,15 @@ test('a new heading waits for the previous title to disappear while the photo be
   const project = await captured('/crestmontwest/');
   const outgoing = project.find(entry => entry.name === 'pi-leave')!;
   const title = project.find(entry => entry.name === 'pi-project-intro-arrive')!;
-  const photo = project.find(entry => entry.name === 'pi-project-photo-arrive')!;
+  // The photograph, scrim and site header must dissolve together. Capturing
+  // a second photo would hide the scrim until the transition finished.
+  const cover = project.find(entry => entry.name === 'pi-enter')!;
+  expect(project.some(entry => entry.name === 'pi-project-photo-arrive')).toBe(false);
   expect(outgoing.duration).toBeGreaterThan(0);
-  expect(title.delay).toBeGreaterThanOrEqual(outgoing.delay + outgoing.duration);
-  expect(photo.delay).toBeLessThan(title.delay);
-  expect(photo.duration + photo.delay).toBeLessThan(600);
+  expect(cover.duration).toBe(outgoing.duration);
+  expect(cover.delay).toBe(outgoing.delay);
+  expect(title.delay).toBeGreaterThan(cover.delay + cover.duration / 2);
+  expect(title.delay + title.duration).toBeLessThan(600);
   await expect(page.locator('html')).toHaveAttribute('data-project-arrival','done');
   await page.locator('.desktop-nav a[href="/approach/"]').click();
   await expect(page.locator('#approach-title')).toHaveText('Our Approach');

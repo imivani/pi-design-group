@@ -1,5 +1,6 @@
 ---
-import { ArrowRight } from '@lucide/astro';
+import ServiceImage from '../../components/ServiceImage.astro';
+import { ArrowUpRight } from '@lucide/astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import MotionSetup from '../../components/MotionSetup.astro';
@@ -21,23 +22,22 @@ const asset = (path: string) => base + path.replace(/^\//, '');
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <MotionSetup readyAt="services-title" />
   </head>
-  <body class="service-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+  <body class="service-page service-overview">
+    <a class="skip-link" href="#main">Skip to Content</a>
     <Header />
     <main id="main">
       <section class="service-hero frame" aria-labelledby="services-title">
         <Breadcrumbs items={[['Services']]} />
         <div class="service-title-row">
           <h1 id="services-title" data-service-arrive style="--arrive:1">Services</h1>
-          <p class="service-intro" data-service-arrive style="--arrive:2">We work with owners, architects and engineers from the first site layout through planting plans and construction drawings.</p>
+          <p class="service-intro" data-service-arrive style="--arrive:2">We design courtyards, plazas and places to play in Alberta and British Columbia.</p>
         </div>
         <ul class="service-index-grid">
           {services.map((service, index) => <li data-service-arrive style={`--arrive:${index + 3}`} data-arrive-last={index === services.length - 1 ? '' : undefined}>
             <a href={servicePath(service, base)}>
-              <span class="service-index-photo"><img src={asset(service.image)} alt={service.alt} width="1600" height="1067" fetchpriority={index === 0 ? 'high' : undefined} decoding="async" /></span>
-              <span class="service-index">{String(index + 1).padStart(2, '0')}</span>
-              <span class="service-other-name">{service.name}<ArrowRight size={21} stroke-width={1.4} aria-hidden="true" /></span>
-              <span class="service-other-copy">{service.homeCopy}</span>
+              <span class="service-index-photo"><ServiceImage service={service} priority={index===0} sizes="(max-width:767px) 96vw, 31vw"/></span>
+              <span class="service-other-name">{service.name}<ArrowUpRight size={21} stroke-width={1.4} aria-hidden="true" /></span>
+              <span class="service-other-copy">{service.summary}</span>
             </a>
           </li>)}
         </ul>

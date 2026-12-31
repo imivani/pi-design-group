@@ -8,3 +8,10 @@ export function scenePreview(image: Pick<ProjectImage,'src'|'width'>) {
   const name = image.src.replace(/^\/media\//, '').replaceAll('/', '-');
   return '/media/previews/scenes/' + name;
 }
+
+// The smaller study views can use a separate source on a narrow screen.
+export const detailWidth = 480;
+export function detailPreview(image: Pick<ProjectImage, 'src'>) {
+  const name = image.src.replace(/^\/media\//, '').replaceAll('/', '-');
+  return '/media/previews/details/' + name;
+}

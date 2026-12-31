@@ -10,7 +10,7 @@ test('rapid choices settle on the intended image, name and link with one active 
   const scene = stage.locator('[data-active=true]');
   await expect(scene).toHaveAttribute('href','/darcy/');
   await expect(scene.locator('h3')).toHaveText('D’Arcy');
-  await expect(scene.locator('img')).toHaveAttribute('src',/gallery\/darcy\//);
+  await expect(scene.locator('.selected-photo img')).toHaveAttribute('src',/gallery\/darcy\//);
   await expect.poll(()=>stage.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
   await expect(stage.locator('.selected-scene')).toHaveCount(3);
 });
@@ -35,6 +35,6 @@ test('continuous borders align with the content frame and headings never use all
       return {rule:parseFloat(body.width),hero:hero.width,section:section.width,overflow:document.documentElement.scrollWidth>innerWidth,uppercase};
     });
     expect(frame.rule).toBeCloseTo(frame.hero,0);expect(frame.hero).toBeCloseTo(frame.section,0);expect(frame.overflow).toBe(false);expect(frame.uppercase).toBe(0);
-    await expect(page.locator('.hero .outline-button')).toBeInViewport();
+    await expect(page.locator('.hero .hero-intro p')).toBeInViewport();
   }
 });

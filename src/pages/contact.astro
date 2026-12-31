@@ -11,11 +11,18 @@ import { renderingCredit } from '../data/image-credit';
 import { preview } from '../data/previews';
 import '../styles/global.css';
 import '../styles/contact-page.css';
+// Keep the original form values so existing drafts and the server agree.
+const optionLabels: Record<string,string> = {
+  'Early planning':'Early Planning','Concept design':'Concept Design','Development permit':'Development Permit',
+  'Construction drawings':'Construction Drawings','Under construction':'Under Construction',
+  'As soon as possible':'As Soon as Possible','Within 3 months':'Within 3 Months',
+  '3 to 6 months':'3 to 6 Months','6 to 12 months':'6 to 12 Months','Not sure yet':'Not Sure Yet',
+};
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => base + path.replace(/^\//, '');
 const choices = inquiryTypes.map(choice => {
   const project = projects.find(item => item.id === choice.project)!;
-  const credit = project.imageKind === 'rendering' ? renderingCredit(project) : project.imageKind === 'drawing' ? 'Landscape drawing' : project.location?.split(',')[0];
+  const credit = project.imageKind === 'rendering' ? renderingCredit(project) : project.imageKind === 'drawing' ? 'Landscape Drawing' : project.location?.split(',')[0];
   return { ...choice, src:preview(project,1280), alt:project.alt, caption:[project.name,credit].filter(Boolean).join(' · '), href:projectPath(project,base), kind:project.imageKind };
 });
 ---
@@ -30,7 +37,7 @@ const choices = inquiryTypes.map(choice => {
     <MotionSetup readyAt="inquiry-ready" />
   </head>
   <body class="contact-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to Content</a>
     <Header />
     <main id="main">
       <section class="inquiry-hero frame" aria-labelledby="inquiry-title">
@@ -51,27 +58,27 @@ const choices = inquiryTypes.map(choice => {
               <h2>Project Inquiry</h2>
               <p class="inquiry-intro">{directDelivery ? 'Tell Peter about the site and what you have in mind.' : 'Write to Peter here, then send it from your email app.'}</p>
               <div id="inquiry-reference" class="inquiry-reference" hidden>
-                <p>Project reference <span id="inquiry-reference-name"></span></p>
-                <button type="button" id="remove-reference" aria-label="Remove project reference"><X size={17} stroke-width={1.5} aria-hidden="true"/></button>
+                <p>Project Reference <span id="inquiry-reference-name"></span></p>
+                <button type="button" id="remove-reference" aria-label="Remove Project Reference"><X size={17} stroke-width={1.5} aria-hidden="true"/></button>
               </div>
               <div class="inquiry-inputs">
-                <label class="inquiry-field">Name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120" /></label>
+                <label class="inquiry-field">Name<input name="name" autocomplete="name" placeholder="Your Name" required maxlength="120" /></label>
                 <label class="inquiry-field">Email<input type="email" name="email" autocomplete="email" placeholder="you@example.ca" required maxlength="254" /></label>
-                <label class="inquiry-field inquiry-select">Project type
+                <label class="inquiry-field inquiry-select">Project Type
                   <select required name="projectType" id="inquiry-type">
-                    <option value="" disabled selected>Choose a type</option>
+                    <option value="" disabled selected>Choose a Type</option>
                     {choices.map(choice => <option value={choice.label} data-inquiry-type={choice.id}>{choice.label}</option>)}
                   </select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" />
                 </label>
-                <label class="inquiry-field">Project location<input name="location" placeholder="City or region" required maxlength="160" /></label>
+                <label class="inquiry-field">Project Location<input name="location" placeholder="City or Region" required maxlength="160" /></label>
                 <label class="inquiry-field inquiry-field-wide">Message<textarea name="message" rows="3" placeholder="What would you like to discuss?" required maxlength="4000"></textarea></label>
               </div>
               <details class="inquiry-more">
-                <summary>Organization and timing <span>(optional)</span><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></summary>
+                <summary>Organization and Timing <span>(Optional)</span><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></summary>
                 <div class="inquiry-inputs">
-                  <label class="inquiry-field inquiry-field-wide">Organization<input name="organization" autocomplete="organization" placeholder="Your organization" maxlength="160" /></label>
-                  <label class="inquiry-field inquiry-select">Project stage<select name="stage"><option value="">Choose a stage</option>{stages.map(option => <option>{option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
-                  <label class="inquiry-field inquiry-select">Timeline<select name="timeline"><option value="">Choose a timeline</option>{timelines.map(option => <option>{option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
+                  <label class="inquiry-field inquiry-field-wide">Organization<input name="organization" autocomplete="organization" placeholder="Your Organization" maxlength="160" /></label>
+                  <label class="inquiry-field inquiry-select">Project Stage<select name="stage"><option value="">Choose a Stage</option>{stages.map(option => <option value={option}>{optionLabels[option] || option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
+                  <label class="inquiry-field inquiry-select">Timeline<select name="timeline"><option value="">Choose a Timeline</option>{timelines.map(option => <option value={option}>{optionLabels[option] || option}</option>)}</select><ChevronDown size={17} stroke-width={1.45} aria-hidden="true" /></label>
                 </div>
               </details>
               <label class="inquiry-trap" hidden>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -90,7 +97,7 @@ const choices = inquiryTypes.map(choice => {
               <svg class="inquiry-sent-mark" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" pathLength="1" /><path d="M17 29.5l7.5 7.5L39.5 21" pathLength="1" /></svg>
               <h2 id="inquiry-sent-title" tabindex="-1">Thank you, <span id="inquiry-sent-name"></span>.</h2>
               <p class="inquiry-sent-copy">Your inquiry was sent to Peter. Replies will go to <span id="inquiry-sent-email"></span>.</p>
-              <dl class="inquiry-sent-summary"><div><dt>Project type</dt><dd id="inquiry-sent-type"></dd></div><div><dt>Location</dt><dd id="inquiry-sent-location"></dd></div></dl>
+              <dl class="inquiry-sent-summary"><div><dt>Project Type</dt><dd id="inquiry-sent-type"></dd></div><div><dt>Location</dt><dd id="inquiry-sent-location"></dd></div></dl>
               <div class="inquiry-sent-actions"><a class="inquiry-sent-explore" href={base + 'projects/'}><span>Explore Our Work</span><ArrowRight size={21} stroke-width={1.4} aria-hidden="true" /></a><button id="inquiry-again" class="text-link" type="button">Send Another Message</button></div>
             </div>
           </form>
@@ -123,7 +130,7 @@ const choices = inquiryTypes.map(choice => {
         if (name) {
           const data = source.dataset;
           const kind = data.previewKind;
-          const context = kind === 'drawing' ? 'Landscape drawing' :
+          const context = kind === 'drawing' ? 'Landscape Drawing' :
             kind === 'rendering' ? data.previewCredit : data.previewPlace?.split(',')[0];
           Object.assign(choice, {
             project, kind, href:source.getAttribute('href'), alt:data.previewAlt,

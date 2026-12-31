@@ -6,7 +6,7 @@ import { experience } from '../src/data/practice';
 // Year comes from the project record; photograph-led projects are shown as Built.
 const extraFacts = (project: typeof projects[number]) => {
   const year = experience.find(item => item.project === project.id || item.companion === project.id)?.year;
-  return year ? [['Project year', String(year)]] : [];
+  return year ? [['Project Year', String(year)]] : [];
 };
 const factCount = (id: string) => {
   const project = projects.find(item => item.id === id)!;
@@ -42,9 +42,9 @@ test('all project routes show their verified facts once, directly after the open
     expect(information.previous).toBe('project-opening frame');
     expect(information.hasGallery).toBe(information.imageCount>1);
     expect(information.heroFacts).toEqual([project.location,project.type].filter(Boolean));
-    expect(information.title).toBe(project.type === 'Residential collection' ? 'Collection information' : 'Project information');
+    expect(information.title).toBe(project.type === 'Residential Collection' ? 'Collection Information' : 'Project Information');
     expect(information.facts, project.name).toEqual([
-      [project.role || 'Landscape design', 'Pi Design Group'],
+      [project.role || 'Landscape Design', 'Pi Design Group'],
       ...(project.credit && !project.role ? [['Architecture', project.credit.replace(/^Architecture by /, '')]] : []),
       ...extraFacts(project),
     ]);
@@ -102,8 +102,8 @@ test('projects with fewer credits, drawings, and residential collections retain 
     await page.keyboard.press('Escape');
     await expect(page.locator('.primary-figure .gallery-link')).toBeFocused();
   }
-  await expect(page.locator('#information-title')).toHaveText('Collection information');
+  await expect(page.locator('#information-title')).toHaveText('Collection Information');
   await page.locator('.next-project-link').click();
   await expect(page.locator('#project-title')).toHaveText('Residential Gardens');
-  await expect(page.locator('#information-title')).toHaveText('Collection information');
+  await expect(page.locator('#information-title')).toHaveText('Collection Information');
 });

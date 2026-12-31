@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { projects } from '../src/data/projects.ts';
+import { services } from '../src/data/services.ts';
 import { chromium, expect as playwrightExpect } from '@playwright/test';
 
 const expect = playwrightExpect.configure({ timeout: 20000 });
@@ -81,10 +82,10 @@ try{
   await stage.scrollIntoViewIfNeeded();
   await expect(page.locator('#featured')).toHaveCSS('background-color',charcoal);
   await expect(current).toHaveAttribute('href',base+'crestmontwest/');
-  await readyImage(current.locator('img'));
+  await readyImage(current.locator('.selected-photo img'));
   await stage.locator('[data-feature-step="1"]').click();
   await expect(current).toHaveAttribute('href',base+'seton/');
-  await readyImage(current.locator('img'));
+  await readyImage(current.locator('.selected-photo img'));
   await stage.locator('[data-feature-step="-1"]').click();
   await expect(current).toHaveAttribute('href',base+'crestmontwest/');
   await expect(current).toHaveCSS('opacity','1');
@@ -142,6 +143,35 @@ try{
   await expect(comparison).not.toHaveAttribute('data-moving','');
   await comparison.screenshot({path:`${output}/live-approach.png`});
   report.checks.approach=true;
+
+  const serviceChecks=[];
+  for (const service of services) {
+    await page.goto(new URL('services/'+service.slug+'/',target).href,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('#service-title')).toHaveText(service.name);
+    const project=projectById.get(service.study.project);
+    await readyImage(page.locator('.service-hero-photo img'));
+    await expect(page.locator('#scope-title a')).toHaveAttribute('href',base+project.path+'/');
+    await page.locator('.service-scope-details summary').click();
+    await expect(page.locator('.service-contents')).toBeVisible();
+    await expect(page.locator('.service-cta')).toHaveAttribute('href',base+'contact/?type='+service.contactType);
+    await expect(page.locator('.service-project')).toHaveCount(3);
+    assert(await noOverflow(page),service.name+' overflows horizontally.');
+    serviceChecks.push(service.name);
+  }
+  report.checks.services=serviceChecks;
+  await page.locator('.service-cta').click();
+  await expect(page.locator('#inquiry-form')).toBeVisible();
+  if (target.hostname.endsWith('.github.io'))
+    await expect(page.locator('#inquiry-form')).toHaveAttribute('data-delivery','draft');
+  report.checks.inquiry=await page.locator('#inquiry-form').getAttribute('data-delivery');
+  await page.setViewportSize({width:3440,height:1440});
+  await page.goto(new URL('crestmontwest/',target).href,{waitUntil:'domcontentloaded'});
+  await readyImage(page.locator('#project-opening-image'));
+  await expect(page.locator('.cover-shade')).toHaveCSS('opacity','1');
+  await expect(page.locator('#project-title')).toBeInViewport({ratio:.99});
+  await expect(page.locator('.primary-figure .gallery-link')).toHaveCSS('width','3440px');
+  assert(await noOverflow(page),'Ultrawide project overflows.');
+  report.checks.ultrawide=true;
   await context.close();
   progress('Featured projects, hover, search, project navigation and comparison passed');
 
@@ -157,7 +187,7 @@ try{
     await phone.screenshot({path:`${output}/live-mobile-${width}-hero.png`});
     await expect(phone.locator('#project-collection .archive-link')).toHaveCount(projects.length);
     await phone.locator('#featured').scrollIntoViewIfNeeded();
-    await readyImage(phone.locator('[data-feature-scene][data-active=true] img'));
+    await readyImage(phone.locator('[data-feature-scene][data-active=true] .selected-photo img'));
     await phone.locator('#featured').screenshot({path:`${output}/live-mobile-${width}-featured.png`});
     await phone.locator('.mobile-menu-button').click();
     await expect(phone.locator('#mobile-navigation')).toBeVisible();

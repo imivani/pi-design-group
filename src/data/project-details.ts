@@ -8,10 +8,6 @@ export type ProjectImage = { src: string; width: number; height: number; source:
 export type ProjectEditorial = {
   openingNote?: string;
   introduction?: string;
-  overallIndex?: number;
-  pairIndices?: number[];
-  quietIndex?: number;
-  closingIndex?: number;
   detail?: { drawingIndex: number; photoIndex?: number; title: string; copy: string };
 };
 // Image numbers refer to the archived source order. Visually reviewed against
@@ -71,23 +67,19 @@ const captions: Record<string, Record<number,string>> = {
 // with its previous slot, keeping detail pairs and drawing numbers stable.
 const layouts: Record<string, ProjectEditorial> = {
   'crestmont-west': {
-    overallIndex: 2, pairIndices: [3,1], closingIndex: 4,
-    detail: { drawingIndex: 13, photoIndex: 5, title: 'Where the gravel meets the garden',
+    detail: { drawingIndex: 13, photoIndex: 5, title: 'Where the Gravel Meets the Garden',
       copy: 'A low edge of natural stone holds the gravel surface apart from the planting. Several of the stones are wide enough to sit on.' }
   },
   evanston: {
-    overallIndex: 1, pairIndices: [2,4], quietIndex: 5, closingIndex: 6,
-    detail: { drawingIndex: 7, photoIndex: 9, title: 'The shared shelter',
+    detail: { drawingIndex: 7, photoIndex: 9, title: 'The Shared Shelter',
       copy: 'Walks from several rows of homes converge at the shelter. Its open sides keep the play space in view.' }
   },
   darcy: {
-    overallIndex: 1, quietIndex: 2, closingIndex: 4,
-    detail: { drawingIndex: 5, photoIndex: 3, title: 'The planted street edge',
+    detail: { drawingIndex: 5, photoIndex: 3, title: 'The Planted Street Edge',
       copy: 'Small gardens repeat along the block. The taller grasses stand behind a low band of perennials beside the sidewalk.' }
   },
   'seton-crossing': {
-    pairIndices: [1,4], closingIndex: 3,
-    detail: { drawingIndex: 5, photoIndex: 11, title: 'The walk to the shops',
+    detail: { drawingIndex: 5, photoIndex: 11, title: 'The Walk to the Shops',
       copy: 'The sidewalk curves between planting beds at the plaza entrance. Trees and grasses separate the walk from the road.' }
   }
 };
@@ -108,7 +100,7 @@ export function projectDetails(project: Project) {
   const lead = gallery.findIndex(image => image.src === project.image);
   if (lead < 0) throw new Error('Cover missing from ' + project.name);
   if (lead > 0) [gallery[0], gallery[lead]] = [gallery[lead], gallery[0]];
-  const collection = project.type === 'Residential collection';
+  const collection = project.type === 'Residential Collection';
   const editorial: ProjectEditorial = {
     ...layouts[project.id],
     openingNote: project.openingNote,

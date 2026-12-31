@@ -1,10 +1,10 @@
 # Pi Design Group
 
-The landscape architecture portfolio includes 57 project pages and 284 gallery images. The homepage and [Projects](http://127.0.0.1:4321/projects/) share one searchable collection. The three featured projects stay in place until a visitor changes the selection. [Our Approach](http://127.0.0.1:4321/approach/) compares four plans with photographs of the built work.
+[The live portfolio](https://imivani.github.io/pi-design-group/) includes 57 project pages and 284 gallery images. The December 31 release added 27 pages and 66 images, including 25 additions to ten existing galleries. The homepage and [Projects](http://127.0.0.1:4321/projects/) share one searchable collection. The three featured projects stay in place until a visitor changes the selection. [Our Approach](http://127.0.0.1:4321/approach/) compares four plans with photographs of the built work.
 
 [D’Arcy](http://127.0.0.1:4321/darcy/#plan-and-photo), Crestmont West, Evanston and Seton Crossing place their plan comparisons beside the project summary. Choose [Photos](http://127.0.0.1:4321/projects/?media=photos), [Drawings](http://127.0.0.1:4321/projects/?media=drawings) or [Renderings](http://127.0.0.1:4321/projects/?media=renderings) to open the matching image directly. A project inquiry carries a removable reference into the visitor’s draft.
 
-The [studio review](design/STUDIO_REVIEW.md) describes the current design and decisions still needed before release. Building locally leaves the public site unchanged.
+The [studio review](design/STUDIO_REVIEW.md) explains the design and the [full-frame plan](design/FULL_FRAME_PLAN.md) records the scope. The GitHub Pages site serves the root of the `gh-pages` branch. Building locally leaves the public site unchanged.
 
 ## Local preview
 
@@ -46,7 +46,7 @@ npm.cmd run build
 npm.cmd run verify -- / --layouts
 ```
 
-The build checks project addresses, image references, internal links, page titles, the sitemap, search and navigation. With `--layouts` it checks every page at 320, 390, 768 and 1440 pixels. After an approved deployment, run `node scripts/verify-live.mjs https://imivani.github.io/pi-design-group/` with the actual published URL. It checks the opening film, all project addresses, the menu previews, the featured controls, search, the plan comparison and phone navigation. It saves a report in `design/review/`.
+The build checks project addresses, image references, internal links, page titles, the sitemap, search and navigation. With `--layouts` it checks every page at 320, 390, 768, 1440, 1920 and 3440 pixels. After an approved deployment, run `node scripts/verify-live.mjs https://imivani.github.io/pi-design-group/` with the actual published URL. It checks the opening film, all project addresses, the menu previews, the featured controls, search, the plan comparison and phone navigation. It saves a report in `design/review/`.
 
 ## Inquiries and privacy
 
@@ -63,6 +63,8 @@ The site requests Vercel Web Analytics on Vercel and the practice domain. Review
 - `src/data/practice.ts` records selected experience and the process steps. `src/data/project-facts.ts` uses the project year from this record. Only claim a completion date if it has been confirmed separately.
 - `src/data/categories.ts`, `src/data/discovery.ts`, `src/data/services.ts`, `src/data/inquiry.ts` and `src/data/faq.ts` supply the categories, searchable terms, service pages, inquiry choices and common questions.
 - `src/components/ProjectArchive.astro` powers the homepage and standalone collection. The shared header and motion settings apply across the site. The film control pauses only the homepage footage for the current tab. Check keyboard focus, narrowed searches, previous and next, back navigation, and reduced and disabled motion after changes.
+- `src/data/covers.json` holds the framing of the cover photographs. `src/data/wide-images.json` links larger files to their originals. `src/data/project-sequence.ts` places each gallery item in a comparison, wide scene, pair, group of extra views or drawing. The image viewer keeps its original order.
+- The preview photographs in Services and in the menu come from `service.study.detail`. The service page uses the project cover or the alternate frame in `service.study.opening`. Check the actual photograph and project link after changing a gallery.
 - Regenerate screen-size copies from approved public images with `node scripts/project-images.mjs` and `node scripts/scene-images.mjs`. Run `npm.cmd run images` to refresh link previews. These generated images are already included. None of these steps require the original portfolio drive for a normal build.
 
 Earlier decisions and recordings in `design/` describe their own revisions. The [build notes](design/BUILD_NOTES.md) identify the current direction. Earlier media import and capture scripts are historical tools. Review their sources and selectors before using them again.

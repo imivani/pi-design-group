@@ -7,15 +7,15 @@ test('project opens locally, gallery responds to rapid input, zoom and Escape re
   await expect(page.locator('h1')).toHaveText('Crestmont West');
   await expect(page.locator('[data-primary-project]')).toBeVisible();
   await page.locator('[data-gallery-index="0"]').click();
-  const dialog=page.getByRole('dialog',{name:'Project image gallery'});
+  const dialog=page.getByRole('dialog',{name:'Project Image Gallery'});
   await expect(dialog).toBeVisible();await expect(page.locator('#viewer-count')).toHaveText('1 / 14');
   await page.keyboard.press('ArrowRight');await expect(page.locator('#viewer-count')).toHaveText('2 / 14');
   await page.locator('#viewer-next').dispatchEvent('click');await page.locator('#viewer-next').dispatchEvent('click');await page.locator('#viewer-next').dispatchEvent('click');
   await expect(page.locator('#viewer-count')).toHaveText('5 / 14');
   await expect(page.locator('#viewer-image')).toHaveAttribute('src','/media/gallery/crestmont-west/8.webp');
-  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom In',exact:true}).click();
   await expect(dialog).toHaveAttribute('data-zoomed','');
-  await page.getByRole('button',{name:'Zoom out',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom Out',exact:true}).click();
   await expect(dialog).not.toHaveAttribute('data-zoomed','');
   await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();
   await expect(page.locator('[data-gallery-index="0"]')).toBeFocused();
@@ -102,12 +102,12 @@ test('project and full-screen gallery pass accessibility checks',async({page})=>
 
 test('home sections visibly fade, finish once, and all project results stay usable after filtering',async({page})=>{
   await page.goto('/');
-  await expect(page.locator('#services-title')).toHaveAttribute('data-reveal-state','pending');
+  await expect(page.locator('#services .service-spread')).toHaveAttribute('data-reveal-state','pending');
   await page.locator('#services').evaluate(el=>el.scrollIntoView());
-  await expect.poll(()=>page.locator('#services-title').evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
-  await expect(page.locator('#services-title')).toHaveAttribute('data-reveal-state','done');
+  await expect.poll(()=>page.locator('#services .service-spread').evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
+  await expect(page.locator('#services .service-spread')).toHaveAttribute('data-reveal-state','done');
   await page.locator('#hero').evaluate(el=>el.scrollIntoView());await page.locator('#services').evaluate(el=>el.scrollIntoView());
-  await expect(page.locator('#services-title')).toHaveAttribute('data-reveal-state','done');
+  await expect(page.locator('#services .service-spread')).toHaveAttribute('data-reveal-state','done');
   await page.goto('/projects/');await page.locator('[data-filter="commercial"]').click();await page.locator('button[data-view="index"]').click();
   await expect(page.locator('.archive-item:visible')).toHaveCount(10);
   // Rows below the fold fade only as they enter view.
@@ -118,13 +118,18 @@ test('home sections visibly fade, finish once, and all project results stay usab
   }
 });
 
-test('mobile service photographs expand on touch and a collapsed choice restores on desktop',async({page})=>{
-  await page.setViewportSize({width:390,height:844});await page.goto('/');
-  await page.locator('[data-service-panel="commercial"]').click({position:{x:80,y:45}});
-  await expect(page.locator('#tab-commercial')).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('#service-commercial')).toBeVisible();
-  await page.locator('#tab-commercial').click();await expect(page.locator('#tab-commercial')).toHaveAttribute('aria-expanded','false');
-  await page.setViewportSize({width:1440,height:900});await expect(page.locator('#tab-multifamily')).toHaveAttribute('aria-expanded','true');
+test('phone service thumbnails open the matching page directly and return to the stable service list',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/#services');
+  const photos=page.locator('#services .service-view');
+  await expect(photos).toHaveCount(3);
+  for(const photo of await photos.all())await expect(photo).toHaveCSS('opacity','1');
+  await photos.nth(1).click();
+  await expect(page).toHaveURL(/\/services\/commercial\/$/);
+  await page.goBack();
+  await expect(page.locator('#services')).toBeInViewport();
+  await page.setViewportSize({width:1440,height:900});
+  await expect(page.locator('#services .service-panel[data-active=true]')).toHaveCount(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 

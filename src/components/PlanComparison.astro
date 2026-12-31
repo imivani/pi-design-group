@@ -2,6 +2,7 @@
 import { ChevronsLeftRight } from '@lucide/astro';
 import type { Comparison } from '../data/comparisons';
 import type { ProjectImage } from '../data/project-details';
+import { wideImage } from '../data/wide-images';
 import { scenePreview, sceneWidth } from '../data/scene-preview';
 import '../styles/plan-comparison.css';
 
@@ -10,7 +11,8 @@ const { pairs, primary = false } = Astro.props;
 const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\//, '');
 const sources = (image: Pick<ProjectImage,'src'|'width'>) => {
   const small = scenePreview(image);
-  return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' : undefined;
+  const wide = wideImage(image.src, import.meta.env.BASE_URL);
+  return small ? asset(small) + ' ' + sceneWidth + 'w, ' + asset(image.src) + ' ' + image.width + 'w' + (wide ? ', ' + wide.src + ' ' + wide.width + 'w' : '') : undefined;
 };
 const views = [['plan','Plan'],['split','Compare'],['built','Built']];
 ---
@@ -19,11 +21,11 @@ const views = [['plan','Plan'],['split','Compare'],['built','Built']];
     {pairs.map(({project,plan,built,area,planFocus,focus},i) => (
       <div id={'pair-' + i} hidden={i!==0} class="compare-pair" data-pair={i} data-case={project.id} data-active={String(i===0)} aria-label={project.name} role="group" aria-hidden={i!==0?'true':'false'}>
         <figure data-layer="built" data-focus={focus}>
-          <img src={asset(built.src)} srcset={sources(built)} sizes="(min-width:1568px) 1392px, 94vw" alt={built.caption} width={built.width} height={built.height}
+          <img src={asset(built.src)} srcset={sources(built)} sizes="96vw" alt={built.caption} width={built.width} height={built.height}
             loading={primary && !i ? 'eager':'lazy'} fetchpriority={primary && !i ? 'high' : 'auto'} decoding="async" />
         </figure>
         <figure data-layer="plan" data-focus={planFocus} data-area={area.join(' ')}>
-          <img src={asset(plan.src)} srcset={sources(plan)} sizes="(min-width:1568px) 1392px, 94vw" alt={plan.caption} width={plan.width} height={plan.height}
+          <img src={asset(plan.src)} srcset={sources(plan)} sizes="96vw" alt={plan.caption} width={plan.width} height={plan.height}
             loading={primary && !i ? 'eager':'lazy'} fetchpriority={primary && !i ? 'high' : 'auto'} decoding="async" />
         </figure>
       </div>
@@ -34,7 +36,7 @@ const views = [['plan','Plan'],['split','Compare'],['built','Built']];
     <span class="compare-tag compare-built" aria-hidden="true">Built</span>
   </div>
   <div class="compare-bar">
-    <div class="compare-view" role="group" aria-label="Comparison view">
+    <div class="compare-view" role="group" aria-label="Comparison View">
       <span class="compare-highlight" aria-hidden="true"></span>
       {views.map(([id,label]) => <button type="button" data-show={id} aria-pressed={id==='split'?'true':'false'}>{label}</button>)}
     </div>

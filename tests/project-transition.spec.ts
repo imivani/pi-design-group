@@ -89,10 +89,12 @@ test('a project card arrives at its opening photograph with native motion or the
     token: sessionStorage.getItem('pi-photo-transition'),
   }));
   expect(review.token).toBeNull();
-  if (review.outcome === 'animated') expect(review.name).toBe('project-photo');
+  // The browser captures the entire full-screen scene together. A standalone
+  // photo layer would hide the foreground until the transition finishes.
+  if (review.outcome === 'animated') expect(review.name).toBe('');
 });
 
-test('a matching opening image receives its transition identity and consumes the record', async ({ page }) => {
+test('a full-frame opening keeps the vignette in the same layer and consumes the record', async ({ page }) => {
   await page.goto('/crestmontwest');
   await settledOpening(page);
   const result = await page.evaluate(() => {
@@ -103,7 +105,7 @@ test('a matching opening image receives its transition identity and consumes the
     const image = document.querySelector<HTMLImageElement>('[data-primary-project]')!;
     return { source: image.getAttribute('src'), name: image.style.viewTransitionName, token: sessionStorage.getItem('pi-photo-transition') };
   });
-  expect(result).toEqual({ source: '/media/gallery/crestmont-west/2.webp', name: 'project-photo', token: null });
+  expect(result).toEqual({ source: '/media/gallery/crestmont-west/2.webp', name: '', token: null });
 });
 
 test('the arrival waits for opening image markup when document parsing is delayed', async ({ page }) => {
@@ -135,7 +137,7 @@ test('the arrival waits for opening image markup when document parsing is delaye
 test('a restored carousel image does not inherit the opening photograph identity', async ({ page }) => {
   await page.goto('/crestmontwest');
   await settledOpening(page);
-  await page.getByRole('button', { name: 'Next opening image', exact: true }).click();
+  await page.getByRole('button', { name: 'Next Opening Image', exact: true }).click();
   await expect(page.locator('.primary-figure .gallery-link')).toHaveAttribute('data-gallery-index', '1');
   // Reproduce the arrival state of a cached page without depending on whether
   // this browser run enables its back/forward cache.
@@ -161,7 +163,7 @@ test('header D’Arcy opens with one native photo transition or a real animated 
   const phase = entries.filter((entry:{phase:string})=>['native','fallback'].includes(entry.phase));
   expect(phase).toHaveLength(1);
   if(phase[0].phase==='native') {
-    expect(phase[0].photoName).toBe('project-photo');
+    expect(phase[0].photoName).toBe('');
     expect(phase[0].titleName).toBe('project-intro');
   } else expect(entries.find((entry:{phase:string})=>entry.phase==='frames').animations.flat()).toHaveLength(2);
   expect(await page.evaluate(()=>sessionStorage.getItem('pi-photo-transition'))).toBeNull();
@@ -175,7 +177,8 @@ test('a direct project visit fades in the title just before the photograph', asy
   expect(entries.filter((entry:{phase:string})=>entry.phase==='fallback')).toHaveLength(1);
   const frames = entries.find((entry:{phase:string})=>entry.phase==='frames').animations.flat();
   expect(frames.map((animation:{duration:number})=>animation.duration)).toEqual([390,480]);
-  for(const [index,animation] of frames.entries()) expect(animation.frames).toEqual([{opacity:'0',transform:index ? 'translateY(12px)' : 'translateY(10px)'},{opacity:'1',transform:'translateY(0px)'}]);
+  expect(frames[0].frames).toEqual([{opacity:'0',transform:'translateY(10px)'},{opacity:'1',transform:'translateY(0px)'}]);
+  expect(frames[1].frames).toEqual([{opacity:'0'},{opacity:'1'}]);
   const sample = entries.find((entry:{phase:string})=>entry.phase==='sample');
   expect(sample).toBeDefined();
   expect(sample.titleProgress).toBeGreaterThan(0);
@@ -184,7 +187,7 @@ test('a direct project visit fades in the title just before the photograph', asy
   expect(sample.photoProgress).toBeLessThan(1);
   expect(Number(sample.opacity)).toBeGreaterThan(0);
   expect(Number(sample.opacity)).toBeLessThan(1);
-  expect(sample.transform).not.toBe('none');
+  expect(sample.transform).toBe('none');
 });
 
 test('a skipped native transition falls back once and never leaves the page hidden', async ({page})=>{

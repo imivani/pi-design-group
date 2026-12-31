@@ -1,0 +1,108 @@
+/* Continue the same rails past laptop width. Photographs use the whole
+   surface. Typography scales more slowly so short copy keeps its measure. */
+@media screen and (min-width:1569px) {
+  :root {
+    --frame-width:100vw;
+    --gutter:clamp(64px,3.1vw,130px);
+    --frame-inset:clamp(24px,1.45vw,72px);
+    --section-title-size:clamp(64px,3.55vw,104px);
+    --bar-height:clamp(80px,3.7vw,106px);
+    --wide-h1:clamp(82px,4.3vw,132px);
+    --wide-h2:clamp(50px,2.8vw,84px);
+    --wide-h3:clamp(30px,1.85vw,48px);
+    --wide-lead:clamp(22px,1.29vw,34px);
+    --wide-text:clamp(17px,1vw,26px);
+    --wide-label:clamp(15px,.88vw,22px);
+    --wide-meta:clamp(14px,.8vw,19px);
+    --wide-intro-space:clamp(150px,8.1vw,220px);
+    --wide-menu:clamp(1024px,57vw,1540px);
+    --wide-gap:clamp(28px,1.7vw,54px)
+  }
+  html {scroll-padding-top:calc(var(--bar-height) + 15px)}
+  body .site-header {height:var(--bar-height)}
+  body .site-header__inner {padding-inline:var(--frame-inset)}
+  body .site-wordmark {font-size:clamp(24px,1.4vw,36px)}
+  body .desktop-nav {gap:clamp(30px,1.86vw,56px)}
+  body .nav-link {font-size:var(--wide-label);min-height:clamp(44px,2.35vw,65px)}
+  body .nav-trigger svg {width:1em;height:1em}
+  body .header-search svg {width:clamp(20px,1.26vw,30px);height:auto}
+  body .nav-surface,body .nav-bridge:has(+ .nav-surface[data-open=true]) {
+    right:calc((100% - var(--wide-menu)) / 2);width:var(--wide-menu)
+  }
+  body .nav-bridge:has(+ .nav-surface[data-open=true]) {top:calc(var(--bar-height) - 19px)}
+  body .nav-surface {top:calc(var(--bar-height) + 8px);max-height:calc(100dvh - var(--bar-height) - 30px)}
+  body .nav-pane {padding:clamp(28px,1.5vw,42px)}
+  body .project-menu-overview {grid-template-columns:clamp(168px,9.8vw,245px) minmax(0,1fr);gap:var(--wide-gap)}
+  body .project-menu-category,body .catalogue-links>a {font-size:var(--wide-label);min-height:clamp(44px,2.4vw,63px)}
+  body .project-menu-photo {height:clamp(238px,min(15vw,31svh),418px)}
+  body .project-menu-preview__name,body .catalogue-preview__caption {font-size:clamp(16px,1.05vw,25px)}
+  body .project-menu-preview__place,body .catalogue-preview>p,body .menu-preview-action,body .service-menu-link__copy {font-size:var(--wide-meta)}
+  body .service-menu-link__name {font-size:clamp(23px,1.25vw,32px)}
+  body .service-menu-images {min-height:clamp(378px,17vw,540px)}
+  body .catalogue-links {max-height:min(55svh,690px)}
+  body .catalogue-heading h2 {font-size:clamp(26px,1.58vw,38px)}
+  body .catalogue-back,body .catalogue-heading>a {font-size:var(--wide-label)}
+  body:has(main .hero) {--hero-height:max(620px,100svh)}
+  main .hero h1 {font-size:clamp(106px,min(6vw,12svh),184px)}
+  main .hero-intro p {font-size:clamp(23px,1.35vw,36px)}
+  main .hero-main {padding-bottom:clamp(48px,6svh,118px)}
+  main .studio-intro,main .services {padding-block:clamp(90px,5.5vw,155px)}
+  main .studio-intro h2 {font-size:var(--wide-h3)}
+  main .studio-intro p {font-size:clamp(34px,2.12vw,58px)}
+  main .archive:not(.archive-home) {padding-top:var(--wide-intro-space)}
+  main .archive #projects-title {font-size:var(--wide-h1)}
+  main .archive-home #projects-title {font-size:var(--section-title-size)}
+  main #project-count {font-size:var(--wide-lead)}
+  main .archive-controls {font-size:var(--wide-label);top:calc(var(--bar-height) - 1px)}
+  main .archive-controls button {min-height:clamp(54px,3.15vw,76px)}
+  main .archive-choice select,main .archive-search input {font-size:var(--wide-label)}
+  main .archive-controls :is(button,.archive-choice) svg,main .archive-search>svg {width:1em;height:1em}
+  main .archive-arrow {width:var(--wide-text);height:var(--wide-text)}
+  main .archive-search {flex-basis:clamp(345px,18vw,590px)}
+  main .archive-results:not([data-view=index]) {gap:clamp(48px,3.15vw,88px) var(--wide-gap)}
+  main .archive-copy :is(h2,h3) {font-size:clamp(25px,1.44vw,37px)}
+  main .archive-facts,main .archive-end .text-link {font-size:var(--wide-label)}
+  main .archive-medium {font-size:var(--wide-meta)}
+  main .archive-results[data-view=index] .archive-copy :is(h2,h3) {font-size:clamp(22px,1.25vw,30px)}
+  main .archive-link {scroll-margin-top:calc(var(--bar-height) + 80px)}
+  .about-hero.frame,.approach-intro.frame,.inquiry-hero.frame {padding-top:var(--wide-intro-space)}
+  main .about-hero h1,main .approach-lead h1,main #inquiry-title {font-size:var(--wide-h1)}
+  main .about-intro-copy p {font-size:clamp(26px,1.6vw,44px)}
+  main .about-leadership h2,main .about-experience h2,main .approach-process h2,main .approach-faq h2 {font-size:var(--wide-h2)}
+  main .principal {grid-template-columns:minmax(180px,min(37%,385px)) minmax(0,1fr);gap:var(--wide-gap)}
+  main .principal-copy h3,main .compare-notes h2,main .process-step summary {font-size:var(--wide-h3)}
+  main .principal-role,main .principal-bio,main .experience-link,main .process-body p,main .approach-answer p {font-size:var(--wide-text)}
+  main .principal-credentials,main .experience-filters button,main .process-example figcaption,main .experience-entry :is(time,span) {font-size:var(--wide-label)}
+  body.approach-page {--panel-gap:clamp(88px,5.5vw,150px)}
+  main .approach-lead p,main .compare-notes p {font-size:var(--wide-lead);max-width:52ch}
+  main .approach-compare .compare-images {height:clamp(485px,min(37vw,55svh),1110px)}
+  main .approach-compare :is(.compare-picker button,.compare-view button),main .process-number {font-size:var(--wide-label)}
+  main .inquiry-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:6%}
+  main .inquiry-content {width:100%;max-width:1120px}
+  main .inquiry-photo-frame {height:clamp(520px,calc(100svh - var(--wide-intro-space) - 100px),1680px)}
+  main .inquiry-address a {font-size:var(--wide-lead)}
+  main .inquiry-fields h2,main .inquiry-sent h2 {font-size:var(--wide-h3)}
+  main .inquiry-intro,main .inquiry-field :is(input,select,textarea),main .inquiry-submit {font-size:var(--wide-text)}
+  main .inquiry-field,main .inquiry-more summary,main .inquiry-media figcaption {font-size:var(--wide-label)}
+  main .inquiry-field textarea {min-height:clamp(100px,6vw,164px)}
+  main .inquiry-inputs {gap:var(--wide-gap)}
+  main .contact-panel-content {min-height:clamp(560px,31vw,930px);padding:clamp(56px,3vw,110px)}
+  main #contact .contact-invitation h2 {max-width:16ch}
+  main .contact-direct {width:auto;min-width:clamp(285px,16vw,480px)}
+  main .contact-direct>a,main .contact-invitation>p,main .contact-start {font-size:var(--wide-text)}
+  main .contact-invitation>p {max-width:32ch}
+  main .contact-direct small {font-size:var(--wide-meta)}
+  body .site-footer .footer-wordmark {font-size:clamp(35px,2vw,60px)}
+  body .footer-identity>p,body .footer.site-footer nav {font-size:var(--wide-text)}
+  body .footer-return,body .footer-bottom>small,body .footer-bottom .motion-setting {font-size:var(--wide-meta)}
+  body .footer.site-footer {padding-block:clamp(52px,3.2vw,90px) clamp(28px,2vw,62px)}
+}
+@media screen and (min-width:2040px) {
+  .archive .archive-results:not([data-view=index]) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media screen and (min-width:2920px) {
+  .archive .archive-results:not([data-view=index]) {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media screen and (min-width:4000px) {
+  .archive .archive-results:not([data-view=index]) {grid-template-columns:repeat(6,minmax(0,1fr))}
+}

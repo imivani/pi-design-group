@@ -1,18 +1,22 @@
 # Pi Design Group studio review
 
-December 31, 2026 · Local design revision
+December 31, 2026 · GitHub Pages release
 
 ## Design judgment
 
-The main weakness is uneven photographic coverage. Only Seton Crossing has finished-site photographs among the ten commercial entries. Nineteen projects have a single drawing, including seven commercial entries. Ask the team which commercial landscapes are complete and cleared for photography. At one of these, photograph the full approach, a walk at eye level and a built detail at the planting edge. Capture horizontal and vertical frames.
+Use the existing material. Seton Crossing has the only finished-site photographs among ten commercial projects. Nineteen projects have a single drawing. Give these sheets room and show the full composition at a readable size. Only use imagery identified with that project.
 
 Keep the site specific to landscape architecture. A prospective client should be able to see comparable work, identify one thing Pi designed and contact the practice about it. The most distinctive part is the connection between a plan and the same site after construction.
 
 ## Decisions
 
-**Opening screen.** The previous layout led with a slogan. Two new versions were tried, one with the text stacked and one with the title and explanation opposite one another. The split version gives the film more breathing room on a laptop. The text stacks on narrow screens. Show the discipline, location and three direct destinations. A thumbnail identifies D’Arcy independently of the film’s changing scenes.
+**Opening screen.** Show the discipline and one sentence beside the moving view. Stack the text on phones. Keep the player in the header and the project choices below the film.
 
-**Movement.** Use a short stagger for the headline, copy and actions. Buttons respond on press. Keep the hover target, displayed title and destination in sync while images load. The moving film can be paused in place, with a ring that tracks frames actually shown. It pauses automatically outside the viewport and while the tab is hidden. Reduced motion and Off take precedence over playback. Keep the three featured projects manual.
+**Featured Projects and Services.** Pair the overall view with a detail. Either photograph opens the same project. On a phone, one photo uses the available space. Follow The Practice with a list of service links and a photograph that responds to hover and keyboard focus. Each phone link has its own image. The service pages show a real project and a short observation. Scope and construction information are available on request.
+
+**Project pages.** Thirty-four use a screen-filling opening. Three keep small originals within their usable size. Twenty lead with drawings. Keyboard access and the full viewer remain available. Use the same frame for the lead, preview and vignette. The introduction appears once, followed by expandable credits. Short labels use title case.
+
+**Movement.** Use a short stagger for the headline and introduction. Buttons respond on press. Keep the hover target, displayed title and destination in sync while images load. The moving film can be paused in place, with a ring that tracks frames actually shown. It pauses automatically outside the viewport and while the tab is hidden. Reduced motion and Off take precedence over playback. Keep the three featured projects manual.
 
 **Portfolio.** Preserve all 57 projects and all 284 images on the existing routes. Use one collection for Home and Projects. Photos cover 28 projects, drawings 53 and renderings 22. These groups overlap. After a filter change, the first image of the selected kind appears on the card and opens on the project page. Preserve the project and position on return. If the requested image type has no matches, show how many projects meet the remaining criteria and offer to open those results. A shared filtered link should skip downloading unrelated default covers. Without the filtering script the full set of project links remains available.
 
@@ -22,9 +26,10 @@ Keep the site specific to landscape architecture. A prospective client should be
 
 ## Comparisons in Chrome
 
-A first visit to [Estate Klingelbeek](https://buroharro.nl/en/projecten/estate-klingelbeek/) or [Forest House](https://olsonkundig.com/projects/forest-house/) has more immediate photographic impact. Each uses a full-screen image. At a 390 × 844 phone size, the D’Arcy photo covers about 51% of the opening screen. Keep Pi’s clear white title area for the name, city and comparison shortcut across a mix of photos, technical sheets and renderings. Reversing the viewing order did not change that judgment. The sites were selected using independent [CSS Design Awards recognition](https://www.cssdesignawards.com/sites/buroharro/39243/) and the [Webby studio interview](https://www.webbyawards.com/crafted-with-code/olson-kundig/). These references may describe earlier versions.
+[The Century Project](https://olsonkundig.com/projects/century-project/) and [Estate Klingelbeek](https://buroharro.nl/en/projecten/estate-klingelbeek/) informed the screen-filling openings. The previous D’Arcy photograph occupied 358 × 466 pixels at a phone size of 390 × 844. It now spans 390 × 844. On a 3,440 × 1,440 screen it grew from a 1,392 × 820 image to a full-screen opening. Subjects were checked in portrait and landscape. These measurements address layout. They do not establish visitor preferences or sales.
 
-Against the prior local revision, D’Arcy’s plan example moved from 3,965 to 1,123 pixels below the page top at 390 × 844, with a direct link above the photo. On the homepage, the contact panel is about 27 phone screens down. The new opening adds a direct route to the form. These are observations about layout and reach. They do not measure visitor preferences, inquiries or sales.
+[Partners & Dalous](https://pda.archi/en/projects) uses differently sized views in the same row. The [expertise pages](https://pda.archi/en/expertises) and [Reed Hilderbrand](https://www.reedhilderbrand.com/) helped guide the balance between a single photograph and a short paragraph. All Pi assets come from the practice’s own collection.
+
 
 ### References viewed on X
 
@@ -37,5 +42,7 @@ All site media comes from the existing project material. No assets from the refe
 ## Maintenance and release
 
 The silent film uses the earlier desktop source from revision `ca242f2`, file `public/media/hero.mp4`. Keep that original if re-editing. Use original frame ranges 112–219, 224–421 and 426–569 inclusive at 30 fps, with frames 94–111 for the return into frame 112. The three 0.6 s dissolves start at 3.0, 9.0 and 13.2 s. The loop is 414 frames, 13.8 seconds. Retain both MP4 and WebM copies at 1920 × 1080 and 648 × 864. The portrait version uses an 810 × 1080 crop at x = 556.
+
+The [public release](https://imivani.github.io/pi-design-group/) contains the 30 earlier project pages, 27 additions and 284 gallery images. The new pages have six photographs, 26 drawings and nine renderings. Ten existing galleries gained 24 photographs and one drawing.
 
 Use the [release commands](../README.md) to check the main domain and GitHub Pages paths. Test the opening, project menu, filters, viewer, history, comparisons and form with keyboard, touch and reduced motion. Revisit the artwork, names and credits before publication. The static version opens an email draft. Direct delivery requires the configured server and a confirmed successful receipt on that host. Local tests used simulated delivery only.

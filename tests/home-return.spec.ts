@@ -119,7 +119,7 @@ test('system reduced motion presents the homepage immediately',async({page})=>{
 test('the logo keeps smooth scrolling within the homepage without replaying an entrance',async({page})=>{
   await observe(page);
   await page.goto('/');
-  await page.locator('#why').scrollIntoViewIfNeeded();
+  await page.locator('#projects').scrollIntoViewIfNeeded();
   const start=await page.evaluate(()=>scrollY);
   expect(start).toBeGreaterThan(1000);
   const timeOrigin=await page.evaluate(()=>performance.timeOrigin);

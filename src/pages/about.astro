@@ -24,7 +24,7 @@ const projectById = (id?:string) => projects.find(project=>project.id===id);
   <link rel="icon" href={base+'favicon.svg'} type="image/svg+xml"/><MotionSetup readyAt="leadership-title" />
 </head>
 <body class="about-page">
-<a class="skip-link" href="#main">Skip to content</a><Header/>
+<a class="skip-link" href="#main">Skip to Content</a><Header/>
 <main id="main">
   <section class="about-hero frame" aria-labelledby="about-title">
     <h1 id="about-title" data-about-arrival>About <span>Pi Design Group</span></h1>
@@ -52,7 +52,7 @@ const projectById = (id?:string) => projects.find(project=>project.id===id);
       <h2 id="experience-title">Selected Experience</h2>
       <a class="text-link" href={base+'projects/'}>All Projects <ArrowUpRight size={19} stroke-width={1.45} aria-hidden="true"/></a>
     </div>
-    <div class="experience-filters js-only" role="group" aria-label="Filter selected experience">
+    <div class="experience-filters js-only" role="group" aria-label="Filter Selected Experience">
       {categories.map((category,index)=><button type="button" data-experience-filter={category} aria-pressed={index===0 ? 'true' : 'false'}>{category}</button>)}
     </div>
     <div class="experience-list" data-reveal id="experience-list">

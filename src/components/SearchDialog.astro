@@ -16,19 +16,19 @@ const ordered = [...projects].sort((a, b) => {
 <dialog id="site-search-dialog" class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading">
     <h2 id="site-search-title">Find a Project</h2>
-    <button id="site-search-close" type="button" aria-label="Close project search"><X size={22} stroke-width={1.5} aria-hidden="true" /></button>
+    <button id="site-search-close" type="button" aria-label="Close Project Search"><X size={22} stroke-width={1.5} aria-hidden="true" /></button>
   </div>
   <form class="site-search-form" role="search">
     <label for="site-search-input" class="sr-only">Search projects by name, type, service or location</label>
     <Search size={25} stroke-width={1.5} aria-hidden="true" />
-    <input id="site-search-input" type="search" placeholder="Search projects" autocomplete="off" spellcheck="false" aria-controls="site-search-results" aria-describedby="site-search-hint" />
+    <input id="site-search-input" type="search" placeholder="Search Projects" autocomplete="off" spellcheck="false" aria-controls="site-search-results" aria-describedby="site-search-hint" />
     <button id="site-search-clear" type="button" hidden>Clear</button>
   </form>
   <p id="site-search-hint" class="site-search-hint">Search by project, location or service. Try “playground” or “Canmore”.</p>
   <div class="site-search-results-heading"><h3 id="site-search-results-title">A Few Places to Start</h3><span id="site-search-count">3 Projects</span></div>
-  <nav id="site-search-results" class="site-search-results" aria-label="Matching projects">
+  <nav id="site-search-results" class="site-search-results" aria-label="Matching Projects">
     {ordered.map(project => <a class="site-search-result" id={'search-result-' + project.id} href={projectPath(project, base)} data-search-project={project.id} data-project-card={project.id} data-search-name={project.name} data-search-terms={projectTerms(project)} data-suggested={suggested.includes(project.id)} hidden={!suggested.includes(project.id)}>
-      <span class="site-search-thumbnail"><img src={preview(project,240)} alt={project.alt} width="144" height="104" loading="lazy" decoding="async" data-kind={project.imageKind} /><span class="site-search-photo-error" hidden>Image unavailable</span></span>
+      <span class="site-search-thumbnail"><img src={preview(project,240)} alt={project.alt} width="144" height="104" loading="lazy" decoding="async" data-kind={project.imageKind} /><span class="site-search-photo-error" hidden>Image Unavailable</span></span>
       <span class="site-search-result-copy"><span class="site-search-result-name">{project.name}</span><span class="site-search-result-context">{project.type}{project.location && ` · ${project.location}`}{project.imageKind !== 'photograph' && ` · ${project.imageKind === 'drawing' ? 'Drawing' : renderingCredit(project)}`}</span></span>
       <ArrowUpRight size={19} stroke-width={1.5} aria-hidden="true" />
     </a>)}

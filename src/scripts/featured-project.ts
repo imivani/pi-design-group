@@ -18,10 +18,13 @@ async function change(step: number) {
   requested = (requested + step + scenes.length) % scenes.length;
   if (current === requested) { stage.removeAttribute('aria-busy'); return; }
   const target = scenes[requested];
-  const picture = target.querySelector('img')!;
-  if (!picture.complete || !picture.naturalWidth) {
+  const picture = target.querySelector<HTMLImageElement>('.selected-photo img')!;
+  const detail = target.querySelector<HTMLImageElement>('.selected-detail img')!;
+  const paired = matchMedia('(min-width:768px)').matches;
+  const images = paired ? [picture,detail] : [picture];
+  if (images.some(img=>!img.complete || !img.naturalWidth)) {
     stage.setAttribute('aria-busy','true');
-    await prepareImage(picture);
+    await Promise.all(images.map(prepareImage));
   }
   if (token !== revision) return;
   stage.removeAttribute('aria-busy');
@@ -48,7 +51,8 @@ async function change(step: number) {
       animate(target.querySelector('.selected-caption')!, [
         {opacity: .28, transform: `translateX(${step * 12}px)`}, {opacity: 1, transform: 'none'}
       ], 245),
-      animate(picture, [{transform: `translateX(${step * .8}%) scale(1.025)`},{transform:'none'}],360)
+      animate(picture, [{transform: `translateX(${step * .8}%) scale(1.025)`},{transform:'none'}],425),
+      paired ? animate(detail,[{transform:`translateX(${step * 2}%) scale(1.08)`},{transform:'none'}],550) : null
     ];
   }
   status.textContent = target.querySelector('h3')!.textContent!.trim() + ', project ' + (current + 1) + ' of ' + scenes.length;
@@ -73,7 +77,7 @@ function release() {
 }
 stage.addEventListener('pointerdown', event => {
   if (!event.isPrimary) { release(); return; }
-  if (event.pointerType === 'mouse' || !(event.target as HTMLElement).closest('.selected-photo')) return;
+  if (event.pointerType === 'mouse' || !(event.target as HTMLElement).closest('.selected-photo,.selected-detail')) return;
   suppressClickUntil = 0;
   drag = {id:event.pointerId,x:event.clientX,y:event.clientY,image:scenes[current].querySelector('img')!,horizontal:false};
 });

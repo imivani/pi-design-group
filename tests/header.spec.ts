@@ -156,7 +156,7 @@ test.describe('Reference navigation', () => {
     await expect(page.locator('#site-header')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#site-header')).toHaveAttribute('data-scrolled', 'true');
     await expect(page.locator('#site-header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await page.locator('#why').scrollIntoViewIfNeeded();
+    await page.locator('#projects').scrollIntoViewIfNeeded();
     await expect(page.locator('#site-header')).toHaveAttribute('data-theme', 'light');
     await openProjects(page).click();
     await page.evaluate(() => { document.documentElement.dataset.motion = 'reduced'; });
@@ -221,13 +221,13 @@ test.describe('Reference navigation', () => {
   });
 
   test('resizing does not reclaim focus after navigation was deliberately dismissed', async ({ page }) => {
-    const heroLink = page.locator('#hero .outline-button');
+    const archiveLink = page.locator('#featured .selected-heading a');
     await openProjects(page).focus();
     await page.keyboard.press('ArrowDown');
-    await heroLink.focus();
+    await archiveLink.focus();
     await expect(surface(page)).toHaveAttribute('inert', '');
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(heroLink).toBeFocused();
+    await expect(archiveLink).toBeFocused();
 
     await page.setViewportSize({ width: 1440, height: 960 });
     await openProjects(page).focus();

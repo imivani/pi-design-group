@@ -1,11 +1,32 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { projects, projectPath } from '../data/projects';
+import { projectDetails } from '../data/project-details';
+import { scenePreview, sceneWidth } from '../data/scene-preview';
+import { coverPosition, wideImage } from '../data/wide-images';
 import { previewSet } from '../data/previews';
 import '../styles/featured-project.css';
 
 const base = import.meta.env.BASE_URL;
-const work = ['crestmont-west','seton-crossing','darcy'].map(id => projects.find(project => project.id === id)!);
+function featuredSizes(project: typeof projects[number]) {
+  const wide = wideImage(project.image, base);
+  return previewSet(project) + ', ' + base + project.image.slice(1) + ' 1920w' + (wide ? ', ' + wide.src + ' ' + wide.width + 'w' : '');
+}
+// Each pair shows the same site at two different scales. The second
+// frame belongs to the same link, so the entire surface can be tapped.
+const work = [
+  {id:'crestmont-west', detail:2, x:51},
+  {id:'seton-crossing', detail:9, x:45},
+  {id:'darcy', detail:8, x:50}
+].map(({id,detail,x}) => {
+  const project = projects.find(project => project.id === id)!;
+  const image = projectDetails(project).gallery[detail];
+  if (image?.medium !== 'photograph') throw new Error('Expected a second photograph of ' + id);
+  const small = scenePreview(image);
+  const src = base + image.src.slice(1);
+  const srcset = small ? base + small.slice(1) + ' ' + sceneWidth + 'w, ' + src + ' ' + image.width + 'w' : undefined;
+  return { project, image, src, srcset, position:coverPosition(id) + ';--detail-x:' + x + '%' };
+});
 ---
 <section id="featured" class="selected-work" aria-labelledby="featured-title" tabindex="-1">
   <div class="frame">
@@ -14,15 +35,18 @@ const work = ['crestmont-west','seton-crossing','darcy'].map(id => projects.find
       <a class="text-link" href="#projects">All Projects <ArrowRight size={19} stroke-width={1.45} aria-hidden="true" /></a>
     </div>
     <div class="selected-stage" data-reveal="fade" data-reveal-delay="60" id="selected-stage">
-      {work.map((project,index) => (
-        <a class="selected-scene" data-feature-scene data-active={String(index === 0)}
+      {work.map(({project,image,src,srcset,position},index) => (
+        <a class="selected-scene" style={position} data-feature-scene data-active={String(index === 0)}
           data-project-card={project.id} href={projectPath(project,base)} inert={index !== 0}
           aria-hidden={index !== 0 ? 'true' : undefined}>
           <div class="selected-photo">
             <img src={base + project.image.slice(1)}
-              srcset={previewSet(project) + ', ' + base + project.image.slice(1) + ' 1920w'}
-              sizes="(max-width:767px) 100vw, (max-width:1199px) calc(100vw - 128px), (max-width:1568px) calc(100vw - 176px), 1392px"
+              srcset={featuredSizes(project)}
+              sizes="(max-width:767px) 100vw, 63vw"
               alt={project.alt} width="1920" height="1280" loading="lazy" decoding="async" draggable="false" />
+          </div>
+          <div class="selected-detail">
+            <img src={src} srcset={srcset} sizes="auto, 30vw" alt={image.caption} width={image.width} height={image.height} loading="lazy" decoding="async" draggable="false" />
           </div>
           <div class="selected-caption">
             <h3>{project.name} <ArrowUpRight size={24} stroke-width={1.4} aria-hidden="true" /></h3>
@@ -31,10 +55,10 @@ const work = ['crestmont-west','seton-crossing','darcy'].map(id => projects.find
         </a>
       ))}
       <p class="selected-error" data-feature-error hidden>Photograph unavailable. Try again or view all projects.</p>
-      <div class="selected-controls js-only" role="group" aria-label="Change featured project">
-        <button type="button" data-feature-step="-1" aria-label="Previous featured project" aria-controls="selected-stage"><ArrowLeft size={22} stroke-width={1.35} aria-hidden="true" /></button>
-        <span class="selected-position" aria-hidden="true"><span data-feature-index>1</span> / {work.length}</span>
-        <button type="button" data-feature-step="1" aria-label="Next featured project" aria-controls="selected-stage"><ArrowRight size={22} stroke-width={1.35} aria-hidden="true" /></button>
+      <div class="selected-controls js-only" role="group" aria-label="Change Featured Project">
+        <button type="button" data-feature-step="-1" aria-label="Previous Featured Project" aria-controls="selected-stage"><ArrowLeft size={22} stroke-width={1.35} aria-hidden="true" /></button>
+        <span class="selected-position" aria-hidden="true"><span data-feature-index>1</span> / {String(work.length).padStart(2,'0')}</span>
+        <button type="button" data-feature-step="1" aria-label="Next Featured Project" aria-controls="selected-stage"><ArrowRight size={22} stroke-width={1.35} aria-hidden="true" /></button>
       </div>
     </div>
     <span class="sr-only" role="status" aria-atomic="true" data-feature-status></span>

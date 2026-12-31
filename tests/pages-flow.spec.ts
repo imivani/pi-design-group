@@ -15,12 +15,12 @@ test('our approach switches between plan and built work and opens questions', as
   await expect(page.getByRole('slider')).toHaveValue('0');
   await page.getByRole('button',{name:'Compare',exact:true}).click();
   await page.getByRole('button',{name:'D’Arcy',exact:true}).click();
-  await expect(page.locator('[data-compare-note]:visible h2')).toHaveText('The planted street edge');
+  await expect(page.locator('[data-compare-note]:visible h2')).toHaveText('The Planted Street Edge');
   await expect(page.locator('[data-compare-note]:visible a')).toHaveAttribute('href','/darcy/');
   await page.locator('#stage-2 summary').click();
   await expect(page.locator('#stage-1')).not.toHaveAttribute('open','');
   await expect(page.locator('#stage-2')).toHaveAttribute('open','');
-  await expect(page.locator('[data-step-caption]')).toHaveText('Planting along the sidewalk');
+  await expect(page.locator('[data-step-caption]')).toHaveText('Planting Along the Sidewalk');
   const question = page.locator('.approach-question').first();
   await question.locator('summary').click();
   await expect(question).toHaveAttribute('open', '');
@@ -51,7 +51,7 @@ test('menu, footer and breadcrumbs lead to the new pages', async ({ page }) => {
 test('project pages offer similar work and the matching service', async ({ page }) => {
   await page.goto('/seton');
   const similar = page.locator('.project-similar');
-  await expect(similar.getByRole('heading', { name: 'More like this' })).toBeVisible();
+  await expect(similar.getByRole('heading', { name: 'Related Projects' })).toBeVisible();
   await expect(similar.getByRole('link', { name: 'Commercial Plazas' })).toHaveAttribute('href', '/services/commercial/');
   await expect(similar.locator('.project-similar-grid li')).toHaveCount(3);
   await page.goto('/crestmontwest');
@@ -62,12 +62,12 @@ test('project pages offer similar work and the matching service', async ({ page 
 
 test('home offers the project archive, the team and a specific route for each service', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.hero-copy .outline-button')).toHaveAttribute('href','#projects');
+  await expect(page.locator('#featured .selected-heading a')).toHaveAttribute('href','#projects');
   await expect(page.locator('.studio-intro a')).toHaveAttribute('href','/about/');
   await expect(page.locator('.service-page-link')).toHaveCount(3);
-  await expect(page.locator('.path-heading a')).toHaveAttribute('href','/crestmontwest/');
-  await page.locator('#tab-parks').click();
-  await page.locator('#service-parks a').click();
+  await expect(page.locator('.selected-stage [data-active=true]')).toHaveAttribute('href','/crestmontwest/');
+  await expect(page.locator('#services + #projects')).toHaveCount(1);
+  await page.locator('#services [data-service="parks"]').click();
   await expect(page).toHaveURL(/\/services\/play-open-spaces\/$/);
   await page.locator('.service-cta').click();
   await expect(page.locator('#inquiry-type')).toHaveValue('Play & Open Spaces');

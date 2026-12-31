@@ -1,113 +1,74 @@
-/* The opening film contains several locations. The project link has its own
-   photograph, so the destination never changes under a pointer or a finger. */
-body:has(.hero) { --hero-height:clamp(620px,100svh,1100px) }
+/* Keep the frame quiet. Navigation and the film control live in the header. */
+body:has(.hero) { --hero-height:max(465px,100svh) }
 body:has(.hero)::before { top:var(--hero-height) }
-.hero { position:relative; isolation:isolate; min-height:var(--hero-height); color:white; background:var(--charcoal) }
+.hero { position:relative; isolation:isolate; overflow:clip; min-height:var(--hero-height); color:white; background:var(--charcoal) }
 .hero-media { position:absolute; inset:0; z-index:-2; overflow:hidden }
 .hero-media img,.hero-media video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 54% }
 .hero-media video { opacity:0; transition:opacity 620ms var(--ease-standard) }
 .hero[data-video-ready] video { opacity:1 }
 .hero-scrim {
   position:absolute; inset:0;
-  background:linear-gradient(180deg,rgba(16,16,18,.65),rgba(16,16,18,.12) 22%,rgba(16,16,18,.07) 36%,rgba(16,16,18,.65) 78%,rgba(16,16,18,.78))
+  background:linear-gradient(180deg,rgba(16,16,18,.65),rgba(16,16,18,.12) 22%,rgba(16,16,18,.07) 36%,rgba(16,16,18,.55) 79%,rgba(16,16,18,.76))
 }
 .hero-rails { position:absolute; inset:0; border-inline:1px solid rgb(255 255 255 / 17%); pointer-events:none }
-.hero-main { display:flex; align-items:flex-end; min-height:var(--hero-height); padding-block:114px clamp(26px,3.7svh,48px) }
+.hero-main { display:flex; align-items:flex-end; min-height:var(--hero-height); padding-block:114px clamp(42px,6svh,90px) }
 .hero-copy { width:100%; min-width:0 }
-.hero-intro,.hero-actions { display:flex; justify-content:space-between; align-items:flex-end; gap:32px }
+.hero-intro { display:flex; justify-content:space-between; align-items:flex-end; gap:32px }
 .hero h1 { font-size:clamp(56px,6.65vw,106px); line-height:.98; letter-spacing:-.05em }
 .hero h1 span { display:block }
 .hero-intro p {
   width:33ch; font-size:clamp(18px,1.5vw,23px); line-height:1.4; letter-spacing:-.012em;
   text-wrap:pretty; padding-bottom:.15em
 }
-.hero-actions {
-  margin-top:clamp(28px,4.6svh,58px); padding-top:clamp(18px,2.5svh,32px);
-  align-items:center; border-top:1px solid rgb(255 255 255 / 36%)
-}
-.hero-routes { display:flex; align-items:center; gap:clamp(26px,3.3vw,54px) }
-.hero-routes a,.hero-study {
-  display:inline-flex; min-height:48px; align-items:center; gap:14px; font-size:clamp(16px,1.22vw,19px); line-height:1.35;
-  white-space:nowrap; position:relative; padding:0; border:0; background:none; transition:scale 155ms var(--ease-arrive)
-}
-.hero-routes sup { font-size:.7em; vertical-align:top; margin-left:.22em; font-variant-numeric:tabular-nums }
-.hero-routes a::after {
-  content:''; position:absolute; bottom:5px; left:0; right:0; height:1px; background:currentColor;
-  transform:scaleX(0); transform-origin:right; transition:transform 230ms var(--ease-arrive)
-}
-.hero-actions svg { flex:none; transition:transform 240ms var(--ease-arrive) }
-.hero-tail { display:flex; align-items:center; gap:clamp(18px,2.1vw,36px) }
-.hero-film-control { display:none; flex:none; width:44px; height:44px }
-html[data-js][data-motion=full] .hero-film-control { display:block }
+
+/* Anchor the pause button outside the normal flow. Loading a film must
+   never displace the search button, wordmark or navigation. */
+.site-header__utilities:has(#video-toggle) {position:relative}
 #video-toggle {
-  height:44px; width:44px; padding:0; color:white; border-radius:50%;
-  transition:scale 150ms var(--ease-arrive),background 180ms
+  position:absolute;right:calc(100% + 4px);top:calc(50% - 22px);
+  height:44px;width:44px;padding:0;color:inherit;border-radius:50%;
+  transition:opacity 160ms,visibility 160ms,scale 150ms var(--ease-arrive),background 180ms;
 }
-#video-toggle:not([hidden]) { display:grid; place-items:center; animation:film-ready 220ms ease-out }
-#video-toggle:active { scale:.93 }
-#video-toggle path { transform-origin:center; transition:opacity 150ms,transform 180ms var(--ease-arrive) }
-#video-toggle:not([data-paused]) .film-play,#video-toggle[data-paused] .film-pause { opacity:0; transform:scale(.7) }
-@keyframes film-ready { from{opacity:0} to{opacity:1} }
-.hero-study { gap:17px }
-.hero-study small { display:block; margin-bottom:3px; color:#efefef; font-size:14px }
-.hero-study-photo { width:clamp(82px,6.7vw,112px); aspect-ratio:1.48; overflow:hidden; border-radius:6px; flex:none }
-.hero-study-photo img { width:100%; height:100%; object-fit:cover; transition:transform 450ms var(--ease-arrive) }
-.hero-study svg { margin-left:5px }
-.hero-actions a:active { scale:.97; transition-duration:90ms }
+#video-toggle:not([hidden]) {display:grid;place-items:center;animation:film-ready 220ms ease-out}
+#video-toggle:active {scale:.93}
+#video-toggle svg {width:clamp(20px,1.2vw,30px);height:auto}
+#video-toggle path {transform-origin:center;transition:opacity 150ms,transform 180ms var(--ease-arrive)}
+#video-toggle:not([data-paused]) .film-play,#video-toggle[data-paused] .film-pause {opacity:0;transform:scale(.7)}
+.site-header[data-scrolled=true] #video-toggle:not(:focus-visible) {opacity:0;visibility:hidden;pointer-events:none}
+@keyframes film-ready {from{opacity:0}to{opacity:1}}
 @media(hover:hover) and (pointer:fine) {
-  .hero-actions a:hover { background:none }
-  #video-toggle:hover { background:rgb(255 255 255 / 15%) }
-  html[data-motion=full] .hero-actions a:hover svg { transform:translate(2px,-2px) }
-  html[data-motion=full] .hero-actions .outline-button:hover svg { transform:translateY(3px) }
-  html[data-motion=full] .hero-study:hover img { transform:scale(1.075) }
-  .hero-routes a:hover::after { transform-origin:left; transform:none }
+  #video-toggle:hover {background:rgb(255 255 255 / 15%)}
+}
+@media(max-width:1099px) {
+  .site-header__utilities:has(#video-toggle) {padding-left:44px;flex:none}
+  #video-toggle {right:auto;left:0}
 }
 @media(max-width:1023px) {
-  .hero-intro p { width:30ch; font-size:17px }
-  .hero h1 { font-size:clamp(50px,6.6vw,64px) }
-}
-@media(min-width:768px) and (max-width:900px) {
-  .hero-actions,.hero-routes { gap:17px }
-  .hero-routes a,.hero-study { gap:8px; font-size:15px }
-  .hero-study-photo { width:70px }
+  .hero-intro p {width:30ch;font-size:17px}
+  .hero h1 {font-size:clamp(50px,6.6vw,64px)}
 }
 @media(max-width:767px) {
-  body:has(.hero) { --hero-height:clamp(540px,100svh,1000px) }
-  .hero-media video { object-position:57% center }
-  .hero-media .hero-poster { object-position:80% 54% }
-  .hero-scrim { background:linear-gradient(180deg,rgba(16,16,18,.66),rgba(16,16,18,.1) 22%,rgba(16,16,18,.09) 33%,rgba(16,16,18,.68) 68%,rgba(16,16,18,.81)) }
-  .hero-main { padding-block:94px max(26px,env(safe-area-inset-bottom)) }
-  .hero-intro,.hero-actions { display:block }
-  .hero h1 { font-size:clamp(42px,13.2vw,71px); line-height:1 }
-  .hero-intro p { margin-top:21px; font-size:clamp(16px,4.1vw,18px); width:auto; max-width:39ch; line-height:1.48; padding:0 }
-  .hero-actions { margin-top:15px; padding-top:0; border-top:0 }
-  .hero-routes { gap:clamp(19px,6vw,38px) }
-  .hero-routes a { font-size:15px; gap:8px }
-  .hero-tail { border-top:1px solid rgb(255 255 255 / 33%); margin-top:clamp(17px,4svh,39px); padding-top:20px; gap:14px }
-  .hero-study { flex:1; gap:12px }
-  .hero-study small { font-size:13px; margin-bottom:2px }
-  .hero-study svg { margin-left:auto }
+  body:has(.hero) {--hero-height:max(420px,100svh)}
+  .hero-media video {object-position:57% center}
+  .hero-media .hero-poster {object-position:80% 54%}
+  .hero-scrim {background:linear-gradient(180deg,rgba(16,16,18,.66),rgba(16,16,18,.1) 22%,rgba(16,16,18,.07) 42%,rgba(16,16,18,.61) 80%,rgba(16,16,18,.79))}
+  .hero-main {padding-block:94px max(38px,5.9svh,env(safe-area-inset-bottom))}
+  .hero-intro {display:block}
+  .hero h1 {font-size:clamp(42px,13.25vw,72px);line-height:1}
+  .hero-intro p {margin-top:20px;font-size:clamp(16px,4.25vw,19px);width:auto;max-width:37ch;line-height:1.44;padding:0}
 }
-@media(min-width:380px) and (max-width:399px) {
-  .hero-study-photo { width:74px }
-  .hero-study { gap:9px }
+@media(max-width:767px) and (max-height:650px) {
+  .hero-main {padding-block:80px max(28px,env(safe-area-inset-bottom))}
+  .hero-intro p {margin-top:15px}
 }
-@media(max-width:379px) {
-  .hero-routes { gap:clamp(9px,100vw - 315px,18px) }
-  .hero-routes a { font-size:14px; gap:6px }
-  .hero-routes sup { display:none }
-  .hero-study-photo { width:65px }
-  .hero-study { gap:9px; font-size:15px }
-  html[data-js][data-motion=full] .hero-study svg { display:none }
-}
-@media(max-width:767px) and (max-height:690px) {
-  .hero-main { padding-block:80px max(16px,env(safe-area-inset-bottom)) }
-  .hero-intro p { margin-top:14px }
-  .hero-actions { margin-top:7px }
-  .hero-tail { margin-top:14px; padding-top:14px }
-  .hero-scrim { background:linear-gradient(180deg,#101012aa,#10101244 21%,#101012aa 64%,#101012ce) }
+@media(orientation:landscape) and (max-height:490px) {
+  body:has(.hero) {--hero-height:max(315px,100svh)}
+  .hero-main {padding-block:82px 24px}
+  .hero-intro {display:flex;align-items:flex-end;gap:24px}
+  .hero h1 {font-size:clamp(34px,6.1vw,51px)}
+  .hero-intro p {margin:0 0 .1em;width:31ch;font-size:clamp(14px,2.1vw,17px)}
 }
 @media print {
-  .hero,.hero-main { min-height:0; color:var(--ink); background:white; padding-block:22px }
-  .hero-media,.hero-rails,.hero-actions { display:none }
+  .hero,.hero-main {min-height:0;color:var(--ink);background:white;padding-block:22px}
+  .hero-media,.hero-rails,#video-toggle {display:none}
 }

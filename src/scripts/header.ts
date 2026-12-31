@@ -1,3 +1,4 @@
+import { lockPage, unlockPage } from './scroll-lock';
 import { setupMenuPreviews } from './menu-previews';
 
 type MenuName = 'projects' | 'services';
@@ -253,7 +254,7 @@ if (header && surface && mobile) {
     mobileClosing = false;
     mobile.close();
     mobileButton.setAttribute('aria-expanded', 'false');
-    document.documentElement.style.removeProperty('overflow');
+    unlockPage(mobile);
     if (returnFocus) mobileButton.focus({ preventScroll: true });
   };
   const closeMobile = (returnFocus = true) => {
@@ -272,7 +273,7 @@ if (header && surface && mobile) {
     if (mobile.open) { closeMobile(); return; }
     mobile.showModal();
     mobileButton.setAttribute('aria-expanded', 'true');
-    document.documentElement.style.overflow = 'hidden';
+    lockPage(mobile);
     mobile.querySelector<HTMLButtonElement>('[data-mobile-close]')?.focus({ preventScroll: true });
     if (motionMode() !== 'off') mobileAnimation = mobile.animate(
       motionMode() === 'full' ? [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'translateY(0)' }] : [{ opacity: 0 }, { opacity: 1 }],

@@ -14,7 +14,7 @@ const asset = (path: string) => base + path.replace(/^\//, '');
 import {directDelivery} from '../data/inquiry';
 const updated = 'December 30, 2026';
 const sections: [string, string[]][] = [
-  ['Contacting us', [
+  ['Contacting Us', [
     'You can provide your name, email address, project type, location and a message. Organization, project stage and timing are optional.',
     directDelivery
       ? 'Sending an inquiry delivers these details to Pi Design Group through Resend. If we cannot confirm delivery, you can open your own email app or copy the message.'
@@ -24,8 +24,8 @@ const sections: [string, string[]][] = [
   ['Hosting', [import.meta.env.SITE?.includes('github.io')
     ? 'This site is hosted on GitHub Pages. The hosting provider receives technical information, such as your IP address, when your browser requests pages and images.'
     : 'The hosting provider receives technical information, such as your IP address, when your browser requests pages and images. The Vercel version may also use Vercel Web Analytics to count visits.']],
-  ['Settings stored on your device', ['Your browser remembers your motion preference. Within a tab it can remember the last project you opened and your place in the list. Project search terms and filters appear in the page address, so anyone you share the link with can see them.']],
-  ['Your choices', ['You can ask to see, correct or delete the information you sent us, or ask any privacy question, by emailing peter@pidesigngroup.ca.']],
+  ['Settings Stored on Your Device', ['Your browser remembers your motion preference. Within a tab it can remember the last project you opened and your place in the list. Project search terms and filters appear in the page address, so anyone you share the link with can see them.']],
+  ['Your Choices', ['You can ask to see, correct or delete the information you sent us, or ask any privacy question, by emailing peter@pidesigngroup.ca.']],
 ];
 ---
 <!doctype html>
@@ -39,7 +39,7 @@ const sections: [string, string[]][] = [
     <MotionSetup readyAt="privacy-title" />
   </head>
   <body class="service-page privacy-page">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to Content</a>
     <Header />
     <main id="main">
       <section class="service-hero frame" aria-labelledby="privacy-title">
@@ -49,7 +49,7 @@ const sections: [string, string[]][] = [
           <p class="service-intro" data-arrive-last data-service-arrive style="--arrive:2">A plain account of the information this website collects and how it is used. Last updated {updated}.</p>
         </div>
       </section>
-      <section class="privacy-body frame" aria-label="Privacy details">
+      <section class="privacy-body frame" aria-label="Privacy Details">
         {sections.map(([title, paragraphs]) => <div class="privacy-section" data-spring-reveal><h2>{title}</h2><div>{paragraphs.map(text => <p>{text}</p>)}</div></div>)}
       </section>
     </main>

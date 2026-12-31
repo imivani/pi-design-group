@@ -116,8 +116,8 @@ function show(animateChange = false) {
   count.lastElementChild!.textContent = total === 1 ? ' project' : ' projects';
   if (!total) {
     // Missing photography should never suggest the practice has no such work.
-    const label = mediaFilters.find(option=>option.value===media)?.label.toLowerCase();
-    emptyHeading.textContent = matched && label ? 'No '+label+' in this selection' : emptyDefaults.title;
+    const label = mediaFilters.find(option=>option.value===media)?.label;
+    emptyHeading.textContent = matched && label ? 'No '+label+' in This Selection' : emptyDefaults.title;
     emptyDescription.textContent = matched ? (matched===1 ? 'One project matches' : matched+' projects match') +
       ' your other filters.' : emptyDefaults.description;
     resetMedia.hidden = !matched;

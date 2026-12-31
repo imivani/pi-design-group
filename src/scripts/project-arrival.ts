@@ -28,7 +28,12 @@ const play = () => {
   root.dataset.projectArrival = 'running';
   root.dataset.projectPhotoArrival = 'visible';
   const titleMotion = title && animate(title,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],390,'cubic-bezier(.2,.7,.25,1)');
-  const photoMotion = photograph && animate(photograph,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],480,'cubic-bezier(.2,.7,.25,1)',65);
+  // The full-frame placeholder and photograph share a crop. Dissolve
+  // between them in place so fine edges never double or move.
+  const photoFrames = document.body.classList.contains('project-spread')
+    ? [{opacity:0},{opacity:1}]
+    : [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}];
+  const photoMotion = photograph && animate(photograph,photoFrames,480,'cubic-bezier(.2,.7,.25,1)',65);
   [titleMotion,photoMotion].forEach(animation=>{if(animation)animations.add(animation);});
   announce('fallback');
   void Promise.all([...animations].map(animation=>animation.finished.catch(()=>{}))).then(()=>settle());

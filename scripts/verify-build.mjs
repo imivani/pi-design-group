@@ -133,11 +133,23 @@ const exercise = async () => {
   await goto('');
   await tab.locator('[data-feature-step="1"]').click();
   await expect(tab.locator('[data-feature-scene][data-active=true]')).toHaveAttribute('href',base+'seton/');
-  await tab.locator('[data-open-drawing]').click();
-  await expect(tab.locator('#detail-drawing-viewer')).toBeVisible();
-  await tab.locator('#detail-viewer-zoom').click();
-  await expect(tab.locator('#detail-viewer-zoom')).toHaveAttribute('aria-pressed','true');
+  await expect(tab.locator('[data-feature-scene][data-active=true] img')).toHaveCount(2);
+  await tab.locator('#services [data-service="commercial"]').click();
+  await expect(tab.locator('#service-title')).toHaveText('Commercial Plazas');
+  await tab.locator('.service-scope-details summary').click();
+  await expect(tab.locator('.service-contents')).toBeVisible();
+  await expect(tab.locator('.service-cta')).toHaveAttribute('href',base+'contact/?type=commercial');
+  await tab.locator('#scope-title a').click();
+  await expect(tab.locator('h1')).toHaveText('Seton Crossing');
+  await tab.locator('.project-credits summary').click();
+  await expect(tab.locator('.project-credits dt')).toHaveText(['Landscape Design','Architecture','Project Year']);
+  await tab.locator('#plan-and-photo .study-tools .gallery-link').first().click();
+  await expect(tab.locator('#image-viewer')).toBeVisible();
+  await tab.getByRole('button',{name:'Zoom In',exact:true}).click();
+  await expect(tab.locator('#image-viewer')).toHaveAttribute('data-zoomed','');
   await tab.keyboard.press('Escape');
+  await expect(tab.locator('#image-viewer')).not.toBeVisible();
+  await goto('');
   await tab.locator('[data-filter="commercial"]').click();
   await tab.locator('#project-search').fill('bassano');
   await expect(tab.locator('.archive-item:visible')).toHaveCount(1);
@@ -166,7 +178,7 @@ const exercise = async () => {
   if (base!=='/') await expect(tab.locator('#inquiry-form')).toHaveAttribute('data-delivery','draft');
   await tab.close();
 };
-const widths = [[320,700],[390,844],[768,1024],[1440,900]];
+const widths = [[320,700],[390,844],[768,1024],[1440,900],[1920,1080],[3440,1440]];
 let layoutCount=0;
 const checkLayouts = async() => {
   const urls = [...pages.keys()];
@@ -193,7 +205,13 @@ const checkLayouts = async() => {
             if(el.scrollWidth>el.clientWidth+3 && ['hidden','clip'].includes(getComputedStyle(el).overflowX)) overflow.push('clipped '+el.textContent.trim().slice(0,34));
           }
           const img=document.querySelector('[data-primary-project]');
-          if (img && (!img.complete || !img.naturalWidth)) overflow.push('missing project cover');
+          if (img) {
+            // Resizing can trigger a new responsive source. Wait for its actual
+            // decode instead of treating a pending request as a missing cover.
+            try { await img.decode(); }
+            catch { overflow.push('undecodable cover '+img.currentSrc); }
+            if (!img.complete || !img.naturalWidth) overflow.push('missing project cover '+img.currentSrc);
+          }
           return overflow;
         });
         layoutCount++;

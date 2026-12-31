@@ -247,7 +247,7 @@ test('a project link supplies a removable real reference in the draft and the co
   expect(body).toContain('Reference project — D’Arcy');
   await page.locator('#inquiry-copy').click();
   expect(await page.evaluate(()=>(window as any).review.copied)).toBe(body);
-  await page.getByRole('button',{name:'Remove project reference'}).click();
+  await page.getByRole('button',{name:'Remove Project Reference'}).click();
   await expect(page.locator('#inquiry-reference')).toBeHidden();
   await expect(page.locator('#inquiry-prepared')).toBeHidden();
   await expect(input(page,'message')).toHaveValue(sample);
