@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://imivani.github.io/pi-design-group/sitemap.xml
+Sitemap: https://pidesigngroup.ca/sitemap.xml
