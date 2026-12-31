@@ -7,7 +7,7 @@ declare global {
 }
 
 const title = document.querySelector<HTMLElement>('.project-title-row');
-const photograph = document.querySelector<HTMLElement>('[data-primary-project]');
+const photograph = document.querySelector<HTMLElement>('.paired-opening .project-hero-gallery, [data-primary-project]');
 const opening = document.querySelector<HTMLElement>('.project-opening');
 const state = window.__piProjectArrival;
 const animations = new Set<Animation>();

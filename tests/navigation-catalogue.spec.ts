@@ -88,3 +88,18 @@ test('catalogue fits compact desktop and resolves active motion when motion is s
   await page.locator('[data-menu-trigger="services"]').click();
   await expect(page.locator('.service-menu-link__name')).toHaveText(['Multifamily Communities', 'Commercial Plazas', 'Play & Open Spaces']);
 });
+
+test('service navigation pairs each name with its preview and has no decorative icons', async ({page})=>{
+  await expect(page.locator('#services-navigation svg,#mobile-service-links svg')).toHaveCount(0);
+  await page.locator('[data-menu-trigger=services]').hover();
+  const park = page.locator('[data-service-link=parks]');
+  const commercial = page.locator('[data-service-link=commercial]');
+  await park.hover();
+  await expect(park).toHaveAttribute('data-active','true');
+  await expect(park.locator('.service-menu-link__copy')).toHaveCSS('opacity','1');
+  await expect(commercial.locator('.service-menu-link__copy')).toHaveCSS('opacity','0');
+  await commercial.hover();
+  await expect(commercial).toHaveAttribute('data-active','true');
+  await expect(park.locator('.service-menu-link__copy')).toHaveCSS('opacity','0');
+  await expect(commercial.locator('.service-menu-link__copy')).toHaveCSS('opacity','1');
+});

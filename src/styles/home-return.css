@@ -15,9 +15,9 @@ html[data-motion='off']::view-transition-new(home-intro),html[data-motion='reduc
 
 /* First visits build from the neutral background into the landscape. */
 @media (prefers-reduced-motion:no-preference) {
-  html[data-motion='full'][data-hero-entrance='active'] .hero-media{animation:pi-hero-landscape 720ms cubic-bezier(.21,.68,.25,1) both}
+  html[data-motion='full'][data-hero-entrance='active'] .hero-media{animation:pi-hero-landscape 340ms cubic-bezier(.21,.68,.25,1) both}
 }
-@keyframes pi-hero-landscape{from{opacity:0;transform:scale(1.018)}to{opacity:1;transform:none}}
+@keyframes pi-hero-landscape{from{opacity:.36}to{opacity:1}}
 html[data-motion='full'][data-hero-entrance='active'] .hero-copy :is(h1>span,p){animation:pi-hero-text 620ms cubic-bezier(.2,.7,.25,1) both}
 html[data-motion='full'][data-hero-entrance='active'] .hero-copy h1>span:first-child{animation-delay:50ms}
 html[data-motion='full'][data-hero-entrance='active'] .hero-copy h1>span:last-child{animation-delay:100ms}

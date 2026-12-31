@@ -20,7 +20,7 @@ export type Service = {
 export const services: Service[] = [
   {
     id: 'multifamily', slug: 'multifamily', name: 'Multifamily Communities',
-    menuCopy: 'Front gardens, shared courtyards and walks between homes.',
+    menuCopy: 'Front gardens and shared courtyards',
     homeCopy: 'Front walks connect homes to the street. Planting gives each entrance a little privacy and defines the edges of shared courtyards.',
     intro: 'We design the spaces between homes, from private front gardens to shared courtyards.',
     image: media.services.multifamily, alt: 'A planted courtyard framed by residences at Crestmont West',
@@ -35,7 +35,7 @@ export const services: Service[] = [
   },
   {
     id: 'commercial', slug: 'commercial', name: 'Commercial Plazas',
-    menuCopy: 'Walks, planting and seating around shops and offices.',
+    menuCopy: 'Planting and seating by shopfronts',
     homeCopy: 'We plan the walk from the sidewalk to the door, with planting and places to sit along shopfronts and at entrances.',
     intro: 'We connect shopfronts, sidewalks and parking with planted walks and places to sit.',
     image: media.services.commercial, alt: 'Outdoor seating and landscaped pedestrian areas at Seton Crossing',
@@ -50,7 +50,7 @@ export const services: Service[] = [
   },
   {
     id: 'parks', slug: 'play-open-spaces', name: 'Play & Open Spaces',
-    menuCopy: 'Play areas along the paths people already use.',
+    menuCopy: 'Playgrounds, paths and shelters',
     homeCopy: 'A path can widen into a play area or a small clearing. We locate seating where adults can see the children at play.',
     intro: 'We design places to play and gather along the paths people use every day.',
     image: media.services.parks, alt: 'A play space and planted pedestrian path at Crestmont West',

@@ -1,3 +1,4 @@
+import { chooseFilter } from './choose-project-filter';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -27,7 +28,7 @@ test('a drawing can be found and opened in one tap on a narrow phone', async({br
   try{
     const page=await context.newPage();
     await page.goto('/projects/');
-    await page.locator('#project-category').selectOption('commercial');
+    await chooseFilter(page,'category','commercial',true);
     await page.locator('#project-search').fill('Bassano');
     const item=page.locator('.archive-item:visible');
     await expect(item).toHaveCount(1);
@@ -54,8 +55,8 @@ test('at every layout size grid and index keep a visible, correctly labelled sel
     const select=page.locator('#project-category');
     const filters=page.locator('.archive-filters');
     if(width<1024){
-      await expect(select).toBeVisible();
-      await select.selectOption('industrial');
+      await expect(page.locator('#project-category-trigger')).toBeVisible();
+      await chooseFilter(page,'category','industrial');
     }else{
       await expect(filters).toBeVisible();
       await filters.locator('[data-filter="all"]').click();
@@ -103,4 +104,43 @@ test('full-width contact links and footer navigation fit small screens',async({p
   expect(result.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
   await page.locator('.footer-return').click();
   await expect(page.locator('#hero')).toBeInViewport();
+});
+
+test('menu filters track keyboard navigation, the URL, back, and cancellation', async ({page}) => {
+  await page.goto('/projects/?media=drawings');
+  const media = page.locator('#project-media-trigger');
+  await expect(media).toHaveText('Drawings');
+  await expect(page.locator('.archive-choice select:visible')).toHaveCount(0);
+  await expect(page.locator('#project-count')).toHaveClass(/sr-only/);
+  await media.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('option',{name:'Drawings'})).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('option',{name:'Photos'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(media).toHaveText('Photos');
+  await expect(media).toBeFocused();
+  await expect(page).toHaveURL(/media=photos/);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('option',{name:'Photos'})).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('option',{name:'Renderings'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(media).toHaveText('Photos');
+  await expect(media).toBeFocused();
+  await page.locator('.archive-item:visible a').first().click();
+  await expect(page.locator('#project-title')).toBeVisible();
+  await page.goBack();
+  await expect(media).toHaveText('Photos');
+});
+
+test('a missing menu bundle leaves a usable media filter', async({page})=>{
+  await page.route('**/archive-select.tsx*',route=>route.abort());
+  await page.goto('/projects/');
+  const fallback=page.locator('#project-media');
+  await expect(fallback).toBeVisible();
+  await fallback.selectOption('photos');
+  await expect(page).toHaveURL(/media=photos/);
+  expect(await page.locator('.archive-item:visible').count()).toBeGreaterThan(0);
+  await expect(page.locator('#project-media-trigger')).toHaveCount(0);
 });

@@ -34,7 +34,7 @@ const ordered = [...projects].sort((a, b) => {
     </a>)}
   </nav>
   <div id="site-search-empty" class="site-search-empty" hidden><h3>No Projects Found</h3><p>Try another name, project type or location.</p><button id="site-search-reset" type="button">Show All Projects</button></div>
-  <div class="site-search-footer"><button id="site-search-all" type="button">Browse All {projects.length} Projects <ArrowUpRight size={16} stroke-width={1.5} aria-hidden="true" /></button><p class="site-search-keys"><span>↑ ↓ Choose</span><span>Enter Open</span><span>Esc Close</span></p></div>
+  <div class="site-search-footer"><button id="site-search-all" type="button">Browse All Projects <ArrowUpRight size={16} stroke-width={1.5} aria-hidden="true" /></button><p class="site-search-keys"><span>↑ ↓ Choose</span><span>Enter Open</span><span>Esc Close</span></p></div>
   <p class="sr-only" id="site-search-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
 </dialog>
 <script>import '../scripts/search';</script>

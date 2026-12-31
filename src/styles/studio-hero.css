@@ -5,11 +5,13 @@ body:has(.hero)::before { top:var(--hero-height) }
 .hero { position:relative; isolation:isolate; overflow:clip; min-height:var(--hero-height); color:white; background:var(--charcoal) }
 .hero-media { position:absolute; inset:0; z-index:-2; overflow:hidden }
 .hero-media img,.hero-media video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 54% }
-.hero-media video { opacity:0; transition:opacity 620ms var(--ease-standard) }
+/* The poster represents the start of the film. Keep only one frame
+   visible, avoiding a double exposure as playback begins. */
+.hero-media video { opacity:0 }
 .hero[data-video-ready] video { opacity:1 }
 .hero-scrim {
   position:absolute; inset:0;
-  background:linear-gradient(180deg,rgba(16,16,18,.65),rgba(16,16,18,.12) 22%,rgba(16,16,18,.07) 36%,rgba(16,16,18,.58) 79%,rgba(16,16,18,.71) 90%,var(--charcoal))
+  background:linear-gradient(180deg,rgba(16,16,18,.65),rgba(16,16,18,.12) 22%,rgba(16,16,18,.07) 36%,rgba(16,16,18,.55) 79%,rgba(16,16,18,.76))
 }
 .hero-rails { position:absolute; inset:0; border-inline:1px solid rgb(255 255 255 / 17%); pointer-events:none }
 .hero-main { display:flex; align-items:flex-end; min-height:var(--hero-height); padding-block:114px clamp(42px,6svh,90px) }
@@ -50,9 +52,8 @@ body:has(.hero)::before { top:var(--hero-height) }
 }
 @media(max-width:767px) {
   body:has(.hero) {--hero-height:max(420px,100svh)}
-  .hero-media video {object-position:57% center}
-  .hero-media .hero-poster {object-position:80% 54%}
-  .hero-scrim {background:linear-gradient(180deg,rgba(16,16,18,.66),rgba(16,16,18,.1) 22%,rgba(16,16,18,.07) 42%,rgba(16,16,18,.64) 80%,rgba(16,16,18,.74) 90%,var(--charcoal))}
+  .hero-media img,.hero-media video {object-position:57% center}
+  .hero-scrim {background:linear-gradient(180deg,rgba(16,16,18,.66),rgba(16,16,18,.1) 22%,rgba(16,16,18,.07) 42%,rgba(16,16,18,.61) 80%,rgba(16,16,18,.79))}
   .hero-main {padding-block:94px max(38px,5.9svh,env(safe-area-inset-bottom))}
   .hero-intro {display:block}
   .hero h1 {font-size:clamp(42px,13.25vw,72px);line-height:1}

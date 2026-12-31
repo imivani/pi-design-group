@@ -14,7 +14,7 @@ await mkdir(out, { recursive: true });
 
 const pages = [
   { name: 'home', src: media.heroPoster, position: 'centre' },
-  { name: 'about', src: '/media/gallery/darcy/usb-img_2484.webp', position: 'centre' },
+  { name: 'about', src: '/media/gallery/skyview/2.webp', position: 'centre' },
   { name: 'contact', src: '/media/gallery/crestmont-west/2.webp', position: 'centre' },
   // Service page slugs, matching src/data/services.ts.
   ...Object.entries({ multifamily: media.services.multifamily, commercial: media.services.commercial, 'play-open-spaces': media.services.parks })

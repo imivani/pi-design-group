@@ -28,6 +28,7 @@ export const archivePath = (base = '/', category = 'all') =>
 
 export const media = {
   "heroPoster": "/media/hero-poster.webp",
+  "heroPosterPhone": "/media/hero-phone-poster.webp",
   "heroVideo": "/media/hero.mp4",
   "heroVideoPhone": "/media/hero-phone.mp4",
   "services": {

@@ -1,9 +1,6 @@
 .inquiry-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.035fr);gap:clamp(44px,6vw,96px);align-items:start;padding-block:clamp(118px,9vw,146px) clamp(65px,7vw,112px)}
 .inquiry-content{min-width:0}
 #inquiry-title{font-size:clamp(54px,5.4vw,80px);line-height:1;letter-spacing:-.048em}
-.inquiry-address{display:flex;flex-wrap:wrap;gap:0 32px;margin-block:18px 36px;border-bottom:1px solid var(--line);padding-bottom:24px}
-.inquiry-address a{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:clamp(16px,1.25vw,19px)}
-.inquiry-address svg{flex:none}
 .inquiry-fields h2,.inquiry-sent h2{font-size:clamp(26px,2.2vw,34px);line-height:1.18;letter-spacing:-.033em}
 .inquiry-intro,.inquiry-sent-copy{font-size:16px;color:var(--muted);margin-top:10px;max-width:50ch;line-height:1.5;text-wrap:pretty}
 .inquiry-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 24px;margin-top:24px}
@@ -52,13 +49,12 @@
 .inquiry-media figcaption svg{flex:none}
 .contact-page [hidden]{display:none!important}
 @media(hover:hover) and (pointer:fine){
- .inquiry-address a:hover,.inquiry-copy-button:hover,.inquiry-prepared a:hover,.inquiry-media a:hover,.inquiry-sent-actions a:hover{text-decoration:underline;text-underline-offset:4px}
+ .inquiry-copy-button:hover,.inquiry-prepared a:hover,.inquiry-media a:hover,.inquiry-sent-actions a:hover{text-decoration:underline;text-underline-offset:4px}
  .inquiry-submit:hover{background:#414144}
  .inquiry-field :is(input,select,textarea):hover{border-color:#767d79}
 }
 @media(max-width:1099px){
  .inquiry-hero{gap:36px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
- .inquiry-address{gap:0 22px;margin-bottom:25px;padding-bottom:15px}
  .inquiry-inputs{column-gap:14px}
 }
 @media(min-width:941px) and (max-width:1280px){
@@ -73,7 +69,6 @@
  .contact-page{--gutter:16px;--frame-inset:12px}
  .inquiry-hero{padding-block:95px 36px;gap:38px}
  #inquiry-title{font-size:clamp(44px,12vw,56px)}
- .inquiry-address{gap:0 22px;margin-block:14px 28px;padding-bottom:15px}
  .inquiry-inputs{margin-top:20px;gap:16px}
  .inquiry-field :is(input,select,textarea){margin-top:5px}
  .inquiry-submit-row{gap:6px 18px}
@@ -83,7 +78,7 @@
 }
 @media(max-width:550px){
  .inquiry-inputs{grid-template-columns:1fr}.inquiry-submit-row{justify-content:center}
- .inquiry-submit{width:100%}.inquiry-address{flex-direction:column;align-items:flex-start}
+ .inquiry-submit{width:100%}
 }
 @media(max-width:359px){.inquiry-more summary{font-size:13px;gap:3px}}
 @media print{.inquiry-media{position:static}.inquiry-submit-row{display:none}}
@@ -101,12 +96,7 @@ html[data-motion=full] .inquiry-media:has(a:active) .inquiry-photo-frame{scale:.
 html[data-motion=full] .inquiry-submit[data-sending=true] .inquiry-spinner{animation:inquiry-loading 850ms linear infinite}
 @keyframes inquiry-loading{to{transform:rotate(1turn)}}
 
-.inquiry-heading,.inquiry-person,.inquiry-reference,.inquiry-reference p{display:flex;align-items:center}
-.inquiry-heading{justify-content:space-between;flex-wrap:wrap;gap:18px}
-.inquiry-person{gap:13px}
-.inquiry-person img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:center 15%;flex:none}
-.inquiry-person p{font-size:16px;line-height:1.32;letter-spacing:-.01em}
-.inquiry-person span{display:block;margin-top:3px;color:var(--muted);font-size:14px;letter-spacing:0}
+.inquiry-reference,.inquiry-reference p{display:flex;align-items:center}
 .inquiry-reference{gap:12px;justify-content:space-between;border-block:1px solid var(--line);margin-top:18px;min-height:48px}
 .inquiry-reference p{font-size:14px;color:var(--muted);gap:2px 12px;flex-wrap:wrap;padding-block:8px}
 .inquiry-reference p span{color:var(--ink);font-size:15px}
@@ -114,16 +104,12 @@ html[data-motion=full] .inquiry-submit[data-sending=true] .inquiry-spinner{anima
 .inquiry-reference button svg{transition:scale 165ms var(--ease-arrive)}
 .inquiry-reference button:active svg{scale:.9}
 @media(max-width:767px){
- .inquiry-heading{gap:22px}
- .inquiry-person img{width:48px;height:48px}
- .inquiry-address{margin-top:10px}
  .inquiry-reference p{align-items:flex-start;flex-direction:column}
 }
 
 /* Keep the entire short form in reach on a laptop, even with a reference. */
 @media(min-width:1024px) and (max-height:950px){
  .inquiry-hero{padding-top:clamp(104px,8vw,122px)}
- .inquiry-address{margin-block:12px 24px;padding-bottom:16px}
  .inquiry-inputs{gap:14px 24px;margin-top:18px}
  .inquiry-reference{margin-top:12px}
  .inquiry-submit-row{margin-top:8px}

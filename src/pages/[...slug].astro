@@ -30,8 +30,10 @@ export function getStaticPaths() {
 }
 const { project, next } = Astro.props as {project:Project;next:Project};
 const { gallery, collection } = projectDetails(project);
-const compactPhotography = gallery[0].medium === 'photograph' && gallery[0].width <= 800;
-const fullFrame = gallery[0].medium !== 'drawing' && !compactPhotography;
+const comparison = comparisons.find(pair => pair.project.id === project.id);
+const { panels, drawings, closing, extras, companion } = projectSequence(project.id, gallery, comparison);
+const fullFrame = gallery[0].medium !== 'drawing' && !companion;
+const hasGallery = Boolean(comparison || panels.length || drawings.length || closing || extras.length);
 // A small copy of the same composition paints on the first frame, even
 // when the large photograph arrives after the navigation transition.
 const previewFill = fullFrame
@@ -49,8 +51,6 @@ const planIndex = gallery.findIndex(image=>image.medium==='drawing');
 const isSingle = gallery.length === 1;
 const wideView = gallery[0].width/gallery[0].height > 1.98;
 const hasMixedMedia = gallery.some(image=>image.medium==='drawing') && gallery.some(image=>image.medium!=='drawing');
-const comparison = comparisons.find(pair => pair.project.id === project.id);
-const { panels, drawings, closing, extras } = projectSequence(project.id, gallery, comparison);
 // Services this project shows, then three more projects of the same kind
 // (photographed work first) so the page leads somewhere besides "next".
 const projectServices = services.filter(service => service.related.includes(project.id) || service.id === project.category);
@@ -78,7 +78,7 @@ const facts = [
   <body class:list={['project-page page-framed', {'project-spread': fullFrame}]}>
     <a class="skip-link" href="#main">Skip to Content</a>
     <Header darkHero={fullFrame} />
-    <main id="main" style={coverPosition(project.id)} data-project-id={project.id} class:list={{'compact-photography': compactPhotography, 'drawing-led': onlyPlan, 'single-figure':isSingle,'wide-opening':wideView}}>
+    <main id="main" style={coverPosition(project.id)} data-project-id={project.id} class:list={{'paired-opening': !!companion, 'drawing-led': onlyPlan, 'single-figure':isSingle,'wide-opening':wideView}}>
       <section id={fullFrame ? 'hero' : undefined} class="project-opening frame" aria-labelledby="project-title">
         <div class="project-breadcrumb">
           <a href={archivePath(base)} class="text-link return-projects" data-back-projects><ArrowLeft size={17} />Projects</a>
@@ -86,6 +86,7 @@ const facts = [
             ? <a class="text-link" href="#plan-and-photo" aria-label="Compare Plan & Photo"><span><span class="compare-verb">Compare </span>Plan &amp; Photo</span><ArrowDown size={17} aria-hidden="true" /></a>
             : planIndex >= 0
             ? <a class="text-link" href={asset(gallery[planIndex].src)} data-gallery-index={planIndex}>View {project.id === 'reef-mobile-kitchens' ? 'Site Plan' : 'Drawing'} <ArrowUpRight size={17}/></a>
+            : companion ? <a class="text-link" href={asset(gallery[0].src)} data-gallery-index="0"><Images size={17} stroke-width={1.4} /> View Gallery</a>
             : isSingle ? <a class="text-link" href={asset(gallery[0].src)} data-gallery-index="0">View Image <ArrowUpRight size={17}/></a> : <a class="text-link" href="#gallery"><Images size={17} stroke-width={1.4} /> View Gallery</a>}
         </div>
         <div class="project-title-row" data-title-long={String(project.name.length>24)}>
@@ -97,15 +98,16 @@ const facts = [
             </dl>
           </div>
         </div>
-        <div class="project-hero-gallery" style={compactPhotography ? `--photo-native-width:${gallery[0].width}px;--small-ratio:${gallery[0].width}/${gallery[0].height}` : previewFill}>
+        <div class="project-hero-gallery" id={companion && !hasGallery ? 'gallery' : undefined} style={previewFill}>
           {fullFrame && <div class="cover-shade" aria-hidden="true"></div>}
-          <ProjectFigure nativeSize={compactPhotography} image={gallery[0]} index={0} primary={project.id} />
-          {!isSingle && <div class="project-hero-controls js-only" role="group" aria-label="Opening Image Controls">
+          <ProjectFigure image={gallery[0]} index={0} primary={project.id} />
+          {companion && <ProjectFigure image={companion.image} index={companion.index} priority />}
+          {!isSingle && !companion && <div class="project-hero-controls js-only" role="group" aria-label="Opening Image Controls">
             <span id="project-hero-count" aria-live="polite">01 / {String(gallery.length).padStart(2,'0')}</span>
             <button id="project-hero-previous" type="button" aria-label="Previous Opening Image"><ArrowLeft size={20} stroke-width={1.3}/></button>
             <button id="project-hero-next" type="button" aria-label="Next Opening Image"><ArrowRight size={20} stroke-width={1.3}/></button>
           </div>}
-          {!isSingle && <button class="open-full js-only" type="button" data-open-gallery aria-label="View Full Size" title="View Full Size"><Maximize2 size={18} stroke-width={1.5} aria-hidden="true" /></button>}
+          {!isSingle && !companion && <button class="open-full js-only" type="button" data-open-gallery aria-label="View Full Size" title="View Full Size"><Maximize2 size={18} stroke-width={1.5} aria-hidden="true" /></button>}
           <p id="project-hero-status" class="project-hero-status" role="status"></p>
           {alternateOpenings.length > 0 && <script is:inline define:vars={{alternateOpenings, sceneWidth}}>
             // Apply an explicit media choice while parsing, before the page
@@ -135,7 +137,7 @@ const facts = [
               figure.classList.toggle('is-drawing',entry.medium === 'drawing');
               figure.querySelector('[data-figure-caption]').textContent = entry.caption;
               figure.querySelector('.image-medium').textContent = entry.label;
-              counter.textContent = String(entry.index + 1).padStart(2,'0') + counter.textContent.slice(2);
+              if (counter) counter.textContent = String(entry.index + 1).padStart(2,'0') + counter.textContent.slice(2);
             })();
           </script>}
         </div>
@@ -160,7 +162,7 @@ const facts = [
           <a class="text-link" href={inquiryPath}>Discuss a Project <ArrowUpRight size={18} aria-hidden="true" /></a>
         </div>
       </section>
-      {!isSingle && <section class="project-gallery frame" id="gallery" tabindex="-1" aria-label="Project Gallery">
+      {hasGallery && <section class="project-gallery frame" id="gallery" tabindex="-1" aria-label="Project Gallery">
         {comparison && <section class="project-comparison" id="plan-and-photo" aria-labelledby="study-title" tabindex="-1" data-compare>
           <h2 class="sr-only" id="study-title">{comparison.title}</h2>
           <div class="study-stage" data-reveal="fade">
@@ -176,21 +178,23 @@ const facts = [
           </div>
         </section>}
         {panels.map(({kind,figures})=>
-          <div class={`gallery-panel gallery-panel--${kind}`} data-spring-reveal={figures.length>1?'children':undefined} data-reveal={figures.length===1?'fade':undefined}>
-            {figures.map(({image,index})=><ProjectFigure fullWidth={kind==='scene'} nativeSize={compactPhotography || image.width<1250} image={image} index={index}/>)}
+          <div class={`gallery-panel gallery-panel--${kind}`}
+            style={kind==='inset' ? `--inset-ratio:${figures[0].image.width / figures[0].image.height}` : undefined}
+            data-spring-reveal={figures.length>1?'children':undefined} data-reveal={figures.length===1?'fade':undefined}>
+            {figures.map(({image,index})=><ProjectFigure fullWidth={kind==='scene' || kind==='inset'} nativeSize={image.width<1250 || kind==='inset'} image={image} index={index}/>)}
           </div>
         )}
-        {extras.length>0 && <section class="supporting-views" style={`--views-per-row:${extras.length>6?Math.ceil(extras.length/2):extras.length};--support-size:${Math.max(50,Math.min(100,extras.length*22))}%`} aria-label="More Views" data-reveal="fade">
+        {extras.length>0 && <section class="supporting-views" aria-label="More Views" data-reveal="fade">
           {extras.map(({image,index})=><ProjectFigure image={image} index={index} thumbnail />)}
         </section>}
 
         {drawings.length>0 && <section class="project-drawings" aria-labelledby="drawings-title">
           <div class="drawing-heading" data-reveal><h2 id="drawings-title">{drawings.length > 1 ? 'Landscape Drawings' : 'Landscape Plan'}</h2></div>
           <div class:list={['drawing-grid',{'drawing-grid-single':drawings.length===1}]} data-reveal>
-            {drawings.map(({image,index})=><div class="drawing-plan"><ProjectFigure nativeSize={compactPhotography} image={image} index={index}/><a class="text-link open-drawing-link" href={asset(image.src)} data-gallery-index={index}>Open Drawing <ArrowRight size={18}/></a></div>)}
+            {drawings.map(({image,index})=><div class="drawing-plan"><ProjectFigure image={image} index={index}/><a class="text-link open-drawing-link" href={asset(image.src)} data-gallery-index={index}>Open Drawing <ArrowRight size={18}/></a></div>)}
           </div>
         </section>}
-        {closing && <div class="gallery-closing" data-reveal><ProjectFigure fullWidth nativeSize={compactPhotography} image={closing.image} index={closing.index}/></div>}
+        {closing && <div class="gallery-closing" data-reveal><ProjectFigure fullWidth image={closing.image} index={closing.index}/></div>}
       </section>}
 
       {(similar.length > 0 || projectServices.length > 0) && <section class="project-similar frame" aria-labelledby="similar-title">

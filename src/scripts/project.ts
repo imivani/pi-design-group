@@ -314,7 +314,7 @@ const measureHeroCaption=()=>{
   const value=`${Math.ceil(height)}px`;
   if(heroFigure.style.getPropertyValue('--hero-caption-height')!==value) heroFigure.style.setProperty('--hero-caption-height',value);
 };
-if(gallery.length > 1 && heroLink && heroCaption && !document.body.classList.contains('project-spread')){
+if(heroCount && heroLink && heroCaption && !document.body.classList.contains('project-spread')){
   const captionObserver=new ResizeObserver(measureHeroCaption);
   captionObserver.observe(heroLink);captionObserver.observe(heroCaption);
   void document.fonts.ready.then(measureHeroCaption);
@@ -381,7 +381,7 @@ document.querySelector('#project-hero-next')?.addEventListener('click',()=>void 
 
 // Let a visitor turn a page by swiping anywhere on the opening scene.
 // Vertical movement, multi-touch and zoom remain native browser gestures.
-if (heroLink && gallery.length > 1) {
+if (heroLink && heroCount) {
   let start: {id:number; x:number; y:number} | undefined;
   let suppressTap = false;
   heroLink.addEventListener('pointerdown', event => {

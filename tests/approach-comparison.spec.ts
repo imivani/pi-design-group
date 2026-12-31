@@ -84,11 +84,14 @@ for(const width of [320,390,768,1440]) test('process, disclosure reversal and al
     await expect(page.locator('[data-pair="'+i+'"]')).toHaveAttribute('data-active','true');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
-  const step=page.locator('#stage-3');
-  await step.locator('summary').click();
-  await expect(step).toHaveAttribute('data-expanded','true');
-  await expect(page.locator('[data-step-image="2"]')).toHaveAttribute('data-active','true');
-  await expect(page.locator('[data-step][open]')).toHaveCount(1);
+  const story=page.locator('#process');
+  await story.scrollIntoViewIfNeeded();
+  await expect(story.locator('figure img')).toHaveCount(2);
+  for(const img of await story.locator('figure img').all()){
+    await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(story.locator('#stage-3')).toBeVisible();
+  expect(await story.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   const faq=page.locator('.approach-question').last();
   for(let i=0;i<3;i++) await faq.locator('summary').dispatchEvent('click');
   await expect(faq).toHaveAttribute('data-expanded','true');

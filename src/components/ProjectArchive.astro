@@ -8,6 +8,7 @@ import { preview, previewSet } from '../data/previews';
 import { archiveCategories } from '../data/categories';
 import { renderingCredit } from '../data/image-credit';
 import '../styles/archive-interactions.css';
+import '../styles/archive-select.css';
 
 const base = import.meta.env.BASE_URL;
 const { homepage = false } = Astro.props;
@@ -40,7 +41,7 @@ const archive = [...projects].sort((a,b) => rank(a)-rank(b)).map(project => {
   </script>
   <div class="archive-heading" data-reveal={homepage ? "" : undefined} data-page-arrive={!homepage ? "" : undefined}>
     <div class="archive-title"><Title id="projects-title">Projects</Title>
-      <p id="project-count" role="status" aria-live="polite" aria-atomic="true"><span>{projects.length}</span><span class="sr-only"> projects</span></p>
+      <p id="project-count" class="sr-only" role="status" aria-live="polite" aria-atomic="true"><span>{projects.length}</span><span> projects</span></p>
     </div>
     <div class="archive-search js-only">
       <label class="sr-only" for="project-search">Search projects by name, place or service</label>

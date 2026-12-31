@@ -1,0 +1,24 @@
+---
+import type { Project } from '../data/projects';
+import { previewSet } from '../data/previews';
+import { projectDetails } from '../data/project-details';
+import { scenePreview, sceneWidth } from '../data/scene-preview';
+import { wideImage } from '../data/wide-images';
+
+interface Props { project: Project; index: number; sizes: string; priority?: boolean; alt?: string; }
+const { project, index, sizes, priority = false } = Astro.props;
+const image = projectDetails(project).gallery[index];
+const alt = Astro.props.alt || image.caption;
+const base = import.meta.env.BASE_URL;
+const src = base + image.src.slice(1);
+const preview = index === 0 ? undefined : scenePreview(image);
+const wide = wideImage(image.src, base);
+const sources = [
+  index === 0 ? previewSet(project) : preview && base + preview.slice(1) + ' ' + sceneWidth + 'w',
+  src + ' ' + image.width + 'w',
+  wide && wide.src + ' ' + wide.width + 'w',
+].filter(Boolean);
+---
+<img src={src} srcset={sources.join(', ')} sizes={sizes} alt={alt}
+  width={image.width} height={image.height} decoding="async"
+  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined}/>

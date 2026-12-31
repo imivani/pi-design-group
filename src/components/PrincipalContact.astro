@@ -1,0 +1,25 @@
+---
+import { leadership } from '../data/practice';
+import '../styles/principal-contact.css';
+interface Props { onContactPage?: boolean; }
+const { onContactPage = false } = Astro.props;
+const person = leadership[0];
+const base = import.meta.env.BASE_URL;
+---
+<div class="principal-contact">
+  <div class="principal-contact-layout">
+    <div class="contact-portrait">
+      <img src={base+'media/people/peter-imshenetskyy-portrait.webp'}
+        width="900" height="1125" alt="" loading={onContactPage ? 'eager':'lazy'} decoding="async"/>
+    </div>
+    <div class="contact-identity">
+      {onContactPage ? <p class="contact-name">{person.name}</p> :
+        <a class="contact-name" href={base+'contact/'}>{person.name}</a>}
+      <p class="contact-role">{person.role} · Calgary, Alberta</p>
+    </div>
+    <div class="inquiry-address">
+      <a href="mailto:peter@pidesigngroup.ca">peter@pidesigngroup.ca</a>
+      <a href="tel:+14035104071">403-510-4071</a>
+    </div>
+  </div>
+</div>

@@ -32,8 +32,8 @@ export const experience:Experience[] = [
   { year:2016, name:'Redstone Townhouses', categories:['Multifamily'], project:'redstone' },
 ];
 export const leadership = [
-  {name:'Peter Imshenetskyy', credentials:'M.Arch', role:'Principal', bio:'Peter leads design and coordinates the work with clients and architects. He has worked in Calgary since 2004, drawing on his background in architecture to connect buildings with the spaces around them.'},
-  {name:'Terry Klassen', credentials:'AALA · MBCSLA · RPP · MCIP · CSLA', role:'Landscape Architecture and Planning', bio:'Terry brings more than 40 years of landscape architecture experience across Western Canada. His work spans site design, planning and coordination with municipal reviewers.'},
+  {name:'Peter Imshenetskyy', credentials:'M.Arch', role:'Principal', bio:'Peter has worked in Calgary since 2004. He leads design at Pi, working directly with owners and architects.'},
+  {name:'Terry Klassen', credentials:'AALA · MBCSLA · RPP · MCIP · CSLA', role:'Landscape Architecture and Planning', bio:'Terry has practised landscape architecture in Western Canada for more than 40 years. He works on site planning, design and municipal approvals.'},
 ];
 export const responsibilities = [
  ['Site Analysis + Concept Development','Understanding the site and establishing a clear landscape direction.'],
@@ -50,13 +50,3 @@ export const principles = [
  ['Technical depth','Technical resources scale with the project, supporting quality and dependable delivery.'],
  ['Designed to perform','Functionality, constructability and long-term performance considered together.'],
 ] as const;
-// Project stages on Our Approach, each with its share of the responsibilities above.
-// Summaries restate those responsibilities; they add no new claims.
-export const stages = [
- { title:'Site Planning', label:'Concept', items:responsibilities.slice(0,2),
-   summary:'We look at where people arrive, how they reach each door and where they might stop along the way. At D’Arcy, the landscape plan ties the front gardens to the public sidewalk.' },
- { title:'Planting & Materials', label:'Design', items:responsibilities.slice(2,4),
-   summary:'We set out the planting, paving and edges in construction drawings. At D’Arcy, low perennials meet the sidewalk, with taller grasses behind them.' },
- { title:'Coordination & Site Support', label:'Delivery', items:responsibilities.slice(4),
-   summary:'We coordinate the landscape drawings with the architect, engineers and municipal reviewers. Where the scope includes construction support, we also help the team resolve details on site.' },
-];

@@ -1,6 +1,6 @@
 ---
 import { renderingCredit } from '../data/image-credit';
-import { Search, ChevronDown, ArrowLeft, ArrowRight, Menu, X, Building, Store, Trees } from '@lucide/astro';
+import { Search, ChevronDown, ArrowLeft, ArrowRight, Menu, X } from '@lucide/astro';
 import { preview } from '../data/previews';
 import { projects, projectPath, archivePath } from '../data/projects';
 import { services as serviceData, servicePath } from '../data/services';
@@ -24,8 +24,7 @@ const categories = [
 ];
 const catalogue = [...projects].sort((a, b) => a.name.localeCompare(b.name));
 const initialPreview = projects.find((project) => project.id === 'crestmont-west')!;
-const icons = { multifamily: Building, commercial: Store, parks: Trees };
-const services = serviceData.map(service => ({ ...service, icon: icons[service.id], copy: service.menuCopy, href: servicePath(service, import.meta.env.BASE_URL) }));
+const services = serviceData.map(service => ({ ...service, href: servicePath(service, import.meta.env.BASE_URL) }));
 ---
 
 <span class="header-scroll-sentinel" aria-hidden="true"></span>
@@ -72,7 +71,7 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
           <span>{category.label}</span>{category.id === 'all' && <ArrowRight size={16} stroke-width={1.25} aria-hidden="true" />}
         </a>
       ))}
-      <button class="project-menu-category project-menu-category--all" type="button" data-catalogue-open aria-expanded="false" aria-controls="project-menu-catalogue"><span>Project Index <small>{projects.length}</small></span><ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></button>
+      <button class="project-menu-category project-menu-category--all" type="button" data-catalogue-open aria-expanded="false" aria-controls="project-menu-catalogue"><span>Project Index</span><ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></button>
     </nav>
     <div class="project-menu-previews" data-category="all">
       {projectPreviews.map((project) => project && (
@@ -93,7 +92,7 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
    <div class="project-menu-catalogue" id="project-menu-catalogue" aria-hidden="true" inert>
      <div class="catalogue-heading">
        <button class="catalogue-back" type="button" data-catalogue-back><ArrowLeft size={17} stroke-width={1.5} aria-hidden="true" /><span>Overview</span></button>
-       <h2>All Projects <span>{projects.length}</span></h2>
+       <h2>All Projects</h2>
        <a href={categoryLink('all')} data-project-category="all">All Projects <ArrowRight size={16} stroke-width={1.5} aria-hidden="true" /></a>
      </div>
      <div class="catalogue-layout">
@@ -112,9 +111,8 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
     <nav class="service-menu-list" aria-label="Landscape Design Services">
       {services.map((service, index) => (
         <a class="service-menu-link" href={service.href} data-service-link={service.id} data-active={index === 0 ? 'true' : 'false'}>
-          <span class="service-menu-link__name"><service.icon size={19} stroke-width={1.4} aria-hidden="true"/>{service.name}</span>
-          <span class="service-menu-link__copy">{service.copy}</span>
-          <ArrowRight size={17} stroke-width={1.25} aria-hidden="true" />
+          <span class="service-menu-link__name">{service.name}</span>
+          <span class="service-menu-link__copy">{service.menuCopy}</span>
         </a>
       ))}
     </nav>
@@ -140,7 +138,7 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
             {projectPreviews.map(project => project && <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}><img src={preview(project,240)} alt="" width="160" height="120" loading="lazy" /><span>{project.name}</span><ArrowRight size={18} stroke-width={1.4} aria-hidden="true" /></a>)}
           </div>
           {categories.map((category) => <a href={categoryLink(category.id)} data-project-category={category.id}>{category.label}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}
-          <button class="mobile-catalogue-toggle" type="button" data-mobile-disclosure="mobile-project-catalogue" aria-controls="mobile-project-catalogue" aria-expanded="false">Project Index <span>{projects.length}</span><ChevronDown size={17} stroke-width={1.5} aria-hidden="true" /></button>
+          <button class="mobile-catalogue-toggle" type="button" data-mobile-disclosure="mobile-project-catalogue" aria-controls="mobile-project-catalogue" aria-expanded="false">Project Index<ChevronDown size={17} stroke-width={1.5} aria-hidden="true" /></button>
           <div class="mobile-disclosure__body" id="mobile-project-catalogue" inert aria-hidden="true"><nav class="mobile-catalogue-links" aria-label="All Projects">{catalogue.map((project) => <a href={projectPath(project, import.meta.env.BASE_URL)} data-project-card={project.id}>{project.name}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}</nav></div>
         </div>
       </div>
@@ -149,7 +147,7 @@ const services = serviceData.map(service => ({ ...service, icon: icons[service.i
       <button class="mobile-direct-link" type="button" data-mobile-disclosure="mobile-service-links" aria-controls="mobile-service-links" aria-expanded="false">Services <ChevronDown size={19} stroke-width={1.5} aria-hidden="true" /></button>
       <div class="mobile-disclosure__body" id="mobile-service-links" inert aria-hidden="true">
         <div class="mobile-disclosure__content">
-          {services.map((service) => <a href={service.href} data-mobile-service={service.id}>{service.name}<ArrowRight size={16} stroke-width={1.25} aria-hidden="true" /></a>)}
+          {services.map((service) => <a href={service.href} data-mobile-service={service.id}>{service.name}</a>)}
         </div>
       </div>
     </div>

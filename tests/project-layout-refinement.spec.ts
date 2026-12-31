@@ -28,6 +28,7 @@ test('all project routes show their verified facts once, directly after the open
         count: document.querySelectorAll('.project-specification').length,
         previous: section.previousElementSibling?.className,
         hasGallery: section.nextElementSibling?.id === 'gallery',
+        openingCount: document.querySelectorAll('.project-hero-gallery .project-figure').length,
         heroFacts: [...document.querySelectorAll('.project-opening-facts dd')].map(e=>e.textContent),
         imageCount: JSON.parse(document.querySelector('#project-gallery-data')!.textContent!).length,
         title: section.querySelector('h2')?.textContent,
@@ -40,7 +41,8 @@ test('all project routes show their verified facts once, directly after the open
     }, await response.text());
     expect(information.count, project.name).toBe(1);
     expect(information.previous).toBe('project-opening frame');
-    expect(information.hasGallery).toBe(information.imageCount>1);
+    expect(information.openingCount,project.name).toBe(['pickel-residence','ryan-residence','arrive-at-darcy-ii'].includes(project.id) ? 2 : 1);
+    expect(information.hasGallery,project.name).toBe(information.imageCount>information.openingCount);
     expect(information.heroFacts).toEqual([project.location,project.type].filter(Boolean));
     expect(information.title).toBe(project.type === 'Residential Collection' ? 'Collection Information' : 'Project Information');
     expect(information.facts, project.name).toEqual([

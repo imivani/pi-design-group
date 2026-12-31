@@ -73,3 +73,17 @@ test('the two portraits use names and the route into the practice is direct',asy
   await page.locator('.about-intro-copy a').click();
   await expect(page).toHaveURL(/\/approach\/$/);
 });
+
+test('the profile photograph opens across the entire screen without a missing mobile source',async({page})=>{
+  for(const [width,height] of [[390,844],[768,1024],[1099,900],[1100,900],[1440,900],[2800,1330]]){
+    await page.setViewportSize({width,height});
+    await page.goto('/about/');
+    const photo=page.locator('.about-landscape img');
+    await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
+    const box=(await photo.boundingBox())!;
+    expect(Math.abs(box.width-width)).toBeLessThan(1);
+    expect(Math.abs(box.y-(await page.locator('#site-header').boundingBox())!.height)).toBeLessThanOrEqual(1);
+    await expect(page.locator('#contact-title')).toHaveText('Discuss your next project with us');
+    await expect(page.locator('.contact-invitation p')).toHaveCount(0);
+  }
+});

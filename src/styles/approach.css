@@ -1,10 +1,10 @@
 /* One working drawing at a time, on the same grid as the project pages. */
 .approach-page{--panel-gap:clamp(44px,5.8vw,96px);--settle:cubic-bezier(.2,.7,.25,1)}
 .approach-intro{padding-top:clamp(122px,9.4vw,154px)}
-.approach-lead,.compare-notes article,.process-layout,.approach-faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6%}
+.approach-lead,.compare-notes article,.approach-faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6%}
 .approach-lead{align-items:end;margin-bottom:clamp(28px,3vw,46px)}
 .approach-lead h1{font-size:clamp(48px,5.35vw,82px);line-height:1;letter-spacing:-.05em}
-.approach-lead p,.compare-notes p,.process-body p,.approach-answer p{font-size:clamp(17px,1.35vw,20px);line-height:1.54;color:#545456;text-wrap:pretty}
+.approach-lead p,.compare-notes p,.approach-answer p{font-size:clamp(17px,1.35vw,20px);line-height:1.54;color:#545456;text-wrap:pretty}
 .approach-lead p{max-width:52ch;line-height:1.45}
 :where(.approach-page) button{background:none;color:inherit;border:0;padding:0;cursor:pointer}
 .approach-page :is(button,summary,.text-link){touch-action:manipulation}
@@ -26,33 +26,39 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
 .approach-compare noscript a{display:flex;justify-content:flex-start}
 
 .approach-process,.approach-faq{border-top:1px solid var(--line);padding-block:var(--panel-gap)}
-.process-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:clamp(30px,3vw,48px)}
-.approach-process h2,.approach-faq h2{font-size:clamp(40px,4vw,62px);letter-spacing:-.04em;line-height:1.04}
-.process-layout,.approach-faq{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start}
+
+.approach-faq h2{font-size:clamp(32px,2.65vw,60px);letter-spacing:-.035em;line-height:1.08}
+.approach-faq{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start}
+.approach-process {
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-areas:"street copy" "street detail";gap:clamp(36px,3.1vw,78px) 7%;
+}
+.process-copy {grid-area:copy;width:94%;max-width:54ch;align-self:start;font-size:clamp(17px,1.23vw,29px)}
+.approach-process .process-copy h2 {font-size:clamp(24px,2vw,46px);line-height:1.13;letter-spacing:-.032em}
+.process-copy p {font-size:clamp(17px,1.23vw,29px);line-height:1.48;letter-spacing:-.01em;text-wrap:pretty;color:var(--muted);margin-top:1em;scroll-margin-top:calc(var(--bar-height) + 4rem)}
+.process-copy p:first-of-type {
+  font-size:clamp(24px,2.12vw,52px);line-height:1.23;letter-spacing:-.026em;
+  color:var(--ink);margin-block:clamp(22px,1.9vw,50px) .85em;
+}
+.process-copy a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em;text-decoration-color:#959698;transition:text-decoration-color 160ms ease}
+.process-copy a:hover {text-decoration-color:currentColor}
+.process-services {display:inline-flex;min-height:44px;align-items:center;font-size:clamp(16px,1.07vw,26px);margin-top:clamp(12px,1vw,30px)}
+.process-street {grid-area:street;position:relative;min-height:42vw}
+.process-detail {grid-area:detail;position:relative;width:82%;aspect-ratio:1.65;align-self:end}
+.approach-process figure {overflow:hidden;border-radius:4px;background:#f4f4f3}
+.approach-process figure img {position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+.process-street img {object-position:59% 53%}
 .approach-page details{border-top:1px solid var(--line)}
 .approach-page details:last-child{border-bottom:1px solid var(--line)}
 .approach-page summary{display:flex;align-items:center;gap:18px;padding:24px 0;cursor:pointer;list-style:none;color:var(--ink);line-height:1.23;letter-spacing:-.02em;transition:color 165ms ease}
 .approach-page summary::-webkit-details-marker{display:none}
-.approach-page summary svg{margin-left:auto;flex-shrink:0;transition:transform 235ms var(--ease-arrive)}
+.approach-page summary svg{width:1em;height:1em;margin-left:auto;flex-shrink:0;transition:transform 235ms var(--ease-arrive)}
 .approach-page details[data-expanded=true] summary svg,.approach-page details:not([data-expanded])[open] summary svg{transform:rotate(45deg)}
-.process-step summary{font-size:clamp(22px,2.2vw,34px);color:var(--muted)}
-.process-step[open] summary{color:var(--ink)}
-.process-number{font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--muted);width:22px;flex-shrink:0}
-.process-body p,.approach-answer p{font-size:clamp(16px,1.2vw,18px);padding:0 20px 28px;max-width:62ch}
-.process-body p{padding-left:40px}
-.process-images{position:relative;aspect-ratio:1.48;overflow:hidden;border-radius:var(--image-radius);background:#f6f6f5;border:1px solid rgb(30 30 30 / 8%)}
-.process-images img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 365ms ease}
-.process-images img[data-active=true]{opacity:1;z-index:1}
-.process-images img:first-child{object-fit:contain;background:white}
-.process-example figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;font-size:14px;color:var(--muted)}
-.process-example a{font-size:15px;gap:10px;color:var(--ink)}
-.approach-question summary{font-size:clamp(18px,1.55vw,23px)}
+
+.approach-answer p{font-size:clamp(16px,1.2vw,18px);padding:0 20px 28px;max-width:62ch}
+
+.approach-question summary{font-size:clamp(18px,1.45vw,34px);padding-block:clamp(20px,1.72vw,43px)}
 .approach-answer p{padding-left:0}
-.approach-person{display:flex;align-items:center;gap:14px;width:fit-content;line-height:1.25;margin:36px 0 18px}
-.approach-person img{width:64px;height:64px;object-fit:cover;border-radius:50%}
-.approach-person svg{flex-shrink:0;transition:transform 180ms var(--ease-arrive)}
-.approach-person small{display:block;margin-top:5px;font-size:14px;color:var(--muted)}
-.contact-peter{display:block;width:fit-content;font-size:16px;line-height:1.5;padding-block:6px}
 .approach-contact{background:var(--charcoal);color:white}
 .approach-contact .frame{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-block:clamp(40px,5vw,68px)}
 .approach-contact a:first-child{display:flex;align-items:center;gap:18px;font-size:clamp(34px,4vw,62px);line-height:1.1;letter-spacing:-.04em}
@@ -61,8 +67,7 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
  .compare-picker button:hover,.approach-page summary:hover{color:var(--ink)}
  .compare-picker button:hover img{opacity:1}
  html[data-motion=full] .compare-picker button:hover img{transform:scale(1.08)}
- html[data-motion=full] :is(.approach-person,.approach-contact a:first-child):hover svg{transform:translate(4px,-4px)}
- .contact-peter:hover{text-decoration:underline;text-underline-offset:4px}
+ html[data-motion=full] .approach-contact a:first-child:hover svg{transform:translate(4px,-4px)}
 }
 
 @media(max-width:1099px){
@@ -71,15 +76,22 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
  html[data-js] .approach-compare .compare-picker{gap:13px}
  .compare-picker button{gap:9px;font-size:15px}
  .compare-thumb{width:44px;aspect-ratio:1.2}
- .process-layout,.approach-faq{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:5%}
- .process-step summary{gap:8px;padding-block:18px}
- .process-body p{padding-left:30px;padding-right:0}
- .process-images{aspect-ratio:1.12}
+ .approach-faq{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:5%}
+
  .approach-question summary{padding-block:19px}
 }
 @media(max-width:767px){
  .approach-intro{padding-top:100px}
- .approach-lead,.compare-notes article,.process-layout,.approach-faq{grid-template-columns:minmax(0,1fr);row-gap:16px}
+ .approach-process {
+   grid-template-columns:1.44fr 1fr;grid-template-areas:"copy copy" "street detail";gap:24px 12px;
+ }
+ .process-copy {width:100%}
+ .process-copy p {font-size:16px}
+ .process-copy p:first-of-type {font-size:clamp(22px,5.65vw,30px);margin-block:20px 14px}
+ .process-copy h2#process-title {font-size:18px;letter-spacing:-.02em;color:var(--muted)}
+ .process-street {aspect-ratio:.82}
+ .process-detail {width:100%;aspect-ratio:.9}
+ .approach-lead,.compare-notes article,.approach-faq{grid-template-columns:minmax(0,1fr);row-gap:16px}
  .approach-lead{margin-bottom:20px}
  .approach-lead h1{font-size:clamp(38px,10vw,52px)}
  .approach-lead p,.compare-notes p{font-size:16px;line-height:1.45}
@@ -91,20 +103,12 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
  .compare-notes h2{font-size:clamp(24px,6vw,34px)}
  .compare-notes article>div{display:contents}
  .compare-notes .text-link{order:2;justify-self:start;margin-top:0}
- .process-heading{display:block;margin-bottom:22px}
- .process-heading .text-link{gap:14px;margin-top:8px}
- .approach-process h2,.approach-faq h2{font-size:clamp(32px,8.5vw,45px)}
- .process-body p{padding-bottom:19px;font-size:16px}
- .process-step summary{font-size:clamp(20px,5.5vw,27px);padding-block:19px}
- .process-number{font-size:13px}
- .process-layout,.approach-faq{row-gap:24px}
- .process-images{aspect-ratio:1.35;border-radius:9px}
- .process-example figcaption{margin-top:1px;font-size:13px}
- .process-example a{font-size:14px;gap:5px}
+
+ .approach-faq h2{font-size:clamp(28px,7.65vw,40px)}
+
+ .approach-faq{row-gap:24px}
+
  .questions-heading{display:contents}
- .questions-heading .approach-person,.questions-heading .contact-peter{order:2;margin:0}
- .questions-heading .contact-peter{margin-top:-14px}
- .approach-person img{width:56px;height:56px}
  .approach-question summary{font-size:18px;gap:14px}
  .approach-answer p{padding:0 8px 20px 0}
  .approach-contact .frame{flex-direction:column;align-items:flex-start;gap:14px}
@@ -113,8 +117,7 @@ html[data-js] .approach-compare .compare-picker{display:grid;grid-template-colum
 @media(max-width:380px){
  .compare-picker button{font-size:12px}
  html[data-js] .approach-compare .compare-picker{gap:6px}
- .process-step summary{font-size:19px;gap:5px}
- .approach-person{font-size:15px;gap:8px}
+
 }
 @media(forced-colors:active){
  .compare-picker button[aria-pressed=true]{outline:2px solid Highlight}

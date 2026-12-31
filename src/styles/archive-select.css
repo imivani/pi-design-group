@@ -1,0 +1,42 @@
+/* Keep the underlying field's intrinsic width to avoid interface jumps
+   on hydration, zoom, language changes and switching between options. */
+.archive-choice[data-enhanced]>:is(select,svg) {visibility:hidden}
+.archive-choice .archive-select {position:absolute;inset:0}
+.archive-choice .archive-select [data-slot=select-trigger] {
+  position:relative;display:flex;align-items:center;justify-content:flex-start;
+  width:100%;height:100%;min-height:44px;color:var(--ink);white-space:nowrap;
+}
+.archive-select [data-slot=select-trigger]>svg {
+  flex:none;position:absolute;right:0;transition:scale 160ms var(--ease-arrive);
+}
+.archive-select [data-slot=select-trigger][data-state=open]>svg {scale:1 -1}
+[data-slot=select-content] {
+  z-index:1200;overflow:hidden;min-width:max(166px,var(--radix-select-trigger-width));
+  max-width:var(--radix-select-content-available-width);
+  max-height:var(--radix-select-content-available-height);
+  background:var(--paper,#fff);color:var(--ink);font-size:clamp(15px,1vw,20px);line-height:1.3;
+  border:1px solid rgb(0 0 0/.13);border-radius:9px;
+  box-shadow:0 7px 22px rgb(0 0 0/.09),0 2px 4px rgb(0 0 0/.04);
+  transform-origin:var(--radix-select-content-transform-origin);
+}
+[data-slot=select-viewport] {padding:5px}
+[data-slot=select-item] {
+  position:relative;display:flex;align-items:center;white-space:nowrap;
+  min-height:2.52em;padding:.5em 2.5em .5em .7em;border-radius:5px;
+  cursor:pointer;user-select:none;outline:none;
+}
+[data-slot=select-item][data-highlighted] {background:#f0f0f1;outline:none}
+[data-slot=select-item-indicator] {position:absolute;right:.65em;display:grid;place-items:center}
+[data-slot=select-item-indicator] svg {height:1.08em;width:1.08em}
+[data-slot^=select-scroll-] {display:grid;place-items:center;height:26px}
+@media(pointer:coarse) {
+  [data-slot=select-content] {font-size:16px;min-width:174px}
+  [data-slot=select-item] {min-height:46px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-motion=full] [data-slot=select-content][data-state=open] {animation:open-select 145ms var(--ease-arrive)}
+  @keyframes open-select {from {opacity:0;transform:scale(.98)}to {opacity:1;transform:none}}
+}
+@media(forced-colors:active) {
+  [data-slot=select-item][data-highlighted] {outline:2px solid Highlight;outline-offset:-2px}
+}

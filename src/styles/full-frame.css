@@ -17,7 +17,7 @@
   .project-page .next-project-inner,
   .project-page .footer.frame { width:100%;padding-inline:var(--page-edge);border-inline:0 }
   .project-page .site-header__inner { gap:clamp(16px,2vw,40px) }
-  .project-page main:not(.drawing-led):not(.compact-photography) .project-specification { border-bottom:none }
+  .project-page main:not(.drawing-led):not(.paired-opening) .project-specification { border-bottom:none }
 
   .project-spread #main { padding-top:0 }
   .project-spread .site-header[data-theme=dark][data-scrolled=false] {
@@ -302,7 +302,7 @@
   .project-page main>.project-specification {display:block;padding-block:28px 30px}
   .project-page .project-specification .project-intro p {font-size:clamp(21px,4.9vw,27px)}
   .project-page .project-actions {margin-top:15px;max-width:510px}
-  .project-page .compact-photography .project-actions {max-width:none}
+  .project-page .paired-opening .project-actions {max-width:none}
   .project-spread .project-hero-gallery .primary-figure figcaption {
     inset:calc(var(--bar-height) + 14px) 20% auto;max-width:none;
     display:flex;align-items:center;justify-content:center;min-height:32px;

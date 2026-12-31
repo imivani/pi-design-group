@@ -4,8 +4,8 @@ import { wideImage } from '../data/wide-images';
 import { imageLabel } from '../data/image-credit';
 import { detailPreview, detailWidth, scenePreview, sceneWidth } from '../data/scene-preview';
 import type { ProjectImage } from '../data/project-details';
-interface Props { image: ProjectImage; index: number; primary?: string; reveal?: boolean; nativeSize?: boolean; thumbnail?: boolean; fullWidth?: boolean; }
-const { image, index, primary, reveal = false, nativeSize = false, thumbnail = false, fullWidth = false } = Astro.props;
+interface Props { image: ProjectImage; index: number; primary?: string; priority?: boolean; reveal?: boolean; nativeSize?: boolean; thumbnail?: boolean; fullWidth?: boolean; }
+const { image, index, primary, priority = !!primary, reveal = false, nativeSize = false, thumbnail = false, fullWidth = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const src = base + image.src.replace(/^\//, '');
 const scene = primary ? undefined : scenePreview(image);
@@ -22,14 +22,14 @@ const wide = wideImage(image.src, base);
 const responsive = candidates.length > 0 || wide ? [...candidates, src + ' ' + image.width + 'w', ...(wide ? [wide.src + ' ' + wide.width + 'w'] : [])].join(', ') : undefined;
 // A phone uses a portrait crop. Reserve enough pixels without requesting
 // an ultrawide file. For lazy images the browser knows the actual box.
-const sizes = thumbnail ? 'auto, (max-width:767px) 45vw, 19vw' : fullWidth ? 'auto, 100vw' :
+const sizes = thumbnail ? 'auto, (max-width:767px) 95vw, 48vw' : fullWidth ? 'auto, 100vw' :
   !primary ? 'auto, (max-width:767px) 95vw, 54vw' :
   image.medium === 'drawing' ? '(max-width:767px) 95vw, 72vw' :
   '(max-width:640px) and (min-resolution:2.5dppx) 635px, (max-width:767px) min(960px, 110svh), 100vw';
 ---
 <figure data-format={image.medium} class:list={['project-figure', { 'is-drawing': image.medium === 'drawing', 'primary-figure': !!primary, 'native-size-figure': nativeSize }]} style={nativeSize ? `--photo-native-width:${image.width}px` : undefined} data-reveal={reveal || undefined}>
   <a class="gallery-link" href={src} data-gallery-index={index} data-limited={primary && image.width < 1200 || undefined} aria-label={'View image: ' + image.caption}>
-    <img id={primary ? 'project-opening-image' : undefined} src={src} srcset={responsive} sizes={responsive ? sizes : undefined} alt={image.caption} width={image.width} height={image.height} loading={primary ? 'eager' : 'lazy'} decoding="async" draggable={primary ? 'false' : undefined} fetchpriority={primary ? 'high' : 'auto'} data-primary-project={primary} />
+    <img id={primary ? 'project-opening-image' : undefined} src={src} srcset={responsive} sizes={responsive ? sizes : undefined} alt={image.caption} width={image.width} height={image.height} loading={priority ? 'eager' : 'lazy'} decoding="async" draggable={primary ? 'false' : undefined} fetchpriority={primary ? 'high' : 'auto'} data-primary-project={primary} />
     <span class="gallery-open" aria-hidden="true"><ArrowUpRight size={22} stroke-width={1.4} /></span>
   </a>
   <figcaption><span data-figure-caption>{image.caption}</span><span class="image-medium">{imageLabel(image)}</span></figcaption>

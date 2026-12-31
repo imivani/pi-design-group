@@ -4,13 +4,14 @@ html[data-motion="full"][data-page-entrance="active"] :is([data-about-arrival],[
   animation-delay:min(var(--last-stagger,178ms),calc(var(--first-stagger,0ms) + var(--arrive,0) * var(--stagger-step,46ms)))
 }
 html[data-native-entrance]{--first-stagger:var(--page-fade);--stagger-step:30ms;--last-stagger:225ms}
-.about-intro-copy,.inquiry-media{--arrive:1}
-.leadership-list{--arrive:2}
+.about-hero .about-landscape{--enter-y:0px}
+.about-hero h1,.inquiry-media{--arrive:1}
+.about-hero .about-intro-copy{--arrive:2}
 html[data-motion="full"][data-page-entrance="active"] [data-page-arrive="fade"]{animation-name:pi-page-fade;animation-duration:540ms}
 /* Keep the photography present while the text changes on a page-to-page visit. */
 html[data-motion="full"][data-native-entrance][data-page-entrance="active"] :is(.compare-stage,.inquiry-media,.service-hero-figure){
   animation-name:pi-page-fade;animation-duration:480ms;animation-delay:0ms
 }
 @keyframes pi-page-fade{from{opacity:0}to{opacity:1}}
-@keyframes pi-page-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pi-page-arrive{from{opacity:0;transform:translateY(var(--enter-y,12px))}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce),print{html :is([data-about-arrival],[data-contact-arrival],[data-page-arrive],[data-service-arrive]){animation:none!important}}

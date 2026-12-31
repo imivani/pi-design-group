@@ -52,10 +52,9 @@
   main .archive:not(.archive-home) {padding-top:var(--wide-intro-space)}
   main .archive #projects-title {font-size:var(--wide-h1)}
   main .archive-home #projects-title {font-size:var(--section-title-size)}
-  main #project-count {font-size:var(--wide-lead)}
   main .archive-controls {font-size:var(--wide-label);top:calc(var(--bar-height) - 1px)}
   main .archive-controls button {min-height:clamp(54px,3.15vw,76px)}
-  main .archive-choice select,main .archive-search input {font-size:var(--wide-label)}
+  main .archive-choice :is(select,[data-slot=select-trigger]),main .archive-search input {font-size:var(--wide-label)}
   main .archive-controls :is(button,.archive-choice) svg,main .archive-search>svg {width:1em;height:1em}
   main .archive-arrow {width:var(--wide-text);height:var(--wide-text)}
   main .archive-search {flex-basis:clamp(345px,18vw,590px)}
@@ -65,22 +64,18 @@
   main .archive-medium {font-size:var(--wide-meta)}
   main .archive-results[data-view=index] .archive-copy :is(h2,h3) {font-size:clamp(22px,1.25vw,30px)}
   main .archive-link {scroll-margin-top:calc(var(--bar-height) + 80px)}
-  .about-hero.frame,.approach-intro.frame,.inquiry-hero.frame {padding-top:var(--wide-intro-space)}
-  main .about-hero h1,main .approach-lead h1,main #inquiry-title {font-size:var(--wide-h1)}
-  main .about-intro-copy p {font-size:clamp(26px,1.6vw,44px)}
-  main .about-leadership h2,main .about-experience h2,main .approach-process h2,main .approach-faq h2 {font-size:var(--wide-h2)}
-  main .principal {grid-template-columns:minmax(180px,min(37%,385px)) minmax(0,1fr);gap:var(--wide-gap)}
-  main .principal-copy h3,main .compare-notes h2,main .process-step summary {font-size:var(--wide-h3)}
-  main .principal-role,main .principal-bio,main .experience-link,main .process-body p,main .approach-answer p {font-size:var(--wide-text)}
-  main .principal-credentials,main .experience-filters button,main .process-example figcaption,main .experience-entry :is(time,span) {font-size:var(--wide-label)}
+  .approach-intro.frame,.inquiry-hero.frame {padding-top:var(--wide-intro-space)}
+  main .approach-lead h1,main #inquiry-title {font-size:var(--wide-h1)}
+  main .compare-notes h2 {font-size:var(--wide-h3)}
+  main .experience-link,main .approach-answer p {font-size:var(--wide-text)}
+  main .experience-filters button,main .experience-entry :is(time,span) {font-size:var(--wide-label)}
   body.approach-page {--panel-gap:clamp(88px,5.5vw,150px)}
   main .approach-lead p,main .compare-notes p {font-size:var(--wide-lead);max-width:52ch}
   main .approach-compare .compare-images {height:clamp(485px,min(37vw,55svh),1110px)}
-  main .approach-compare :is(.compare-picker button,.compare-view button),main .process-number {font-size:var(--wide-label)}
+  main .approach-compare :is(.compare-picker button,.compare-view button) {font-size:var(--wide-label)}
   main .inquiry-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:6%}
   main .inquiry-content {width:100%;max-width:1120px}
   main .inquiry-photo-frame {height:clamp(520px,calc(100svh - var(--wide-intro-space) - 100px),1680px)}
-  main .inquiry-address a {font-size:var(--wide-lead)}
   main .inquiry-fields h2,main .inquiry-sent h2 {font-size:var(--wide-h3)}
   main .inquiry-intro,main .inquiry-field :is(input,select,textarea),main .inquiry-submit {font-size:var(--wide-text)}
   main .inquiry-field,main .inquiry-more summary,main .inquiry-media figcaption {font-size:var(--wide-label)}
@@ -89,8 +84,7 @@
   main .contact-panel-content {min-height:clamp(560px,31vw,930px);padding:clamp(56px,3vw,110px)}
   main #contact .contact-invitation h2 {max-width:16ch}
   main .contact-direct {width:auto;min-width:clamp(285px,16vw,480px)}
-  main .contact-direct>a,main .contact-invitation>p,main .contact-start {font-size:var(--wide-text)}
-  main .contact-invitation>p {max-width:32ch}
+  main .contact-direct>a,main .contact-start {font-size:var(--wide-text)}
   main .contact-direct small {font-size:var(--wide-meta)}
   body .site-footer .footer-wordmark {font-size:clamp(35px,2vw,60px)}
   body .footer-identity>p,body .footer.site-footer nav {font-size:var(--wide-text)}

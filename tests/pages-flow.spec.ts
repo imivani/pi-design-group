@@ -17,10 +17,9 @@ test('our approach switches between plan and built work and opens questions', as
   await page.getByRole('button',{name:'D’Arcy',exact:true}).click();
   await expect(page.locator('[data-compare-note]:visible h2')).toHaveText('The Planted Street Edge');
   await expect(page.locator('[data-compare-note]:visible a')).toHaveAttribute('href','/darcy/');
-  await page.locator('#stage-2 summary').click();
-  await expect(page.locator('#stage-1')).not.toHaveAttribute('open','');
-  await expect(page.locator('#stage-2')).toHaveAttribute('open','');
-  await expect(page.locator('[data-step-caption]')).toHaveText('Planting Along the Sidewalk');
+  await expect(page.locator('#process .process-copy a').first()).toHaveAttribute('href','/darcy/');
+  await expect(page.locator('#process .process-services')).toHaveAttribute('href','/services/');
+  await expect(page.locator('#process details,#process svg')).toHaveCount(0);
   const question = page.locator('.approach-question').first();
   await question.locator('summary').click();
   await expect(question).toHaveAttribute('open', '');
@@ -83,4 +82,31 @@ test('a filtered archive and a project both lead to the matching inquiry type', 
   await expect(page.locator('#inquiry-photo-link')).toHaveAttribute('data-project-card','bassano-plaza');
   await expect(page.locator('#inquiry-photo-caption')).toContainText('Bassano Plaza');
   await expect(page.locator('#inquiry-photo')).toHaveAttribute('data-kind','drawing');
+});
+
+test('Peter’s portrait and direct contact details stay legible on Contact and Our Approach', async ({page})=>{
+  for (const path of ['/contact/','/approach/']) {
+    await page.goto(path);
+    const profile = page.locator('.principal-contact');
+    await expect(profile.locator('.contact-name')).toHaveText('Peter Imshenetskyy');
+    await expect(profile.locator('a[href="mailto:peter@pidesigngroup.ca"]')).toBeVisible();
+    await expect(profile.locator('a[href="tel:+14035104071"]')).toBeVisible();
+    for (const width of [320,390,1024,1440,2800]) {
+      await page.setViewportSize({width,height:900});
+      await profile.scrollIntoViewIfNeeded();
+      const size = await profile.evaluate(el=>{
+        const rect = (sel:string)=>el.querySelector(sel)!.getBoundingClientRect();
+        return {
+          portrait: rect('.contact-portrait').width,
+          name: parseFloat(getComputedStyle(el.querySelector('.contact-name')!).fontSize),
+          address: parseFloat(getComputedStyle(el.querySelector('.inquiry-address a')!).fontSize),
+          fits: el.scrollWidth<=el.clientWidth+1 && rect('.inquiry-address a').right<=innerWidth
+        };
+      });
+      expect(size.fits).toBeTruthy();
+      expect(size.portrait).toBeGreaterThanOrEqual(width>2000?200:width>=1024?110:86);
+      expect(size.name).toBeGreaterThanOrEqual(width>2000?36:width>=1024?23:19);
+      expect(size.address).toBeGreaterThanOrEqual(16);
+    }
+  }
 });

@@ -1,3 +1,4 @@
+import { chooseFilter } from './choose-project-filter';
 import { test, expect } from '@playwright/test';
 import { projects, projectPath } from '../src/data/projects';
 import { projectDetails } from '../src/data/project-details';
@@ -15,7 +16,7 @@ test('the film opens with the discipline and one introduction, without a second 
     await expect(hero.locator('h1')).toBeInViewport({ratio:.99});
     await expect(page.locator('#featured .selected-heading a')).toHaveAttribute('href','#projects');
     await expect(page.locator('.desktop-nav a[data-contact-link]')).toHaveAttribute('href','/contact/');
-    // The opening film scales slightly inside a clipped frame as it fades in.
+    // The opening film is steady inside its clipped frame, including the first paint.
     expect(await hero.evaluate(el=>document.documentElement.scrollWidth<=innerWidth
       && el.clientWidth<=innerWidth && Math.abs(el.clientHeight-innerHeight)<=1)).toBe(true);
     await expect(hero).toHaveCSS('overflow-x','clip');
@@ -25,9 +26,9 @@ test('the film opens with the discipline and one introduction, without a second 
 for(const path of ['/#projects','/projects/']) {
   test('each chosen medium uses the first matching image in every project on '+path,async({page})=>{
     await page.goto(path);
-    const filter=page.getByRole('combobox',{name:'Image Type'});
+    await expect(page.locator('#project-media-trigger')).toHaveAccessibleName('Image Type');
     for(const {value,medium} of mediaFilters) {
-      await filter.selectOption(value);
+      await chooseFilter(page,'media',value);
       const expected=projects.flatMap(project=>{
         const {gallery}=projectDetails(project);
         const hit=gallery.find(image=>image.medium===medium);
@@ -41,7 +42,7 @@ for(const path of ['/#projects','/projects/']) {
       expect(actual).toEqual(expected);
       await expect(page.locator('#project-count')).toHaveText(expected.length+' projects');
     }
-    await filter.selectOption('all');
+    await chooseFilter(page,'media','all');
     await expect(page.locator('.archive-item:visible')).toHaveCount(projects.length);
     await expect(page.locator('.archive-link').first()).toHaveAttribute('href','/crestmontwest/');
     await expect(page.locator('.archive-image img').first()).toHaveAttribute('srcset',/crestmont-west-800/);
@@ -50,8 +51,8 @@ for(const path of ['/#projects','/projects/']) {
   test('control labels stay in their frame from small phones through desktop on '+path,async({page})=>{
     await page.goto(path);
     await page.setViewportSize({width:390,height:812});
-    await page.locator('#project-category').selectOption('single-homes');
-    await page.locator('#project-media').selectOption('renderings');
+    await chooseFilter(page,'category','single-homes');
+    await chooseFilter(page,'media','renderings');
     for(const width of [320,359,360,365,375,380,389,390,414,580,581,767,768,1023,1024,1100,1230,1231,1440,1920]){
       await page.setViewportSize({width,height:815});
       const overflow=await page.locator('.archive-controls').evaluate(node=>node.scrollWidth-node.clientWidth);
@@ -70,8 +71,8 @@ test('drawing opens on the same sheet, including the viewer, and the mobile inde
   try {
     const p=await context.newPage();
     await p.goto('/#projects');
-    await p.locator('#project-category').selectOption('multifamily');
-    await p.locator('#project-media').selectOption('drawings');
+    await chooseFilter(p,'category','multifamily',true);
+    await chooseFilter(p,'media','drawings',true);
     await p.locator('#project-search').fill('Okotoks');
     await p.locator('button[data-view="index"]').tap();
     const card=p.locator('.archive-link[data-project-card="darcy"]');
@@ -100,7 +101,7 @@ test('drawing opens on the same sheet, including the viewer, and the mobile inde
 test('switching formats quickly cannot leave a drawing on a photograph link or lose an image credit',async({page})=>{
   await page.goto('/projects/?category=commercial&media=drawings');
   const select=page.locator('#project-media');
-  for (const value of ['photos','drawings','all','renderings']) await select.selectOption(value);
+  for (const value of ['photos','drawings','all','renderings']) await chooseFilter(page,'media',value);
   const seton=page.locator('.archive-link[data-project-card="seton-crossing"]');
   await expect(seton.locator('.archive-medium')).toContainText('RTM');
   await expect(seton.locator('img')).toHaveAttribute('src',/seton-crossing-1\.webp/);
@@ -110,7 +111,7 @@ test('switching formats quickly cannot leave a drawing on a photograph link or l
   await expect(page.locator('.primary-figure img')).toHaveAttribute('src',/seton-crossing\/1\.webp/);
   await page.goBack();
   await expect(select).toHaveValue('renderings');
-  await select.selectOption('photos');
+  await chooseFilter(page,'media','photos');
   await expect(page.locator('.archive-item:visible')).toHaveCount(1);
   await expect(seton.locator('.archive-medium')).toBeHidden();
   await expect(seton.locator('img')).toHaveAttribute('srcset',/seton-crossing-800/);
@@ -172,17 +173,17 @@ for(const route of ['/projects/','/#projects']) {
     const media=page.locator('#project-media');
     const search=page.locator('#project-search');
     const empty=page.locator('#project-empty');
-    await category.selectOption('industrial');
-    await media.selectOption('photos');
+    await chooseFilter(page,'category','industrial');
+    await chooseFilter(page,'media','photos');
     await expect(empty).toContainText('No Photos in This Selection');
     await expect(empty).toContainText('4 projects match');
     await empty.getByRole('button',{name:'View 4 Projects'}).click();
     await expect(page.locator('.archive-item:visible')).toHaveCount(4);
-    await expect(media).toBeFocused();
+    await expect(page.locator('#project-media-trigger')).toBeFocused();
     await expect(media).toHaveValue('all');
     await expect(category).toHaveValue('industrial');
     await search.fill('Stonegate');
-    await media.selectOption('photos');
+    await chooseFilter(page,'media','photos');
     await expect(empty).toContainText('One project matches');
     await empty.getByRole('button',{name:'Show All Media'}).click();
     await expect(search).toHaveValue('Stonegate');
@@ -245,20 +246,35 @@ test('View Full Size opens the chosen sheet and follows subsequent gallery chang
   await expect(page.locator('#viewer-count')).toHaveText('7 / 13');
 });
 
-test('small residential covers use the whole original frame and one introduction',async({page})=>{
+test('small photographic records open in a full-width pair with one introduction',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
-  for (const slug of ['pickel-residence','ryan-residence']) {
+  for (const slug of ['pickel-residence','ryan-residence','darcy2']) {
     await page.goto('/'+slug+'/');
-    for(const width of [320,390,768,879,880,960,1152,1440,1920]){
+    const photos = page.locator('.project-hero-gallery .gallery-link');
+    await expect(photos).toHaveCount(2);
+    for(const width of [320,390,679,680,768,879,880,960,1152,1440,1920,2048,2800,3440]){
       await page.setViewportSize({width,height:900});
-      const img=(await page.locator('.primary-figure .gallery-link').boundingBox())!;
+      const img=(await photos.first().boundingBox())!;
+      const second=(await photos.last().boundingBox())!;
       const title=(await page.locator('#project-title').boundingBox())!;
-      expect(Math.abs(img.width*.75-img.height),slug+' '+width).toBeLessThan(1);
-      expect(img.width).toBeLessThanOrEqual(640);
-      if(width>=880)expect(title.x+title.width).toBeLessThan(img.x);
+      if(slug!=='darcy2') expect(Math.abs(img.width*.75-img.height),slug+' '+width).toBeLessThan(1);
+      expect((await page.locator('.project-opening').boundingBox())!.width).toBeGreaterThan(width*.8);
+      if (width<680) {
+        expect(img.y+img.height).toBeLessThan(second.y);
+        expect(img.width).toBeGreaterThan(width*.80);
+      } else {
+        expect(img.x+img.width).toBeLessThan(second.x);
+        expect(img.width).toBeGreaterThan(width*(width>=2020?.29:.37));
+      }
+      if(width>=2020)expect(title.x+title.width).toBeLessThan(img.x);
       else expect(title.y+title.height).toBeLessThan(img.y);
       await expect(page.locator('.project-opening-note:visible,.project-intro>p:visible')).toHaveCount(1);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
+    await photos.last().click();
+    await expect(page.locator('#image-viewer')).toBeVisible();
+    await expect(page.locator('#viewer-count')).toHaveText(slug==='ryan-residence'?'3 / 4':slug==='darcy2'?'2 / 6':'2 / 2');
+    await page.keyboard.press('Escape');
+    await expect(photos.last()).toBeFocused();
   }
 });

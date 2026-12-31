@@ -9,8 +9,8 @@ test('each image appears once across the opening, comparison, selected views and
   for(const project of projects) {
     const {gallery}=projectDetails(project);
     const compare=comparisons.find(item=>item.project.id===project.id);
-    const {panels,extras,drawings,closing}=projectSequence(project.id,gallery,compare);
-    const positions=[0,...(compare ? [compare.drawingIndex,compare.photoIndex] : []),
+    const {panels,extras,drawings,closing,companion}=projectSequence(project.id,gallery,compare);
+    const positions=[0,...(companion ? [companion.index] : []),...(compare ? [compare.drawingIndex,compare.photoIndex] : []),
       ...panels.flatMap(row=>row.figures.map(f=>f.index)),...extras.map(f=>f.index),...drawings.map(f=>f.index),
       ...(closing ? [closing.index] : [])];
     expect(positions.sort((a,b)=>a-b),project.id).toEqual(gallery.map((_,i)=>i));
@@ -88,5 +88,28 @@ test('the credits and service scope open instantly with reduced motion',async({p
     await details.locator('summary').click();
     await expect(details).toHaveAttribute('open','');
     expect(await details.evaluate(el=>getComputedStyle(el,'::details-content').transitionDuration)).toBe('0s');
+  }
+});
+
+test('standalone photographs fill the intended space before and after loading',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const singles=projects.flatMap(project=>{
+    const {gallery}=projectDetails(project);
+    const compare=comparisons.find(item=>item.project.id===project.id);
+    const insets=projectSequence(project.id,gallery,compare).panels.filter(row=>row.kind==='inset');
+    return insets.map((row,index)=>({path:project.path,index,image:row.figures[0].image}));
+  });
+  expect(singles.some(item=>item.path==='redstone')).toBe(true);
+  for(const {path,index,image} of singles) {
+    await page.setViewportSize({width:1920,height:1080});
+    await page.goto('/'+path+'/');
+    const img=page.locator('.gallery-panel--inset img').nth(index);
+    const before=(await img.boundingBox())!;
+    expect(before.width,path).toBeGreaterThan(Math.min(image.width,940)*.93);
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate((node:HTMLImageElement)=>node.decode());
+    expect((await img.boundingBox())!.width,path).toBeCloseTo(before.width,0);
+    await page.setViewportSize({width:390,height:844});
+    expect((await img.boundingBox())!.width,path).toBeGreaterThan(330);
   }
 });

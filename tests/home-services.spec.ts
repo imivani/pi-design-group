@@ -23,6 +23,8 @@ test('all visible service names go straight to their own service on touch',async
       const link=page.locator('#services [data-service="'+service.id+'"]');
       await expect(link).toHaveAccessibleName(service.name);
       await expect(link.locator('.service-view')).toHaveCSS('opacity','1');
+      await expect(link.locator('.service-summary')).toHaveCSS('opacity','1');
+      await expect(link).toHaveAccessibleDescription(service.menuCopy);
       await link.tap();
       await expect(page.locator('#service-title')).toHaveText(service.name);
       await expect(page).toHaveURL(new URL(servicePath(service),baseURL!).href);
@@ -121,4 +123,28 @@ test('the secondary photo and the wide view both open the same featured project'
   }
   await page.locator('#featured [data-active=true] .selected-detail').click();
   await expect(page.locator('h1')).toHaveText('D’Arcy');
+});
+
+test('a short description follows the service under the pointer or keyboard focus without moving the image',async({page})=>{
+  await page.goto('/#services');
+  const gallery = page.locator('.service-gallery');
+  const links = gallery.locator('[data-service]');
+  const image = gallery.locator('.service-view').first();
+  await expect(gallery).toHaveCSS('opacity','1');
+  const top = await image.evaluate(el=>el.getBoundingClientRect().top + scrollY);
+  for(const [index,service] of services.entries()){
+    const link = links.nth(index);
+    await link.locator('h3').hover();
+    await expect(gallery).toHaveAttribute('data-active',service.id);
+    await expect(link).toHaveAccessibleDescription(service.menuCopy);
+    await expect(link.locator('.service-summary')).toHaveCSS('opacity','1');
+    await expect(links.nth((index+1)%services.length).locator('.service-summary')).toHaveCSS('opacity','0');
+    expect(await image.evaluate(el=>el.getBoundingClientRect().top + scrollY)).toBeCloseTo(top,0);
+  }
+  await page.mouse.move(2,2);
+  await links.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(links.nth(1)).toBeFocused();
+  await expect(links.nth(1).locator('.service-summary')).toHaveCSS('opacity','1');
+  await expect(links.last().locator('.service-summary')).toHaveCSS('opacity','0');
 });

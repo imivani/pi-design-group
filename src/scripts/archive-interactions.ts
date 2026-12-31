@@ -110,6 +110,8 @@ function show(animateChange = false) {
   clear.hidden = !search.value;
   categoryChoice.value = category;
   mediaChoice.value = media;
+  categoryChoice.dispatchEvent(new Event('pi:sync'));
+  mediaChoice.dispatchEvent(new Event('pi:sync'));
   for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === category));
   for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
   count.firstElementChild!.textContent = String(total);
@@ -187,7 +189,7 @@ clear.addEventListener('click', () => {
 resetMedia.addEventListener('click', () => {
   media = 'all';
   update();
-  mediaChoice.focus({preventScroll:true});
+  (document.getElementById('project-media-trigger') || mediaChoice).focus({preventScroll:true});
 });
 resetAll.addEventListener('click', () => {
   category = 'all';
@@ -199,6 +201,22 @@ resetAll.addEventListener('click', () => {
 window.addEventListener('popstate', restore);
 new ResizeObserver(positionIndicator).observe(indicator.parentElement!);
 restore();
+// Keep the gallery usable immediately and keep this component out of
+// every other page. On the homepage it loads as the archive approaches.
+function loadFilters() {
+  void import('./archive-select').then(({enhanceFilter}) => {
+    enhanceFilter(categoryChoice);
+    enhanceFilter(mediaChoice);
+  }).catch(() => { /* Native filters remain usable offline. */ });
+}
+if (onHome && 'IntersectionObserver' in window) {
+  const nearArchive = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    nearArchive.disconnect();
+    loadFilters();
+  }, {rootMargin:'1100px 0px'});
+  nearArchive.observe(categoryChoice.parentElement!.closest('.archive')!);
+} else loadFilters();
 if (!onHome) { setupImageErrors(); setupReveals(); }
 requestAnimationFrame(() => { indicator.dataset.ready = 'true'; });
 

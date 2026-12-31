@@ -5,7 +5,6 @@
 .archive-heading{align-items:flex-end;gap:32px;margin-bottom:clamp(20px,1.85vw,32px)}
 .archive-title{align-items:flex-start;gap:14px}
 .archive #projects-title{font-size:clamp(54px,5.4vw,80px);line-height:1;letter-spacing:-.048em}
-#project-count{font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.15;padding-top:.45em}
 .archive-search{position:relative;gap:12px;flex:0 1 345px;align-items:center;border-bottom:1px solid #acb2b0;color:#525956}
 .archive-search:focus-within{border-color:var(--ink);box-shadow:0 1px var(--ink)}
 .archive-search svg{flex:none}
@@ -23,8 +22,8 @@
 .filter-indicator{opacity:1;position:absolute;left:0;bottom:-1px;width:1px;height:2px;transform-origin:left;background:currentColor;pointer-events:none}
 .filter-indicator[data-ready]{transition:transform 225ms cubic-bezier(.23,1,.32,1)}
 .archive-choice{display:none;position:relative}
-.archive-choice select{background:none;color:inherit;appearance:none;border:0;height:50px;font:inherit;padding:0 24px 0 0;max-width:100%}
-.archive-choice svg{position:absolute;top:50%;right:0;transform:translateY(-50%);pointer-events:none}
+.archive-choice :is(select,[data-slot=select-trigger]){background:none;color:inherit;appearance:none;border:0;height:50px;font:inherit;padding:0 24px 0 0;max-width:100%}
+.archive-choice>svg{position:absolute;top:50%;right:0;transform:translateY(-50%);pointer-events:none}
 .archive-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,3.5vw,60px) clamp(18px,1.7vw,28px)}
 .archive-item{min-width:0}
 .archive-link{display:grid;grid-template-columns:1fr auto;gap:16px 12px;align-items:start}
@@ -71,7 +70,6 @@
  .archive-heading{align-items:stretch;flex-direction:column;gap:18px;margin-bottom:2px}
  .archive-title{gap:10px}
  .archive #projects-title{font-size:clamp(44px,12vw,56px)}
- #project-count{font-size:15px}
  .archive-search{flex:auto;border-color:var(--line)}
  .archive-search input{height:46px;font-size:16px}
  .archive-page{--gutter:16px;--frame-inset:10px}
@@ -152,8 +150,8 @@ html[data-motion='full'][data-page-entrance='active'] .archive-page .archive-ite
 
 /* Keep image type next to project type while scanning a long collection. */
 .archive-choice.archive-media{display:flex;flex:none;margin-left:auto}
-.archive-choice select{cursor:pointer;min-height:44px}
-.archive-choice select:focus-visible{outline-offset:1px}
+.archive-choice :is(select,[data-slot=select-trigger]){cursor:pointer;min-height:44px}
+.archive-choice :is(select,[data-slot=select-trigger]):focus-visible{outline-offset:1px}
 .archive-media::after{content:'';position:absolute;top:calc(50% - 9px);right:-21px;height:18px;border-right:1px solid var(--line)}
 .archive-controls .archive-views{margin-left:19px}
 .archive-image img{transition:transform 440ms var(--ease-arrive),opacity 180ms ease}
@@ -171,7 +169,7 @@ html[data-motion='full'][data-page-entrance='active'] .archive-page .archive-ite
 }
 @media(max-width:767px){
   .archive-controls{gap:10px}
-  .archive-choice select{font-size:15px;padding-right:18px;height:49px}
+  .archive-choice :is(select,[data-slot=select-trigger]){font-size:15px;padding-right:18px;height:49px}
   .archive-media::after{display:none}
   .archive-controls .archive-views{margin-left:0}
 }
@@ -182,7 +180,7 @@ html[data-motion='full'][data-page-entrance='active'] .archive-page .archive-ite
   .archive-views button[aria-pressed=true]::after{position:absolute;content:'';width:20px;height:2px;background:currentColor;bottom:-1px}
   .archive-views button{position:relative}
   .archive-controls{gap:6px}
-  .archive-choice select{font-size:14px;padding-right:17px}
+  .archive-choice :is(select,[data-slot=select-trigger]){font-size:14px;padding-right:17px}
   .archive-choice.archive-media{margin-right:auto}
 }
 @container archive (max-width:300px){

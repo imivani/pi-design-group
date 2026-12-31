@@ -34,7 +34,8 @@ const organization = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(organization)} />
     <meta name="theme-color" content="#18181a" />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
-    <link rel="preload" as="image" href={asset(media.heroPoster)} fetchpriority="high" />
+    <link rel="preload" as="image" href={asset(media.heroPosterPhone)} media="(max-width:767px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={asset(media.heroPoster)} media="(min-width:768px)" fetchpriority="high" />
     <MotionSetup />
   </head>
   <body>
@@ -43,8 +44,11 @@ const organization = {
     <main id="main">
       <section class="hero" id="hero" aria-labelledby="hero-title">
         <div class="hero-media" aria-hidden="true">
-          <img class="hero-poster" src={asset(media.heroPoster)} alt="" width="1920" height="1080" fetchpriority="high" />
-          <video id="hero-video" data-src={asset(media.heroVideo)} data-src-phone={asset(media.heroVideoPhone)} poster={asset(media.heroPoster)} muted loop playsinline preload="none" tabindex="-1"></video>
+          <picture>
+            <source media="(max-width:767px)" srcset={asset(media.heroPosterPhone)} width="648" height="864" />
+            <img class="hero-poster" src={asset(media.heroPoster)} alt="" width="1920" height="1080" fetchpriority="high" />
+          </picture>
+          <video id="hero-video" data-src={asset(media.heroVideo)} data-src-phone={asset(media.heroVideoPhone)} muted loop playsinline preload="none" tabindex="-1"></video>
           <div class="hero-scrim"></div>
         </div>
         <div class="hero-rails frame" aria-hidden="true"></div>
